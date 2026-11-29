@@ -320,3 +320,174 @@ func TestReleaseWorkflowContract(t *testing.T) {
 		}
 	}
 }
+
+// INT-CI-044-R2: the artifact-index wait (INT-CI-044) is necessary but not
+// sufficient — pages run 46235858233 attempt 1 passed the wait ("waited 1s")
+// and still failed Deploy to GitHub Pages 0.2s later with "Found 0 artifact(s)"
+// / "No artifacts named github-pages-1 were found", while attempt 2 of the
+// same run succeeded, so a passed poll cannot gate the deploy. The corrective
+// action is a bounded in-workflow retry around the deploy step: exactly three
+// deploy-pages attempts (original + 2 retries, 30s/60s backoff), every attempt
+// continue-on-error so the chain can advance, each retry gated on the previous
+// attempt's failure outcome, a final gate that re-fails the job when ALL
+// attempts failed (a permanent failure must not read green through the
+// continue-on-error chain), and the environment URL resolved from whichever
+// attempt succeeded. The INT-CI-040 attempt-scoped artifact name and the
+// INT-CI-044 index wait must both survive.
+func TestPagesWorkflowDeployRetryContract(t *testing.T) {
+	raw, err := os.ReadFile(repoPath(".github", "workflows", "pages.yml"))
+	if err != nil {
+		t.Fatalf("read pages workflow: %v", err)
+	}
+
+	var wf struct {
+		Jobs map[string]struct {
+			Environment struct {
+				Name string `yaml:"name"`
+				URL  string `yaml:"url"`
+			} `yaml:"environment"`
+			Steps []struct {
+				Name            string         `yaml:"name"`
+				ID              string         `yaml:"id"`
+				Uses            string         `yaml:"uses"`
+				With            map[string]any `yaml:"with"`
+				If              string         `yaml:"if"`
+				ContinueOnError any            `yaml:"continue-on-error"`
+				Run             string         `yaml:"run"`
+			} `yaml:"steps"`
+		} `yaml:"jobs"`
+	}
+	if err := yaml.Unmarshal(raw, &wf); err != nil {
+		t.Fatalf("parse pages workflow: %v", err)
+	}
+	job, ok := wf.Jobs["deploy"]
+	if !ok {
+		t.Fatal("pages workflow defines no deploy job")
+	}
+	if job.Environment.Name != "github-pages" {
+		t.Errorf("deploy job environment = %q, want github-pages", job.Environment.Name)
+	}
+
+	attemptIDs := []string{"deployment", "deployment_retry1", "deployment_retry2"}
+	byID := make(map[string]int, len(job.Steps))
+	for i, step := range job.Steps {
+		if step.ID == "" {
+			continue
+		}
+		if _, dup := byID[step.ID]; dup {
+			t.Fatalf("pages workflow has duplicate step id %q", step.ID)
+		}
+		byID[step.ID] = i
+	}
+	for _, id := range attemptIDs {
+		if _, ok := byID[id]; !ok {
+			t.Errorf("pages workflow has no step id %q — the bounded deploy-retry chain (INT-CI-044-R2) is missing", id)
+		}
+	}
+	if t.Failed() {
+		return
+	}
+
+	const artifactName = "github-pages-${{ github.run_attempt }}"
+	for i, id := range attemptIDs {
+		step := job.Steps[byID[id]]
+		if step.Uses != "actions/deploy-pages@v5" {
+			t.Errorf("deploy attempt %d (%s) uses %q, want actions/deploy-pages@v5", i+1, id, step.Uses)
+		}
+		if cont, ok := step.ContinueOnError.(bool); !ok || !cont {
+			t.Errorf("deploy attempt %d (%s) continue-on-error = %#v, want true so a failed attempt cannot kill the job before its retry", i+1, id, step.ContinueOnError)
+		}
+		if got := fmt.Sprint(step.With["artifact_name"]); got != artifactName {
+			t.Errorf("deploy attempt %d (%s) artifact_name = %q, want %q (INT-CI-040 attempt-scoped naming)", i+1, id, got, artifactName)
+		}
+	}
+	wantRetryIf := map[string]string{
+		"deployment_retry1": "steps.deployment.outcome == 'failure'",
+		"deployment_retry2": "steps.deployment_retry1.outcome == 'failure'",
+	}
+	for id, want := range wantRetryIf {
+		if got := job.Steps[byID[id]].If; !strings.Contains(got, want) {
+			t.Errorf("step %q if = %q, want it gated on %q so it only fires after a failed deploy attempt", id, got, want)
+		}
+	}
+
+	// Bounded by construction: exactly the three attempts above, never a loop.
+	deployAttempts := 0
+	for _, step := range job.Steps {
+		if step.Uses == "actions/deploy-pages@v5" {
+			deployAttempts++
+		}
+	}
+	if deployAttempts != len(attemptIDs) {
+		t.Errorf("pages workflow has %d deploy-pages steps, want exactly %d (the retry must stay bounded)", deployAttempts, len(attemptIDs))
+	}
+
+	// Backoff sleeps must separate the attempts so the retry window is real
+	// but bounded (worst case adds 90s to an already-red run).
+	gotBackoffs := 0
+	for _, step := range job.Steps {
+		if strings.Contains(step.Run, "sleep 30") || strings.Contains(step.Run, "sleep 60") {
+			gotBackoffs++
+		}
+	}
+	if gotBackoffs != len(attemptIDs)-1 {
+		t.Errorf("pages workflow has %d deploy backoff sleeps, want %d (30s before retry 1, 60s before retry 2)", gotBackoffs, len(attemptIDs)-1)
+	}
+
+	// A passed poll is not a sufficient gate (run 46235858233 AC2), so the last
+	// line of defense is the failure outcome itself: when every attempt failed,
+	// the job must go red again instead of reading green through the
+	// continue-on-error chain.
+	gateIdx := -1
+	for i, step := range job.Steps {
+		if step.Name == "Fail when every deploy attempt failed" {
+			gateIdx = i
+			break
+		}
+	}
+	if gateIdx < 0 {
+		t.Fatal(`pages workflow has no "Fail when every deploy attempt failed" gate — the continue-on-error chain would read green through a permanent deploy failure`)
+	}
+	for _, id := range attemptIDs {
+		want := fmt.Sprintf("steps.%s.outcome == 'failure'", id)
+		if got := job.Steps[gateIdx].If; !strings.Contains(got, want) {
+			t.Errorf("gate if = %q, want it to require %q", got, want)
+		}
+	}
+	if !strings.Contains(job.Steps[gateIdx].Run, "exit 1") {
+		t.Error("gate step does not exit 1 — a permanent deploy failure would read green")
+	}
+	ordered := byID["deployment"] < byID["deployment_retry1"] &&
+		byID["deployment_retry1"] < byID["deployment_retry2"] &&
+		byID["deployment_retry2"] < gateIdx
+	if !ordered {
+		t.Errorf("deploy retry chain out of order: deployment=%d retry1=%d retry2=%d gate=%d", byID["deployment"], byID["deployment_retry1"], byID["deployment_retry2"], gateIdx)
+	}
+
+	// Whichever attempt succeeds owns the URL; skipped attempts leave their
+	// output empty, so the || chain must cover all three ids.
+	for _, id := range attemptIDs {
+		want := fmt.Sprintf("steps.%s.outputs.page_url", id)
+		if got := job.Environment.URL; !strings.Contains(got, want) {
+			t.Errorf("environment url = %q, want it to fall back through %q (the URL must resolve from whichever deploy attempt succeeded)", got, want)
+		}
+	}
+
+	// The INT-CI-040 upload naming and the INT-CI-044 index wait must survive.
+	uploadNamed := false
+	waitPresent := false
+	for _, step := range job.Steps {
+		if step.Uses == "actions/upload-pages-artifact@v3" && fmt.Sprint(step.With["name"]) == artifactName {
+			uploadNamed = true
+		}
+		if step.Name == "Wait for artifact to reach the index" {
+			waitPresent = true
+		}
+	}
+	if !uploadNamed {
+		t.Errorf("upload-pages-artifact no longer names the artifact %q — the INT-CI-040 attempt-scoped naming regressed", artifactName)
+	}
+	if !waitPresent {
+		t.Error(`the INT-CI-044 "Wait for artifact to reach the index" step is gone — the index wait must survive beside the deploy retry`)
+	}
+}
