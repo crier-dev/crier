@@ -340,7 +340,7 @@ select_scratch_port() { # <explicit-port|""> <base-port> <label> [budget] [overr
 
   _pg_require_ss
 
-  local line pid cmd port
+  local line pid cmd port detail d
 
   # ── explicit port: checked, never rotated ──────────────────────────────────
   if [ -n "$explicit" ]; then
@@ -396,20 +396,30 @@ select_scratch_port() { # <explicit-port|""> <base-port> <label> [budget] [overr
   done
 
   # ── exhausted: fail closed, naming EVERY attempted port and its holder ─────
+  # The summary prints the evidence the rotation ALREADY RECORDED while walking
+  # the candidates (PORT_GUARD_SKIP_DETAIL, one ":<port> — holder pid <pid>,
+  # cmd: <cmd>" line per skipped candidate). It must NOT re-probe each port
+  # here: under the harness's `set -euo pipefail` the re-probe is the fragile
+  # leg — the summary loop died after the first candidate and the remaining
+  # ones were never attributed (QA-CRIER-070). A summary must not depend on
+  # the very probe whose failure it is reporting.
   {
     echo "ERROR: refusing to start $label — all $budget scratch-port candidate(s) from :$base are in use."
     echo "ERROR:   candidates tried:$PORT_GUARD_ATTEMPTED"
     for port in $PORT_GUARD_ATTEMPTED; do
       port="${port#:}"
-      line="$(_pg_listen_line "$port")"
-      if [ -n "$line" ]; then
-        pid="$(_pg_pid_from_line "$line")"
-        cmd="$(_pg_cmdline "$pid")"
-        echo "ERROR:   :$port — holder pid ${pid:-unknown (not visible to uid $(id -u))}, cmd: $cmd"
-        echo "ERROR:   :$port — audit with: ss -tlnp | grep :$port"
+      detail=""
+      while IFS= read -r d; do
+        case "$d" in
+          ":$port — "*) detail="$d" ; break ;;
+        esac
+      done <<<"${PORT_GUARD_SKIP_DETAIL:-}"
+      if [ -n "$detail" ]; then
+        echo "ERROR:   $detail"
       else
-        echo "ERROR:   :$port — free now (it was occupied when this candidate was preflighted)"
+        echo "ERROR:   :$port — holder unavailable (exited before attribution)"
       fi
+      echo "ERROR:   :$port — audit with: ss -tlnp | grep :$port"
     done
     echo "ERROR: free one of those ports, or set ${override_var:-the port override} to a free port explicitly."
     echo "ERROR: a hard-coded scratch port would have gone on to a false skip here (QA-CRIER-10)."
@@ -1641,6 +1651,13 @@ SHIM
       # in the window) and breaks the arm's premise instead of proving the
       # exhausted path. Every holder here is a listener this selftest started
       # and asserted ownership of (never an unbound decoy, never a foreign pid).
+      # The refusal runs under `set -euo pipefail` — the shell options the
+      # example harnesses source this library under — because that is exactly
+      # where the summary once lost every candidate after the first: it used to
+      # RE-PROBE each port in the exhausted loop, and under those options that
+      # re-probe is the leg that died (QA-CRIER-070). The summary must be driven
+      # by the RECORD the rotation already kept, and this arm holds it to the
+      # every-candidate attribution under the same options.
       local e_pids="" e_out="" e_rc=0 e_miss="" e_pmiss="" e_port="" e_p=""
       local e_base="" e_ready=1
       _pg_selftest_arm_e_prepare "$rot_log" "$rot_base" "$((rot_base + 3))" || e_ready=0
@@ -1650,7 +1667,8 @@ SHIM
       else
         e_base="$_pg_SELFTEST_ARM_E_BASE"
         e_pids="$_pg_SELFTEST_ARM_E_PIDS"
-        e_out="$( ( select_scratch_port "" "$e_base" "selftest-exhaust" 3 "SELFTEST_PORT"
+        e_out="$( ( set -euo pipefail # the harnesses' own shell options (QA-CRIER-070)
+                    select_scratch_port "" "$e_base" "selftest-exhaust" 3 "SELFTEST_PORT"
                     printf 'SELECTED=%s\n' "$PORT_GUARD_SELECTED" ) 2>&1 )" || e_rc=$?
         for e_port in "$e_base" "$((e_base + 1))" "$((e_base + 2))"; do
           printf '%s\n' "$e_out" | grep -q ":$e_port — holder pid" || e_miss="$e_miss :$e_port"
@@ -1679,7 +1697,7 @@ SHIM
           echo "  output: $e_out" >&2
           fails=$((fails + 1))
         else
-          echo "PASS: ARM E: an exhausted candidate budget fails closed (exit 1, all 3 fresh candidates :$e_base..$((e_base + 2)) and their holder pids$e_pids named, nothing selected)"
+          echo "PASS: ARM E: an exhausted candidate budget fails closed under set -euo pipefail (exit 1, all 3 fresh candidates :$e_base..$((e_base + 2)) and their holder pids$e_pids named from the rotation's own record, nothing selected)"
         fi
       fi
 
@@ -1782,7 +1800,11 @@ re-picked on a lost pick->bind base, PG_SELFTEST_ROT_BASE_TRIES, default 3):
   ARM D — a FIRST-candidate collision is rotated past, naming the occupied
           candidate, its holder pid, and the port it selected instead;
   ARM E — every candidate occupied fails closed (exit 1), listing each attempted
-          port with the holder that took it and selecting nothing;
+          port with the holder that took it and selecting nothing; the summary
+          is printed from the rotation's own recorded evidence under the
+          harnesses' set -euo pipefail, never by re-probing the ports (the
+          re-probe is the leg that once died after the first candidate,
+          QA-CRIER-070);
   ARM F — an explicit port is authoritative: occupied fails closed naming that
           port alone (never rotated), free is used verbatim even while every
           default candidate is occupied.
