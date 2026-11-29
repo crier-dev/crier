@@ -4905,3 +4905,26 @@ tasks:
   status: complete
   created_at: '2026-11-28T12:16:02.125257+00:00'
   completed_at: '2026-11-28T12:22:32.833806+00:00'
+- id: QA-CRIER-070
+  title: 'ws-mesh-demo occupied-port refusal: holder details for every candidate'
+  criteria:
+  - 'FAILIF: final all-candidates-occupied error omits holder pid+command or unavailable-holder
+    reason for any tried candidate (:33122,:33123,:33124) PROOF: go test ./examples/ws-mesh-demo
+    -run TestRunDemoFailsClosedWhenEveryCandidateIsOccupied -count=1 (red captured
+    before fix, green after); FAILIF: suite regresses PROOF: go test ./... -count=1
+    exit 0 in wt/QA-CRIER-070'
+  status: complete
+  created_at: '2026-11-29T21:39:30.544146+00:00'
+  completed_at: '2026-11-29T22:23:29.625523+00:00'
+- id: QA-CRIER-071
+  title: chaos-corruption controls prove restart handling on referenced append-log
+    surface
+  criteria:
+  - 'FAILIF: corruption control uses a surface not referenced by source, or a CR_AUTH_TOKEN
+    startup refusal is counted as corruption evidence, or restart behavior for torn-line/malformed-record
+    is UNVERIFIED PROOF: docs/qa/chaos-corruption-restart-verification-2026-11-29.md
+    in wt/QA-CRIER-071 with per-case product logs + verdicts; go test ./... -count=1
+    exit 0'
+  status: complete
+  created_at: '2026-11-29T21:39:31.311453+00:00'
+  completed_at: '2026-11-29T22:37:02.178630+00:00'
