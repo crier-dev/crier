@@ -4905,3 +4905,13 @@ tasks:
   status: complete
   created_at: '2026-11-28T12:16:02.125257+00:00'
   completed_at: '2026-11-28T12:22:32.833806+00:00'
+- id: INT-CI-044-R2
+  title: Pages deploy bounded retry
+  criteria:
+  - 'Add a bounded repo-side retry around the Pages deploy artifact lookup so a transient
+    Found 0 artifacts failure is retried inside the workflow; preserve the artifact-index
+    gate and workflow syntax. FAILIF: the deploy step still has no bounded retry path
+    for a zero-artifact lookup or the workflow becomes invalid. PROOF: grep -n ''retry\|deploy-pages\|artifact''
+    .github/workflows/pages.yml and actionlint .github/workflows/pages.yml'
+  status: in_progress
+  created_at: '2026-11-29T08:12:40.324702+00:00'
