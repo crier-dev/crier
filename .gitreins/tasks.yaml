@@ -4928,3 +4928,13 @@ tasks:
   status: complete
   created_at: '2026-11-29T21:39:31.311453+00:00'
   completed_at: '2026-11-29T22:37:02.178630+00:00'
+- id: QA-CRIER-072
+  title: Pin append-log corruption restart regression test
+  criteria:
+  - 'FAILIF: the test passes while a corrupted torn or malformed record is silently
+    skipped. PROOF: go test ./internal/session -count=1 and go test ./... -count=1
+    both pass and the test asserts the corruption error names file and line plus STORE_ERROR
+    mapping.'
+  status: complete
+  created_at: '2026-11-29T23:00:17.599904+00:00'
+  completed_at: '2026-11-29T23:54:51.292020+00:00'

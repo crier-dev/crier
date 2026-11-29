@@ -2823,3 +2823,6 @@
 {"id":1795243011265241060,"timestamp":"2026-11-29T22:36:56+00:00","event_type":"task_completed","task_id":"QA-CRIER-071","actor":"foreman","detail":"{\"status\":\"complete\"}"}
 {"id":1795243011265241061,"timestamp":"2026-11-29T22:37:07+00:00","event_type":"task_created","task_id":"QA-CRIER-072","actor":"foreman","detail":"{\"id\":\"QA-CRIER-072\",\"status\":\"pending\"}"}
 {"id":1795243011265241062,"timestamp":"2026-11-29T22:40:19+00:00","event_type":"task_created","task_id":"QA-CRIER-073","actor":"foreman","detail":"{\"id\":\"QA-CRIER-073\",\"status\":\"pending\"}"}
+{"id":1795243011265241063,"timestamp":"2026-11-29T23:00:17+00:00","event_type":"task_updated","task_id":"QA-CRIER-072","actor":"foreman","detail":"{\"status\":\"in_progress\"}"}
+{"id":1795243011265241064,"timestamp":"2026-11-29T23:17:30+00:00","event_type":"task_updated","task_id":"QA-CRIER-073","actor":"foreman","detail":"{\"status\":\"blocked\"}"}
+{"id":1795243011265241065,"timestamp":"2026-11-29T23:53:13+00:00","event_type":"task_completed","task_id":"QA-CRIER-072","actor":"foreman","detail":"{\"status\":\"complete\"}"}
