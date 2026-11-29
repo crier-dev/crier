@@ -23,7 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      # Whichever deploy attempt succeeds owns the URL; skipped attempts leave
+      # their outputs empty, so the || chain resolves to the first success
+      # (INT-CI-044-R2 deploy retry).
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry1.outputs.page_url || steps.deployment_retry2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -78,8 +81,49 @@ jobs:
             echo "Artifact ${ARTIFACT_NAME} not in the index yet; retrying in 5s (hard cap 60s)..."
             sleep 5
           done
+      # INT-CI-044-R2: the index wait above is necessary but not sufficient —
+      # on run 46235858233 attempt 1 the wait PASSED at 06:58:47.83Z and
+      # deploy-pages STILL failed at 06:58:48.05Z with "Found 0 artifact(s)" /
+      # "No artifacts named github-pages-1 were found" (its own artifact lookup
+      # raced the metadata layer after the poll had already seen the artifact),
+      # and the manual re-run of the same run succeeded. So a passed poll cannot
+      # gate the deploy; instead the deploy itself is re-attempted inside the
+      # job: at most 3 attempts (original + 2 retries, 30s then 60s backoff),
+      # every attempt continue-on-error so the chain can advance, and a final
+      # gate that re-fails the job when ALL attempts failed so a permanent
+      # failure cannot read green.
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        continue-on-error: true
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Back off 30s before deploy retry 1
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "Deploy attempt 1 failed although the artifact-index wait passed; retrying in 30s."
+          sleep 30
+      - name: Deploy to GitHub Pages (retry 1 of 2)
+        id: deployment_retry1
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Back off 60s before deploy retry 2
+        if: steps.deployment_retry1.outcome == 'failure'
+        run: |
+          echo "Deploy retry 1 failed; retrying in 60s."
+          sleep 60
+      - name: Deploy to GitHub Pages (retry 2 of 2)
+        id: deployment_retry2
+        if: steps.deployment_retry1.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Fail when every deploy attempt failed
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry1.outcome == 'failure' && steps.deployment_retry2.outcome == 'failure'
+        run: |
+          echo "::error::All 3 deploy attempts failed while the artifact github-pages-${{ github.run_attempt }} was visible to the run artifact index — the Pages metadata layer never served it to deploy-pages. Check https://www.githubstatus.com before re-running."
+          exit 1
