@@ -1,0 +1,26 @@
+{
+  "tick_id": "crier-foreman-2026-11-30-12-35-13",
+  "project": "crier",
+  "block": "CRIER-TAG-001",
+  "composed_at": "2026-11-30T12:40:00+00:00",
+  "box": {"nproc": 16, "loadavg_1m": 7.97, "slots_computed": 6, "wave_budget_injected": 12},
+  "wave_size": 1,
+  "resumed_block": "CRIER-TAG-001 (block_drive 12:35Z: only DRIVE block, 1 ready row; morning tick crier-foreman-2026-11-30-09-27-49 dispatched a worker that died with zero commits — wt/CRIER-TAG-001 still at base c789a120, branch never pushed)",
+  "workers": [
+    {
+      "row": "CRIER-TAG-001",
+      "title": "memory-fabric born-tagging support at crier agent-dispatch surfaces",
+      "worktree": "/home/kara/worktrees/crier-CRIER-TAG-001",
+      "branch": "wt/CRIER-TAG-001",
+      "base_sha": "c789a120",
+      "model": "glm-5.3-flash",
+      "provider": "ollama-cloud",
+      "skill": "coding-hermes-worker",
+      "brief": "/home/kara/.hermes/cache/scratch/crier-tick-2026-11-30/brief-CRIER-TAG-001.txt",
+      "gitreins_task": "CRIER-TAG-001 (in_progress, created 2026-11-30T09:45:58Z — reused, not re-created)",
+      "status": "dispatched",
+      "redispatch_note": "lane probe hermes -z glm-5.3-flash @ ollama-cloud answered LANE_OK 12:39Z; brief reused byte-identical from morning tick"
+    }
+  ],
+  "note": "Serial wave of one: exactly 1 ready row on the board (INT-018-R1 and RSS-CRIER-002 are WAIT-blocked), so wave composition beyond 1 is impossible regardless of slots=6 / WAVE_BUDGET=12. Ownership gate cleared: tree clean, parity 0/0 with origin/main b3077a6b; crier-fleet.service PID 2450054 holds zero write-mode fds under the checkout (only /home/kara/crier-fleet/logs/crier.log outside it)."
+}
