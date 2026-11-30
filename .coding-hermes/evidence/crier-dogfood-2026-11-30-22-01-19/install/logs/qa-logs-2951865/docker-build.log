@@ -1,0 +1,114 @@
+DOCKER_HOST=unix:///run/bunker/0e984e6d/docker.sock
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  169.9MB
+Step 1/15 : FROM golang:1.26.11-alpine AS build
+1.26.11-alpine: Pulling from library/golang
+4f4fb700ef54: Pulling fs layer
+881fc932939e: Pulling fs layer
+6dbc954da649: Pulling fs layer
+407d6181972c: Pulling fs layer
+909e815342c1: Pulling fs layer
+909e815342c1: Download complete
+4f4fb700ef54: Download complete
+407d6181972c: Download complete
+881fc932939e: Download complete
+1d4a779f487d: Download complete
+0896ec65ddd6: Download complete
+881fc932939e: Pull complete
+6dbc954da649: Download complete
+407d6181972c: Pull complete
+909e815342c1: Pull complete
+4f4fb700ef54: Pull complete
+6dbc954da649: Pull complete
+Digest: sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+Status: Downloaded newer image for golang:1.26.11-alpine
+ ---> ecb67f987aa1
+Step 2/15 : RUN apk add --no-cache git ca-certificates
+ ---> Running in 5fbf37d26161
+( 1/12) Installing brotli-libs (1.2.1-r0)
+( 2/12) Installing c-ares (1.34.9-r0)
+( 3/12) Installing libunistring (1.4.2-r0)
+( 4/12) Installing libidn2 (2.3.8-r0)
+( 5/12) Installing nghttp2-libs (1.70.0-r0)
+( 6/12) Installing libpsl (0.21.5-r3)
+( 7/12) Installing zstd-libs (1.6.0-r1)
+( 8/12) Installing libcurl (8.23.0-r0)
+( 9/12) Installing libexpat (2.11.0-r0)
+(10/12) Installing pcre2 (10.49-r0)
+(11/12) Installing git (2.54.1-r0)
+(12/12) Installing git-init-template (2.54.1-r0)
+Executing busybox-1.37.0-r31.trigger
+OK: 20.6 MiB in 29 packages
+ ---> Removed intermediate container 5fbf37d26161
+ ---> f0d06ec373b5
+Step 3/15 : WORKDIR /src
+ ---> Running in decf1211196a
+ ---> Removed intermediate container decf1211196a
+ ---> 09af269825a1
+Step 4/15 : COPY go.mod go.sum ./
+ ---> 22b63422b965
+Step 5/15 : RUN go mod download
+ ---> Running in a4c3fbc8d02b
+ ---> Removed intermediate container a4c3fbc8d02b
+ ---> e02e030fd78b
+Step 6/15 : COPY . .
+ ---> 74112b193454
+Step 7/15 : ARG VERSION=
+ ---> Running in 0952d0b571a7
+ ---> Removed intermediate container 0952d0b571a7
+ ---> 068692bf9361
+Step 8/15 : ARG COMMIT=
+ ---> Running in e9b9eee5fce5
+ ---> Removed intermediate container e9b9eee5fce5
+ ---> b333dbcf48ef
+Step 9/15 : ARG BUILD_TIME=
+ ---> Running in 4e9258f7c846
+ ---> Removed intermediate container 4e9258f7c846
+ ---> c7c8d436cf83
+Step 10/15 : RUN set -eux;     git config --global --add safe.directory /src;     V="${VERSION:-$(git describe --tags --always --dirty 2>/dev/null || echo dev)}";     C="${COMMIT:-$(git rev-parse HEAD 2>/dev/null || echo unknown)}";     T="${BUILD_TIME:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}";     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/crier-dev/crier/internal/buildinfo.Version=${V} -X github.com/crier-dev/crier/internal/buildinfo.Commit=${C} -X github.com/crier-dev/crier/internal/buildinfo.BuildTime=${T}" -o /bin/crier ./cmd/server
+ ---> Running in 0bbf01a6f537
+[91m+ git config --global --add safe.directory /src
+[0m[91m+ git describe --tags --always --dirty
+[0m[91m+ V=013a188
+[0m[91m+ git rev-parse HEAD
+[0m[91m+ C=013a188bbc4488517406e09aa2a2db80ead1d51b
+[0m[91m+ date -u '+%Y-%m-%dT%H:%M:%SZ'
+[0m[91m+ T=2026-11-30T22:25:20Z
++ CGO_ENABLED=0 go build -trimpath '-ldflags=-s -w -X github.com/crier-dev/crier/internal/buildinfo.Version=013a188 -X github.com/crier-dev/crier/internal/buildinfo.Commit=013a188bbc4488517406e09aa2a2db80ead1d51b -X github.com/crier-dev/crier/internal/buildinfo.BuildTime=2026-11-30T22:25:20Z' -o /bin/crier ./cmd/server
+[0m ---> Removed intermediate container 0bbf01a6f537
+ ---> a87debe53eee
+Step 11/15 : FROM alpine:3.21
+3.21: Pulling from library/alpine
+871d48e9bf6b: Pulling fs layer
+871d48e9bf6b: Download complete
+55971c3da804: Download complete
+871d48e9bf6b: Pull complete
+3544a6103257: Download complete
+Digest: sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+Status: Downloaded newer image for alpine:3.21
+ ---> bc21487101ae
+Step 12/15 : RUN apk add --no-cache ca-certificates tzdata
+ ---> Running in 22ebc3336ae0
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/APKINDEX.tar.gz
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/community/x86_64/APKINDEX.tar.gz
+(1/2) Installing ca-certificates (20261020-r0)
+(2/2) Installing tzdata (2026f-r0)
+Executing busybox-1.37.0-r14.trigger
+Executing ca-certificates-20261020-r0.trigger
+OK: 8 MiB in 17 packages
+ ---> Removed intermediate container 22ebc3336ae0
+ ---> b9ae0beec404
+Step 13/15 : COPY --from=build /bin/crier /usr/local/bin/crier
+ ---> 882298995ff1
+Step 14/15 : EXPOSE 8767
+ ---> Running in 140e3d2ff98e
+ ---> Removed intermediate container 140e3d2ff98e
+ ---> e8bda1969632
+Step 15/15 : ENTRYPOINT ["crier"]
+ ---> Running in ca9a2a568e5b
+ ---> Removed intermediate container ca9a2a568e5b
+ ---> e60784a17dc4
+Successfully built e60784a17dc4

@@ -7,7 +7,7 @@ description: >-
   scheme, the ack contract, webhook delivery modes + HMAC, fed-link caveats,
   and common pitfalls. Load this when working in the crier repo or
   integrating with a running crier server.
-version: 1.7.0
+version: 1.8.0
 ---
 
 # Crier Usage — field guide for agents
@@ -246,6 +246,49 @@ A2A is an EXTRA: default-off, additive-only, two-half gate.
   verified live on both switch postures (p50 5.6 ms server-side; client wall
   ~60 ms is curl+openssl forks).
 
+## Outbound A2A client — `crier a2a-client` (INT-A2A-007, live-verified 2026-11-30 @ 0f33ee29)
+
+The other half of the A2A gate: crier as a CLIENT of a foreign A2A agent. It needs
+nothing from the local relay (no `CR_A2A_ENABLED`; no server has to be running), so
+a relay with its A2A server off can still address a foreign agent.
+
+```bash
+./bin/crier a2a-client card   -url https://peer.example -agent-id peer \
+  -credential-file peer.token -json
+./bin/crier a2a-client send   -url https://peer.example -agent-id peer \
+  -credential-file peer.token -text 'hello' -message-id 'work-42' -record out.json
+./bin/crier a2a-client get    -url https://peer.example -agent-id peer \
+  -credential-file peer.token -task <task-id>
+./bin/crier a2a-client cancel -url https://peer.example -agent-id peer \
+  -credential-file peer.token -task <task-id>
+```
+
+- Four verbs only: `card`, `send`, `get`, `cancel`. Credentials come from
+  `-credential-file` (mode 0600) or `-credential-env`, never a flag value.
+  `-message-id` IS the idempotency key: a retry with the same value returns the
+  SAME peer task (`"replayed": true`), not a second one.
+- Exit codes are the contract: 0 OK, 1 unreachable, 2 usage, 3 card not found,
+  4 invalid response, 5 unauthenticated, 6 malformed card, 7 credential required,
+  8 peer refused, 9 peer HTTP error, 10 invalid credential, 11 invalid config.
+  With `-json`, the same code is inside the JSON error object.
+- A verb writes a record (peer task id or direct message id + the SHA-256 of the
+  exact card bytes addressed). A NEW `-record` file is 0600; a pre-existing file is
+  not tightened (DF-CRIER-524).
+- Verified real use: against a scratch crier peer, card/send/get/cancel all worked,
+  replay returned the same task, missing/wrong credentials exited 5 without
+  sending, and every verb took 50–63 ms. Against an independent non-crier peer, a
+  plain card, an alternative bearer scheme after discovery, and an `apiKey` scheme
+  all worked, and the documented failure codes 3/4/6/8/9 reproduced.
+- Known limits at this HEAD: a protected discovery route only receives a
+  credential whose scheme is literally `bearerAuth` (DF-CRIER-521); an empty
+  security requirement is refused with a blank scheme name (DF-CRIER-522); a
+  requirement naming two schemes together (AND) cannot be satisfied from the CLI
+  (DF-CRIER-523); and a failed `-record` write exits 2 with empty stdout AFTER the
+  peer accepted the send (DF-CRIER-520). Treat a non-zero `send` as "outcome
+  unknown", not "not sent", and retry with the same `-message-id`.
+- Details and raw transcripts: `docs/dogfood/crier-dogfood-2026-11-30-22-01-19-real-use.md`
+  and `docs/dogfood/diagnostics-2026-11-30-a2a-client.md`.
+
 ## Common pitfalls
 
 1. ~~Ack without `message_ids` → false success~~ **FIXED (verified 2026-09-08):** lease-only ack now → 400. Still always ack with `lease_id` + the `message_ids` from the retrieve, verify via `/inbox/stats`.
@@ -333,6 +376,19 @@ A2A is an EXTRA: default-off, additive-only, two-half gate.
 21. A retrieve leases its whole batch (`lease_seconds` default 30 s); an
     immediate second retrieve returns EMPTY and reads like lost data until the
     lease expires or the batch is acked (2026-11-24).
+22. `crier a2a-client send -record <path>` can exit **2 with empty stdout after the
+    peer already created the task** if the record cannot be written (DF-CRIER-520).
+    Do not treat a non-zero send as "not sent"; retry with the same `-message-id`
+    and `"replayed": true` returns the original task.
+23. A protected AgentCard discovery route only receives a credential whose scheme
+    is literally `bearerAuth`; a peer-declared `peerBearer`/`peerKey` credential is
+    not sent on the card GET, so `card` exits 5 (DF-CRIER-521). Setting `-scheme`
+    to the peer's name does not help until that row lands.
+24. A card with an empty `securityRequirements` entry exits 7 with a blank scheme
+    name (`requires  and`), and a requirement naming two schemes together (AND) is
+    unsatisfiable from the CLI's single credential pair (DF-CRIER-522/523).
+25. A pre-existing `-record` file keeps its mode; only a newly created record is
+    0600 (DF-CRIER-524). `os.WriteFile` does not tighten an existing 0644 file.
 
 ## Verified-good examples (2026-08-09 live run)
 

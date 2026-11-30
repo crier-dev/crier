@@ -1,0 +1,495 @@
+{
+  "steps": [
+    {
+      "label": "plain_card",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "plain",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 113.104,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"origin\": \"http://127.0.0.1:45529\",\n  \"agent_id\": \"plain\",\n  \"tenant\": \"plain\",\n  \"endpoint\": \"http://127.0.0.1:45529/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:45529/.well-known/agent-card.json?agent_id=plain\",\n  \"card_name\": \"plain\",\n  \"card_version\": \"1.0\",\n  \"card_digest\": \"sha256:b5a37a9a63ed30cbd7e1b03c17ffad8d107d28ab225f7328885a5d7c1c8fdc6f\",\n  \"card_etag\": \"\\\"foreign-card-etag\\\"\",\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:31:27Z\"\n}\n",
+      "stderr": "",
+      "json": {
+        "operation": "card",
+        "origin": "http://127.0.0.1:45529",
+        "agent_id": "plain",
+        "tenant": "plain",
+        "endpoint": "http://127.0.0.1:45529/a2a",
+        "wire": "v1",
+        "card_url": "http://127.0.0.1:45529/.well-known/agent-card.json?agent_id=plain",
+        "card_name": "plain",
+        "card_version": "1.0",
+        "card_digest": "sha256:b5a37a9a63ed30cbd7e1b03c17ffad8d107d28ab225f7328885a5d7c1c8fdc6f",
+        "card_etag": "\"foreign-card-etag\"",
+        "replayed": false,
+        "at": "2026-11-30T22:31:27Z"
+      }
+    },
+    {
+      "label": "plain_send_direct_message",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "send",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "plain",
+        "-text",
+        "hello",
+        "-message-id",
+        "foreign-1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 146.829,
+      "stdout": "{\n  \"operation\": \"send\",\n  \"origin\": \"http://127.0.0.1:45529\",\n  \"agent_id\": \"plain\",\n  \"tenant\": \"plain\",\n  \"endpoint\": \"http://127.0.0.1:45529/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:45529/.well-known/agent-card.json?agent_id=plain\",\n  \"card_name\": \"plain\",\n  \"card_version\": \"1.0\",\n  \"card_digest\": \"sha256:b5a37a9a63ed30cbd7e1b03c17ffad8d107d28ab225f7328885a5d7c1c8fdc6f\",\n  \"card_etag\": \"\\\"foreign-card-etag\\\"\",\n  \"message_id\": \"foreign-1\",\n  \"state\": \"ANSWERED_INLINE\",\n  \"attempts\": 1,\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:31:27Z\"\n}\n",
+      "stderr": "",
+      "json": {
+        "operation": "send",
+        "origin": "http://127.0.0.1:45529",
+        "agent_id": "plain",
+        "tenant": "plain",
+        "endpoint": "http://127.0.0.1:45529/a2a",
+        "wire": "v1",
+        "card_url": "http://127.0.0.1:45529/.well-known/agent-card.json?agent_id=plain",
+        "card_name": "plain",
+        "card_version": "1.0",
+        "card_digest": "sha256:b5a37a9a63ed30cbd7e1b03c17ffad8d107d28ab225f7328885a5d7c1c8fdc6f",
+        "card_etag": "\"foreign-card-etag\"",
+        "message_id": "foreign-1",
+        "state": "ANSWERED_INLINE",
+        "attempts": 1,
+        "replayed": false,
+        "at": "2026-11-30T22:31:27Z"
+      }
+    },
+    {
+      "label": "alt_bearer_send",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "send",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "altbearer",
+        "-scheme",
+        "peerBearer",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/foreign-peer.token",
+        "-text",
+        "hello",
+        "-message-id",
+        "foreign-2",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 122.356,
+      "stdout": "{\n  \"operation\": \"send\",\n  \"origin\": \"http://127.0.0.1:45529\",\n  \"agent_id\": \"altbearer\",\n  \"tenant\": \"altbearer\",\n  \"endpoint\": \"http://127.0.0.1:45529/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:45529/.well-known/agent-card.json?agent_id=altbearer\",\n  \"card_name\": \"altbearer\",\n  \"card_version\": \"1.0\",\n  \"card_digest\": \"sha256:5c3af67b7f946ff55a0c1b19788e0bf78ffa6a271d8f3fe9ad361b04987fe974\",\n  \"card_etag\": \"\\\"foreign-card-etag\\\"\",\n  \"message_id\": \"foreign-2\",\n  \"task_id\": \"peer-task-altbearer\",\n  \"state\": \"TASK_STATE_SUBMITTED\",\n  \"attempts\": 1,\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:31:27Z\"\n}\n",
+      "stderr": "",
+      "json": {
+        "operation": "send",
+        "origin": "http://127.0.0.1:45529",
+        "agent_id": "altbearer",
+        "tenant": "altbearer",
+        "endpoint": "http://127.0.0.1:45529/a2a",
+        "wire": "v1",
+        "card_url": "http://127.0.0.1:45529/.well-known/agent-card.json?agent_id=altbearer",
+        "card_name": "altbearer",
+        "card_version": "1.0",
+        "card_digest": "sha256:5c3af67b7f946ff55a0c1b19788e0bf78ffa6a271d8f3fe9ad361b04987fe974",
+        "card_etag": "\"foreign-card-etag\"",
+        "message_id": "foreign-2",
+        "task_id": "peer-task-altbearer",
+        "state": "TASK_STATE_SUBMITTED",
+        "attempts": 1,
+        "replayed": false,
+        "at": "2026-11-30T22:31:27Z"
+      }
+    },
+    {
+      "label": "api_key_send",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "send",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "apikey",
+        "-scheme",
+        "peerKey",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/foreign-key.token",
+        "-text",
+        "hello",
+        "-message-id",
+        "foreign-3",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 100.414,
+      "stdout": "{\n  \"operation\": \"send\",\n  \"origin\": \"http://127.0.0.1:45529\",\n  \"agent_id\": \"apikey\",\n  \"tenant\": \"apikey\",\n  \"endpoint\": \"http://127.0.0.1:45529/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:45529/.well-known/agent-card.json?agent_id=apikey\",\n  \"card_name\": \"apikey\",\n  \"card_version\": \"1.0\",\n  \"card_digest\": \"sha256:b227956ac9b691cd6798f679fb0c32221773bb6a05f604782c01c7157af54ac7\",\n  \"card_etag\": \"\\\"foreign-card-etag\\\"\",\n  \"message_id\": \"foreign-3\",\n  \"task_id\": \"peer-task-apikey\",\n  \"state\": \"TASK_STATE_SUBMITTED\",\n  \"attempts\": 1,\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:31:27Z\"\n}\n",
+      "stderr": "",
+      "json": {
+        "operation": "send",
+        "origin": "http://127.0.0.1:45529",
+        "agent_id": "apikey",
+        "tenant": "apikey",
+        "endpoint": "http://127.0.0.1:45529/a2a",
+        "wire": "v1",
+        "card_url": "http://127.0.0.1:45529/.well-known/agent-card.json?agent_id=apikey",
+        "card_name": "apikey",
+        "card_version": "1.0",
+        "card_digest": "sha256:b227956ac9b691cd6798f679fb0c32221773bb6a05f604782c01c7157af54ac7",
+        "card_etag": "\"foreign-card-etag\"",
+        "message_id": "foreign-3",
+        "task_id": "peer-task-apikey",
+        "state": "TASK_STATE_SUBMITTED",
+        "attempts": 1,
+        "replayed": false,
+        "at": "2026-11-30T22:31:27Z"
+      }
+    },
+    {
+      "label": "empty_security_requirement",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "emptyreq",
+        "-json"
+      ],
+      "exit_code": 7,
+      "ms": 92.963,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"CREDENTIAL_REQUIRED\",\n  \"detail\": \"the agent card requires  and this client holds no credential for it\",\n  \"exit_code\": 7\n}\n",
+      "stderr": "crier a2a-client card: CREDENTIAL_REQUIRED: the agent card requires  and this client holds no credential for it\n",
+      "json": {
+        "operation": "card",
+        "name": "CREDENTIAL_REQUIRED",
+        "detail": "the agent card requires  and this client holds no credential for it",
+        "exit_code": 7
+      }
+    },
+    {
+      "label": "card_route_bearer_named_scheme",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "cardauthbearer",
+        "-scheme",
+        "peerBearer",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/foreign-peer.token",
+        "-json"
+      ],
+      "exit_code": 5,
+      "ms": 133.054,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"UNAUTHENTICATED\",\n  \"detail\": \"the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one\",\n  \"status\": 401,\n  \"exit_code\": 5\n}\n",
+      "stderr": "crier a2a-client card: UNAUTHENTICATED: the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one\n",
+      "json": {
+        "operation": "card",
+        "name": "UNAUTHENTICATED",
+        "detail": "the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one",
+        "status": 401,
+        "exit_code": 5
+      }
+    },
+    {
+      "label": "card_route_api_key",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "cardauthkey",
+        "-scheme",
+        "peerKey",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/foreign-key.token",
+        "-json"
+      ],
+      "exit_code": 5,
+      "ms": 130.878,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"UNAUTHENTICATED\",\n  \"detail\": \"the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one\",\n  \"status\": 401,\n  \"exit_code\": 5\n}\n",
+      "stderr": "crier a2a-client card: UNAUTHENTICATED: the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one\n",
+      "json": {
+        "operation": "card",
+        "name": "UNAUTHENTICATED",
+        "detail": "the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one",
+        "status": 401,
+        "exit_code": 5
+      }
+    },
+    {
+      "label": "and_requirement_one_credential",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "send",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "andboth",
+        "-scheme",
+        "peerBearer",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/foreign-peer.token",
+        "-text",
+        "hello",
+        "-message-id",
+        "foreign-4",
+        "-json"
+      ],
+      "exit_code": 7,
+      "ms": 111.107,
+      "stdout": "{\n  \"operation\": \"send\",\n  \"name\": \"CREDENTIAL_REQUIRED\",\n  \"detail\": \"the agent card requires peerBearer+peerKey and this client holds no credential for it\",\n  \"exit_code\": 7\n}\n",
+      "stderr": "crier a2a-client send: CREDENTIAL_REQUIRED: the agent card requires peerBearer+peerKey and this client holds no credential for it\n",
+      "json": {
+        "operation": "send",
+        "name": "CREDENTIAL_REQUIRED",
+        "detail": "the agent card requires peerBearer+peerKey and this client holds no credential for it",
+        "exit_code": 7
+      }
+    },
+    {
+      "label": "alt_bearer_without_credential",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "altbearer",
+        "-json"
+      ],
+      "exit_code": 7,
+      "ms": 123.457,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"CREDENTIAL_REQUIRED\",\n  \"detail\": \"the agent card requires peerBearer and this client holds no credential for it\",\n  \"exit_code\": 7\n}\n",
+      "stderr": "crier a2a-client card: CREDENTIAL_REQUIRED: the agent card requires peerBearer and this client holds no credential for it\n",
+      "json": {
+        "operation": "card",
+        "name": "CREDENTIAL_REQUIRED",
+        "detail": "the agent card requires peerBearer and this client holds no credential for it",
+        "exit_code": 7
+      }
+    },
+    {
+      "label": "malformed_card",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "malformed",
+        "-json"
+      ],
+      "exit_code": 6,
+      "ms": 107.891,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"AGENT_CARD_MALFORMED\",\n  \"detail\": \"the agent card has no `name` (\u00a74.4.1 marks it REQUIRED)\",\n  \"exit_code\": 6\n}\n",
+      "stderr": "crier a2a-client card: AGENT_CARD_MALFORMED: the agent card has no `name` (\u00a74.4.1 marks it REQUIRED)\n",
+      "json": {
+        "operation": "card",
+        "name": "AGENT_CARD_MALFORMED",
+        "detail": "the agent card has no `name` (\u00a74.4.1 marks it REQUIRED)",
+        "exit_code": 6
+      }
+    },
+    {
+      "label": "card_404",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "notfound",
+        "-json"
+      ],
+      "exit_code": 3,
+      "ms": 99.167,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"AGENT_CARD_NOT_FOUND\",\n  \"detail\": \"the peer serves no agent card at the well-known path (HTTP 404)\",\n  \"status\": 404,\n  \"exit_code\": 3\n}\n",
+      "stderr": "crier a2a-client card: AGENT_CARD_NOT_FOUND: the peer serves no agent card at the well-known path (HTTP 404)\n",
+      "json": {
+        "operation": "card",
+        "name": "AGENT_CARD_NOT_FOUND",
+        "detail": "the peer serves no agent card at the well-known path (HTTP 404)",
+        "status": 404,
+        "exit_code": 3
+      }
+    },
+    {
+      "label": "card_401",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "auth401",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/foreign-peer.token",
+        "-json"
+      ],
+      "exit_code": 5,
+      "ms": 103.675,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"UNAUTHENTICATED\",\n  \"detail\": \"the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one\",\n  \"status\": 401,\n  \"exit_code\": 5\n}\n",
+      "stderr": "crier a2a-client card: UNAUTHENTICATED: the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one\n",
+      "json": {
+        "operation": "card",
+        "name": "UNAUTHENTICATED",
+        "detail": "the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one",
+        "status": 401,
+        "exit_code": 5
+      }
+    },
+    {
+      "label": "card_500",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "http500",
+        "-json"
+      ],
+      "exit_code": 9,
+      "ms": 91.537,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"PEER_HTTP_ERROR\",\n  \"detail\": \"the peer answered discovery with HTTP 500\",\n  \"status\": 500,\n  \"exit_code\": 9\n}\n",
+      "stderr": "crier a2a-client card: PEER_HTTP_ERROR: the peer answered discovery with HTTP 500\n",
+      "json": {
+        "operation": "card",
+        "name": "PEER_HTTP_ERROR",
+        "detail": "the peer answered discovery with HTTP 500",
+        "status": 500,
+        "exit_code": 9
+      }
+    },
+    {
+      "label": "peer_rpc_error",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "get",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "rpcerror",
+        "-task",
+        "missing-1",
+        "-json"
+      ],
+      "exit_code": 8,
+      "ms": 119.709,
+      "stdout": "{\n  \"operation\": \"get\",\n  \"name\": \"PEER_REFUSED\",\n  \"detail\": \"the peer refused GetTask: -32001 Task not found\",\n  \"exit_code\": 8\n}\n",
+      "stderr": "crier a2a-client get: PEER_REFUSED: the peer refused GetTask: -32001 Task not found\n",
+      "json": {
+        "operation": "get",
+        "name": "PEER_REFUSED",
+        "detail": "the peer refused GetTask: -32001 Task not found",
+        "exit_code": 8
+      }
+    },
+    {
+      "label": "invalid_jsonrpc_id",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "get",
+        "-url",
+        "http://127.0.0.1:45529",
+        "-agent-id",
+        "wrongid",
+        "-task",
+        "task-1",
+        "-json"
+      ],
+      "exit_code": 4,
+      "ms": 110.09,
+      "stdout": "{\n  \"operation\": \"get\",\n  \"name\": \"INVALID_JSONRPC_RESPONSE\",\n  \"detail\": \"the peer's response id \\\"not-the-request-id\\\" does not echo the request id req-f1e877c65be9de56\",\n  \"exit_code\": 4\n}\n",
+      "stderr": "crier a2a-client get: INVALID_JSONRPC_RESPONSE: the peer's response id \"not-the-request-id\" does not echo the request id req-f1e877c65be9de56\n",
+      "json": {
+        "operation": "get",
+        "name": "INVALID_JSONRPC_RESPONSE",
+        "detail": "the peer's response id \"not-the-request-id\" does not echo the request id req-f1e877c65be9de56",
+        "exit_code": 4
+      }
+    }
+  ],
+  "requests": [],
+  "direct_message_check": {
+    "exit": 0,
+    "state": "ANSWERED_INLINE",
+    "message_id": "foreign-1",
+    "task_id": null
+  },
+  "alt_bearer_check": {
+    "exit": 0,
+    "task_id": "peer-task-altbearer",
+    "authorization": "Bearer foreign-bearer"
+  },
+  "api_key_check": {
+    "exit": 0,
+    "task_id": "peer-task-apikey",
+    "header": "foreign-api-key"
+  },
+  "empty_requirement_check": {
+    "exit": 7,
+    "stderr": "crier a2a-client card: CREDENTIAL_REQUIRED: the agent card requires  and this client holds no credential for it"
+  },
+  "card_route_bearer_check": {
+    "exit": 5,
+    "json_name": "UNAUTHENTICATED",
+    "stderr": "crier a2a-client card: UNAUTHENTICATED: the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one"
+  },
+  "card_route_api_key_check": {
+    "exit": 5,
+    "json_name": "UNAUTHENTICATED",
+    "stderr": "crier a2a-client card: UNAUTHENTICATED: the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one"
+  },
+  "and_requirement_check": {
+    "exit": 7,
+    "json_name": "CREDENTIAL_REQUIRED",
+    "stderr": "crier a2a-client send: CREDENTIAL_REQUIRED: the agent card requires peerBearer+peerKey and this client holds no credential for it"
+  },
+  "credential_required_check": {
+    "exit": 7,
+    "json_name": "CREDENTIAL_REQUIRED",
+    "stderr": "crier a2a-client card: CREDENTIAL_REQUIRED: the agent card requires peerBearer and this client holds no credential for it",
+    "post_count_after_card": 3
+  },
+  "side_effects": {
+    "post_methods": [
+      "SendMessage",
+      "SendMessage",
+      "SendMessage",
+      "GetTask",
+      "GetTask"
+    ],
+    "plain_card_endpoint": "\u2713"
+  }
+}

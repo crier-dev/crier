@@ -1,0 +1,79 @@
+{
+  "steps": [
+    {
+      "label": "card_record_existing_0644",
+      "exit_code": 0,
+      "ms": 60.036,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"origin\": \"http://127.0.0.1:50923\",\n  \"agent_id\": \"agent-edge\",\n  \"tenant\": \"agent-edge\",\n  \"endpoint\": \"http://127.0.0.1:50923/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:50923/.well-known/agent-card.json?agent_id=agent-edge\",\n  \"card_name\": \"agent-edge\",\n  \"card_version\": \"dev\",\n  \"card_digest\": \"sha256:dddb0a9d2d98c09b4f23e899306b9a615bd283d7eadff3d8680194ac8fd4e681\",\n  \"card_etag\": \"\\\"dddb0a9d2d98c09b4f23e899306b9a61\\\"\",\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:24:04Z\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "send_bad_record",
+      "exit_code": 2,
+      "ms": 56.346,
+      "stdout": "",
+      "stderr": "crier a2a-client send: cannot write record /proc/1/crier-dogfood-record.json: open /proc/1/crier-dogfood-record.json: no such file or directory\n"
+    },
+    {
+      "label": "send_same_id_writable_record",
+      "exit_code": 0,
+      "ms": 55.103,
+      "stdout": "{\n  \"operation\": \"send\",\n  \"origin\": \"http://127.0.0.1:50923\",\n  \"agent_id\": \"agent-edge\",\n  \"tenant\": \"agent-edge\",\n  \"endpoint\": \"http://127.0.0.1:50923/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:50923/.well-known/agent-card.json?agent_id=agent-edge\",\n  \"card_name\": \"agent-edge\",\n  \"card_version\": \"dev\",\n  \"card_digest\": \"sha256:dddb0a9d2d98c09b4f23e899306b9a615bd283d7eadff3d8680194ac8fd4e681\",\n  \"card_etag\": \"\\\"dddb0a9d2d98c09b4f23e899306b9a61\\\"\",\n  \"message_id\": \"df-crier-20261130-record-edge\",\n  \"task_id\": \"d777041a9609567e623e0b55\",\n  \"state\": \"TASK_STATE_SUBMITTED\",\n  \"attempts\": 1,\n  \"replayed\": true,\n  \"at\": \"2026-11-30T22:24:05Z\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "register": {
+    "status": 201,
+    "body": "{\"id\":\"agent-edge\",\"public_key\":\"ff77f1d208b1c6eaea4886dbb255e2fa13a888645e0592f741333c7ed634d08f\",\"capabilities\":[],\"status\":\"online\",\"registered_at\":\"2026-11-30T17:24:04.926954753-05:00\",\"last_seen\":\"2026-11-30T17:24:04.926954753-05:00\",\"a2a\":{\"enabled\":true}}\n"
+  },
+  "record_mode": {
+    "before": "0o644",
+    "after": "0o644",
+    "exit_code": 0,
+    "env_umask": "0o2"
+  },
+  "record_failure": {
+    "bad_exit": 2,
+    "bad_stdout_is_empty": true,
+    "bad_stderr": "crier a2a-client send: cannot write record /proc/1/crier-dogfood-record.json: open /proc/1/crier-dogfood-record.json: no such file or directory",
+    "retry_exit": 0,
+    "retry_json": {
+      "operation": "send",
+      "origin": "http://127.0.0.1:50923",
+      "agent_id": "agent-edge",
+      "tenant": "agent-edge",
+      "endpoint": "http://127.0.0.1:50923/a2a",
+      "wire": "v1",
+      "card_url": "http://127.0.0.1:50923/.well-known/agent-card.json?agent_id=agent-edge",
+      "card_name": "agent-edge",
+      "card_version": "dev",
+      "card_digest": "sha256:dddb0a9d2d98c09b4f23e899306b9a615bd283d7eadff3d8680194ac8fd4e681",
+      "card_etag": "\"dddb0a9d2d98c09b4f23e899306b9a61\"",
+      "message_id": "df-crier-20261130-record-edge",
+      "task_id": "d777041a9609567e623e0b55",
+      "state": "TASK_STATE_SUBMITTED",
+      "attempts": 1,
+      "replayed": true,
+      "at": "2026-11-30T22:24:05Z"
+    },
+    "good_record": {
+      "operation": "send",
+      "origin": "http://127.0.0.1:50923",
+      "agent_id": "agent-edge",
+      "tenant": "agent-edge",
+      "endpoint": "http://127.0.0.1:50923/a2a",
+      "wire": "v1",
+      "card_url": "http://127.0.0.1:50923/.well-known/agent-card.json?agent_id=agent-edge",
+      "card_name": "agent-edge",
+      "card_version": "dev",
+      "card_digest": "sha256:dddb0a9d2d98c09b4f23e899306b9a615bd283d7eadff3d8680194ac8fd4e681",
+      "card_etag": "\"dddb0a9d2d98c09b4f23e899306b9a61\"",
+      "message_id": "df-crier-20261130-record-edge",
+      "task_id": "d777041a9609567e623e0b55",
+      "state": "TASK_STATE_SUBMITTED",
+      "attempts": 1,
+      "replayed": true,
+      "at": "2026-11-30T22:24:05Z"
+    }
+  }
+}

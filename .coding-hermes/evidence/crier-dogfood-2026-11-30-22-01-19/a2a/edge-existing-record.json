@@ -1,0 +1,15 @@
+{
+  "operation": "card",
+  "origin": "http://127.0.0.1:50923",
+  "agent_id": "agent-edge",
+  "tenant": "agent-edge",
+  "endpoint": "http://127.0.0.1:50923/a2a",
+  "wire": "v1",
+  "card_url": "http://127.0.0.1:50923/.well-known/agent-card.json?agent_id=agent-edge",
+  "card_name": "agent-edge",
+  "card_version": "dev",
+  "card_digest": "sha256:dddb0a9d2d98c09b4f23e899306b9a615bd283d7eadff3d8680194ac8fd4e681",
+  "card_etag": "\"dddb0a9d2d98c09b4f23e899306b9a61\"",
+  "replayed": false,
+  "at": "2026-11-30T22:24:04Z"
+}

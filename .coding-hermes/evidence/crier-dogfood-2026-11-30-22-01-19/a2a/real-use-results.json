@@ -1,0 +1,422 @@
+{
+  "port": 41601,
+  "agent": "agent-b",
+  "server_pid": 2702078,
+  "task_a": "e379919d56112568f62be69c",
+  "task_b": "6b2c885b9f743a5509ba10d0",
+  "checks": {
+    "same_task_on_replay": true,
+    "replay_marked": true,
+    "different_task_for_new_message": true,
+    "get_a_submitted": true,
+    "get_b_submitted": true,
+    "cancel_a_ok": true,
+    "cancel_b_ok": true,
+    "get_after_cancel_refused": true,
+    "record_modes_0600": true,
+    "card_exit_0": true,
+    "missing_credential_exit_5": true,
+    "wrong_credential_exit_5": true
+  },
+  "timings_ms": {
+    "server_boot_ms": 104.181,
+    "card_ms": 50.488,
+    "send_cold_ms": 51.291,
+    "send_replay_ms": 58.395,
+    "send_warm_ms": 62.705
+  },
+  "results": [
+    {
+      "step": "keygen",
+      "at": "2026-11-30T22:22:47Z",
+      "exit_code": 0,
+      "stdout": "{\n  \"agent_id\": \"agent-b\",\n  \"public_key\": \"4831197d14b8c418081f28cba0efc5aec6ee9a4df29ccc5104d3a39fa21caf5a\",\n  \"key_file\": \"/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/peer-agent.key\",\n  \"server\": \"http://localhost:8767\",\n  \"registration\": \"{\\\"id\\\":\\\"agent-b\\\",\\\"public_key\\\":\\\"4831197d14b8c418081f28cba0efc5aec6ee9a4df29ccc5104d3a39fa21caf5a\\\"}\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "step": "server",
+      "at": "2026-11-30T22:22:47Z",
+      "port": 41601,
+      "pid": 2702078,
+      "boot_ms": 104.181,
+      "health": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Request-Id": "14736bbc24fb705378e9dbde",
+          "Date": "Mon, 30 Nov 2026 22:22:47 GMT",
+          "Content-Length": "15",
+          "Connection": "close"
+        },
+        "body": "{\"status\":\"ok\"}",
+        "ms": 0.687
+      }
+    },
+    {
+      "step": "register",
+      "at": "2026-11-30T22:22:47Z",
+      "status": 201,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Request-Id": "ee881bb7ae9dfa342ea02d92",
+        "Date": "Mon, 30 Nov 2026 22:22:47 GMT",
+        "Content-Length": "278",
+        "Connection": "close"
+      },
+      "body": "{\"id\":\"agent-b\",\"public_key\":\"4831197d14b8c418081f28cba0efc5aec6ee9a4df29ccc5104d3a39fa21caf5a\",\"capabilities\":[\"solver\",\"dogfood\"],\"status\":\"online\",\"registered_at\":\"2026-11-30T17:22:47.136747562-05:00\",\"last_seen\":\"2026-11-30T17:22:47.136747562-05:00\",\"a2a\":{\"enabled\":true}}\n",
+      "ms": 0.701
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "card_with_credential",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/peer.token",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 50.488,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"origin\": \"http://127.0.0.1:41601\",\n  \"agent_id\": \"agent-b\",\n  \"tenant\": \"agent-b\",\n  \"endpoint\": \"http://127.0.0.1:41601/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b\",\n  \"card_name\": \"agent-b\",\n  \"card_version\": \"dev\",\n  \"card_digest\": \"sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4\",\n  \"card_etag\": \"\\\"9ef75eec4ba5d79b55fd54091f5fd051\\\"\",\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:22:47Z\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "card_without_credential",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-json"
+      ],
+      "exit_code": 5,
+      "ms": 50.583,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"UNAUTHENTICATED\",\n  \"detail\": \"the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one\",\n  \"status\": 401,\n  \"exit_code\": 5\n}\n",
+      "stderr": "crier a2a-client card: UNAUTHENTICATED: the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one\n"
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "card_with_wrong_credential",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/wrong.token",
+        "-json"
+      ],
+      "exit_code": 5,
+      "ms": 49.56,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"UNAUTHENTICATED\",\n  \"detail\": \"the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one\",\n  \"status\": 401,\n  \"exit_code\": 5\n}\n",
+      "stderr": "crier a2a-client card: UNAUTHENTICATED: the peer refused discovery with HTTP 401 \u2014 the card route is authenticated, so this client needs a credential before it can read one\n"
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "send_cold",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "send",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/peer.token",
+        "-text",
+        "deploy the canary from dogfood 2026-11-30",
+        "-message-id",
+        "df-crier-20261130-a2aclient-a",
+        "-record",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/records/task-a.json",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 51.291,
+      "stdout": "{\n  \"operation\": \"send\",\n  \"origin\": \"http://127.0.0.1:41601\",\n  \"agent_id\": \"agent-b\",\n  \"tenant\": \"agent-b\",\n  \"endpoint\": \"http://127.0.0.1:41601/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b\",\n  \"card_name\": \"agent-b\",\n  \"card_version\": \"dev\",\n  \"card_digest\": \"sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4\",\n  \"card_etag\": \"\\\"9ef75eec4ba5d79b55fd54091f5fd051\\\"\",\n  \"message_id\": \"df-crier-20261130-a2aclient-a\",\n  \"task_id\": \"e379919d56112568f62be69c\",\n  \"state\": \"TASK_STATE_SUBMITTED\",\n  \"attempts\": 1,\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:22:47Z\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "send_same_message_id",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "send",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/peer.token",
+        "-text",
+        "deploy the canary from dogfood 2026-11-30",
+        "-message-id",
+        "df-crier-20261130-a2aclient-a",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 58.395,
+      "stdout": "{\n  \"operation\": \"send\",\n  \"origin\": \"http://127.0.0.1:41601\",\n  \"agent_id\": \"agent-b\",\n  \"tenant\": \"agent-b\",\n  \"endpoint\": \"http://127.0.0.1:41601/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b\",\n  \"card_name\": \"agent-b\",\n  \"card_version\": \"dev\",\n  \"card_digest\": \"sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4\",\n  \"card_etag\": \"\\\"9ef75eec4ba5d79b55fd54091f5fd051\\\"\",\n  \"message_id\": \"df-crier-20261130-a2aclient-a\",\n  \"task_id\": \"e379919d56112568f62be69c\",\n  \"state\": \"TASK_STATE_SUBMITTED\",\n  \"attempts\": 1,\n  \"replayed\": true,\n  \"at\": \"2026-11-30T22:22:47Z\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "send_warm_new_message",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "send",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/peer.token",
+        "-text",
+        "second independent task",
+        "-message-id",
+        "df-crier-20261130-a2aclient-b",
+        "-record",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/records/task-b.json",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 62.705,
+      "stdout": "{\n  \"operation\": \"send\",\n  \"origin\": \"http://127.0.0.1:41601\",\n  \"agent_id\": \"agent-b\",\n  \"tenant\": \"agent-b\",\n  \"endpoint\": \"http://127.0.0.1:41601/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b\",\n  \"card_name\": \"agent-b\",\n  \"card_version\": \"dev\",\n  \"card_digest\": \"sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4\",\n  \"card_etag\": \"\\\"9ef75eec4ba5d79b55fd54091f5fd051\\\"\",\n  \"message_id\": \"df-crier-20261130-a2aclient-b\",\n  \"task_id\": \"6b2c885b9f743a5509ba10d0\",\n  \"state\": \"TASK_STATE_SUBMITTED\",\n  \"attempts\": 1,\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:22:47Z\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "get_a",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "get",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/peer.token",
+        "-task",
+        "e379919d56112568f62be69c",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 64.384,
+      "stdout": "{\n  \"operation\": \"get\",\n  \"origin\": \"http://127.0.0.1:41601\",\n  \"agent_id\": \"agent-b\",\n  \"tenant\": \"agent-b\",\n  \"endpoint\": \"http://127.0.0.1:41601/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b\",\n  \"card_name\": \"agent-b\",\n  \"card_version\": \"dev\",\n  \"card_digest\": \"sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4\",\n  \"card_etag\": \"\\\"9ef75eec4ba5d79b55fd54091f5fd051\\\"\",\n  \"task_id\": \"e379919d56112568f62be69c\",\n  \"state\": \"TASK_STATE_SUBMITTED\",\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:22:47Z\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "get_b",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "get",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/peer.token",
+        "-task",
+        "6b2c885b9f743a5509ba10d0",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 55.883,
+      "stdout": "{\n  \"operation\": \"get\",\n  \"origin\": \"http://127.0.0.1:41601\",\n  \"agent_id\": \"agent-b\",\n  \"tenant\": \"agent-b\",\n  \"endpoint\": \"http://127.0.0.1:41601/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b\",\n  \"card_name\": \"agent-b\",\n  \"card_version\": \"dev\",\n  \"card_digest\": \"sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4\",\n  \"card_etag\": \"\\\"9ef75eec4ba5d79b55fd54091f5fd051\\\"\",\n  \"task_id\": \"6b2c885b9f743a5509ba10d0\",\n  \"state\": \"TASK_STATE_SUBMITTED\",\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:22:47Z\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "cancel_a",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "cancel",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/peer.token",
+        "-task",
+        "e379919d56112568f62be69c",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 51.812,
+      "stdout": "{\n  \"operation\": \"cancel\",\n  \"origin\": \"http://127.0.0.1:41601\",\n  \"agent_id\": \"agent-b\",\n  \"tenant\": \"agent-b\",\n  \"endpoint\": \"http://127.0.0.1:41601/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b\",\n  \"card_name\": \"agent-b\",\n  \"card_version\": \"dev\",\n  \"card_digest\": \"sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4\",\n  \"card_etag\": \"\\\"9ef75eec4ba5d79b55fd54091f5fd051\\\"\",\n  \"task_id\": \"e379919d56112568f62be69c\",\n  \"state\": \"TASK_STATE_CANCELED\",\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:22:47Z\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "get_a_after_cancel",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "get",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/peer.token",
+        "-task",
+        "e379919d56112568f62be69c",
+        "-json"
+      ],
+      "exit_code": 8,
+      "ms": 50.298,
+      "stdout": "{\n  \"operation\": \"get\",\n  \"name\": \"PEER_REFUSED\",\n  \"detail\": \"the peer refused GetTask: -32001 task \\\"e379919d56112568f62be69c\\\" is not in agent \\\"agent-b\\\"'s inbox: its lease was released and its entry closed (canceled-by-request), and crier keeps no tombstone for a released lease \u2014 an acknowledged task with no observed answer is purged rather than reported COMPLETED, and a cancelled task is closed rather than left addressable. The task may be acknowledged, cancelled, expired or invalid\",\n  \"exit_code\": 8\n}\n",
+      "stderr": "crier a2a-client get: PEER_REFUSED: the peer refused GetTask: -32001 task \"e379919d56112568f62be69c\" is not in agent \"agent-b\"'s inbox: its lease was released and its entry closed (canceled-by-request), and crier keeps no tombstone for a released lease \u2014 an acknowledged task with no observed answer is purged rather than reported COMPLETED, and a cancelled task is closed rather than left addressable. The task may be acknowledged, cancelled, expired or invalid\n"
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "cancel_b",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "cancel",
+        "-url",
+        "http://127.0.0.1:41601",
+        "-agent-id",
+        "agent-b",
+        "-credential-file",
+        "/home/kara/.hermes/cache/scratch/crier-dogfood-20261130-220119/peer.token",
+        "-task",
+        "6b2c885b9f743a5509ba10d0",
+        "-json"
+      ],
+      "exit_code": 0,
+      "ms": 53.798,
+      "stdout": "{\n  \"operation\": \"cancel\",\n  \"origin\": \"http://127.0.0.1:41601\",\n  \"agent_id\": \"agent-b\",\n  \"tenant\": \"agent-b\",\n  \"endpoint\": \"http://127.0.0.1:41601/a2a\",\n  \"wire\": \"v1\",\n  \"card_url\": \"http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b\",\n  \"card_name\": \"agent-b\",\n  \"card_version\": \"dev\",\n  \"card_digest\": \"sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4\",\n  \"card_etag\": \"\\\"9ef75eec4ba5d79b55fd54091f5fd051\\\"\",\n  \"task_id\": \"6b2c885b9f743a5509ba10d0\",\n  \"state\": \"TASK_STATE_CANCELED\",\n  \"replayed\": false,\n  \"at\": \"2026-11-30T22:22:47Z\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "step": "cli",
+      "at": "2026-11-30T22:22:47Z",
+      "label": "card_unreachable",
+      "argv": [
+        "crier",
+        "a2a-client",
+        "card",
+        "-url",
+        "http://127.0.0.1:1",
+        "-json"
+      ],
+      "exit_code": 1,
+      "ms": 52.215,
+      "stdout": "{\n  \"operation\": \"card\",\n  \"name\": \"PEER_UNREACHABLE\",\n  \"detail\": \"Get \\\"http://127.0.0.1:1/.well-known/agent-card.json\\\": dial tcp 127.0.0.1:1: connect: connection refused\",\n  \"exit_code\": 1\n}\n",
+      "stderr": "crier a2a-client card: PEER_UNREACHABLE: Get \"http://127.0.0.1:1/.well-known/agent-card.json\": dial tcp 127.0.0.1:1: connect: connection refused\n"
+    },
+    {
+      "step": "records",
+      "at": "2026-11-30T22:22:47Z",
+      "task-a.json": {
+        "mode": "0o600",
+        "sha256": "8fa1d673924ceefe08bd8a914b2c6c86731d1cd45757be3e0c690e7520f88d20",
+        "json": {
+          "operation": "send",
+          "origin": "http://127.0.0.1:41601",
+          "agent_id": "agent-b",
+          "tenant": "agent-b",
+          "endpoint": "http://127.0.0.1:41601/a2a",
+          "wire": "v1",
+          "card_url": "http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b",
+          "card_name": "agent-b",
+          "card_version": "dev",
+          "card_digest": "sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4",
+          "card_etag": "\"9ef75eec4ba5d79b55fd54091f5fd051\"",
+          "message_id": "df-crier-20261130-a2aclient-a",
+          "task_id": "e379919d56112568f62be69c",
+          "state": "TASK_STATE_SUBMITTED",
+          "attempts": 1,
+          "replayed": false,
+          "at": "2026-11-30T22:22:47Z"
+        }
+      },
+      "task-b.json": {
+        "mode": "0o600",
+        "sha256": "747ca6584972ed3164132e8e69f01784e0c6fb85314fb9930b3c4ac33a5df2d6",
+        "json": {
+          "operation": "send",
+          "origin": "http://127.0.0.1:41601",
+          "agent_id": "agent-b",
+          "tenant": "agent-b",
+          "endpoint": "http://127.0.0.1:41601/a2a",
+          "wire": "v1",
+          "card_url": "http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b",
+          "card_name": "agent-b",
+          "card_version": "dev",
+          "card_digest": "sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4",
+          "card_etag": "\"9ef75eec4ba5d79b55fd54091f5fd051\"",
+          "message_id": "df-crier-20261130-a2aclient-b",
+          "task_id": "6b2c885b9f743a5509ba10d0",
+          "state": "TASK_STATE_SUBMITTED",
+          "attempts": 1,
+          "replayed": false,
+          "at": "2026-11-30T22:22:47Z"
+        }
+      }
+    },
+    {
+      "step": "checks",
+      "at": "2026-11-30T22:22:47Z",
+      "same_task_on_replay": true,
+      "replay_marked": true,
+      "different_task_for_new_message": true,
+      "get_a_submitted": true,
+      "get_b_submitted": true,
+      "cancel_a_ok": true,
+      "cancel_b_ok": true,
+      "get_after_cancel_refused": true,
+      "record_modes_0600": true,
+      "card_exit_0": true,
+      "missing_credential_exit_5": true,
+      "wrong_credential_exit_5": true
+    },
+    {
+      "step": "timings",
+      "at": "2026-11-30T22:22:47Z",
+      "server_boot_ms": 104.181,
+      "card_ms": 50.488,
+      "send_cold_ms": 51.291,
+      "send_replay_ms": 58.395,
+      "send_warm_ms": 62.705
+    },
+    {
+      "step": "server_stop",
+      "at": "2026-11-30T22:22:47Z",
+      "returncode": 0
+    }
+  ]
+}

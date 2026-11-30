@@ -1,0 +1,52 @@
+NETWORK_CUT_APPLIED
+ok  	github.com/crier-dev/crier/cmd/crier-front	0.056s
+ok  	github.com/crier-dev/crier/cmd/crier-mcp	9.062s
+?   	github.com/crier-dev/crier/cmd/mcp-capabilities	[no test files]
+ok  	github.com/crier-dev/crier/cmd/server	37.814s
+ok  	github.com/crier-dev/crier/config	0.349s
+?   	github.com/crier-dev/crier/examples/sqlite-quickstart	[no test files]
+ok  	github.com/crier-dev/crier/examples/ws-mesh-demo	22.820s
+ok  	github.com/crier-dev/crier/internal/a2a	0.024s
+ok  	github.com/crier-dev/crier/internal/a2a/client	0.145s
+ok  	github.com/crier-dev/crier/internal/addressing	0.007s
+ok  	github.com/crier-dev/crier/internal/archive	20.125s
+ok  	github.com/crier-dev/crier/internal/boardbridge	5.713s
+ok  	github.com/crier-dev/crier/internal/buildinfo	0.003s
+ok  	github.com/crier-dev/crier/internal/chat	0.003s
+ok  	github.com/crier-dev/crier/internal/ci	0.205s
+ok  	github.com/crier-dev/crier/internal/daggerctl	2.518s
+ok  	github.com/crier-dev/crier/internal/detect	0.104s
+ok  	github.com/crier-dev/crier/internal/dispatchlive	0.006s
+ok  	github.com/crier-dev/crier/internal/fabric	0.030s
+ok  	github.com/crier-dev/crier/internal/federation	1.777s
+ok  	github.com/crier-dev/crier/internal/guard	18.029s
+ok  	github.com/crier-dev/crier/internal/harness	7.214s
+ok  	github.com/crier-dev/crier/internal/harness/build	0.007s
+ok  	github.com/crier-dev/crier/internal/harness/claudecode	0.102s
+ok  	github.com/crier-dev/crier/internal/harness/codex	0.010s
+ok  	github.com/crier-dev/crier/internal/harness/hermes	0.007s
+ok  	github.com/crier-dev/crier/internal/harness/opencode	0.035s
+?   	github.com/crier-dev/crier/internal/harness/pi	[no test files]
+ok  	github.com/crier-dev/crier/internal/hermesession	0.428s
+ok  	github.com/crier-dev/crier/internal/httperr	0.004s
+ok  	github.com/crier-dev/crier/internal/ingest	0.640s
+ok  	github.com/crier-dev/crier/internal/ingress	0.199s
+ok  	github.com/crier-dev/crier/internal/mcp	6.971s
+ok  	github.com/crier-dev/crier/internal/mesh	7.644s
+ok  	github.com/crier-dev/crier/internal/metrics	0.038s
+ok  	github.com/crier-dev/crier/internal/middleware	0.028s
+ok  	github.com/crier-dev/crier/internal/namespace	0.014s
+ok  	github.com/crier-dev/crier/internal/permissions	0.087s
+ok  	github.com/crier-dev/crier/internal/pidfile	0.110s
+ok  	github.com/crier-dev/crier/internal/protocol	0.010s
+ok  	github.com/crier-dev/crier/internal/ratelimit	0.606s
+ok  	github.com/crier-dev/crier/internal/reads	1.325s
+ok  	github.com/crier-dev/crier/internal/registry	7.661s
+ok  	github.com/crier-dev/crier/internal/relay	7.139s
+ok  	github.com/crier-dev/crier/internal/session	3.169s
+ok  	github.com/crier-dev/crier/internal/strictjson	0.006s
+ok  	github.com/crier-dev/crier/internal/tags	0.003s
+ok  	github.com/crier-dev/crier/internal/testsupport	1.617s
+ok  	github.com/crier-dev/crier/internal/tracing	0.012s
+ok  	github.com/crier-dev/crier/internal/trust	0.016s
+ok  	github.com/crier-dev/crier/internal/webhook	17.308s

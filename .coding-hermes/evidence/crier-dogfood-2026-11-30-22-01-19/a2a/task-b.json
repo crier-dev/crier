@@ -1,0 +1,19 @@
+{
+  "operation": "send",
+  "origin": "http://127.0.0.1:41601",
+  "agent_id": "agent-b",
+  "tenant": "agent-b",
+  "endpoint": "http://127.0.0.1:41601/a2a",
+  "wire": "v1",
+  "card_url": "http://127.0.0.1:41601/.well-known/agent-card.json?agent_id=agent-b",
+  "card_name": "agent-b",
+  "card_version": "dev",
+  "card_digest": "sha256:9ef75eec4ba5d79b55fd54091f5fd051772d87d9ce75d519f8753d7cde3d9ee4",
+  "card_etag": "\"9ef75eec4ba5d79b55fd54091f5fd051\"",
+  "message_id": "df-crier-20261130-a2aclient-b",
+  "task_id": "6b2c885b9f743a5509ba10d0",
+  "state": "TASK_STATE_SUBMITTED",
+  "attempts": 1,
+  "replayed": false,
+  "at": "2026-11-30T22:22:47Z"
+}
