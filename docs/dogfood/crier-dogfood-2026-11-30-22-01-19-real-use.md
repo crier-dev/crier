@@ -99,8 +99,8 @@ loaded host; once built, every headline verb is a few dozen milliseconds.
 ## Performance
 
 No user-noticeable performance finding, so no PERF row was filed. Every measured
-verb is 50–147 ms; foreign-peer steps were 91.5–146.8 ms (they include a cold card
-fetch and one HTTP round trip) and the edge cases 55–60 ms. Build time (26.41 s) is
+-verb is 50–147 ms; foreign-peer steps were 91.5–146.8 ms (a card fetch plus, for
+send steps, one JSON-RPC POST) and the edge cases 55–60 ms. Build time (26.41 s) is
 the dominant cost of getting started, not an operation a user repeats. The numbers
 are host-contended observations at load ~20, not quiet-host capacity claims; no
 profile was justified.

@@ -184,8 +184,8 @@ text logs are under `install/logs/` with the two 9.6 MB build binaries removed.
 
 Measured while using the client, from `real-use-results.json`: server boot 104.181 ms;
 card 50.488 ms; send cold 51.291 ms; replay 58.395 ms; warm 62.705 ms. Foreign-peer
-steps 91.5–146.8 ms (each includes one card fetch plus one JSON-RPC POST); edge steps
-55.1–60.0 ms. Build 26.41 s at host load ~20.
+steps 91.5–146.8 ms (a card fetch, plus one JSON-RPC POST for the send steps; the
+card-only step is 113.1 ms); edge steps 55.1–60.0 ms. Build 26.41 s at host load ~20.
 
 Nothing here is slow enough for a user to notice after the build, so no profiler was
 run and no PERF row was filed. Do not cite these as quiet-host numbers.
