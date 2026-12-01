@@ -49,13 +49,19 @@ You almost never need to build those headers by hand any more (CR-FEAT-027):
 `./bin/crier keygen` writes the key, and the Python/TypeScript clients build the
 trio. Reach for a client first and the curl recipes only when debugging the wire.
 
-## ⚠️ The ack gotcha (CR-GAP-014 — check if still open)
+## The ack contract (CR-GAP-014, complete)
 
-`POST /agents/{id}/inbox/ack` with only `{"lease_id": L}` returns **204 but
-acks NOTHING** (server bug: lease only validated when `message_ids` present).
-Always send `{"lease_id": L, "message_ids": [ids from the retrieve response]}`.
-Verify with `GET .../inbox/stats` (`queue_depth: 0`), never with a re-retrieve
-(leased messages are hidden from retrieves until lease expiry + purge tick).
+`POST /agents/{id}/inbox/ack` requires **both** `lease_id` and a non-empty
+`message_ids` list. A body carrying only `{"lease_id": L}` is refused with
+**HTTP 400** — `{"error":"message_ids is required (ack without message IDs is a
+silent no-op)"}` — and drains nothing: the messages stay leased. Send
+`{"lease_id": L, "message_ids": [ids from the retrieve response]}`; that body
+answers **204** and drains the queue. Verify with `GET .../inbox/stats`
+(`queue_depth: 0`), never with a re-retrieve (leased messages are hidden from
+retrieves until lease expiry + purge tick).
+Re-verified 2026-12-01 on a scratch server built from HEAD `a44bd2bd`: lease-only
+ack -> 400 with `queue_depth`/`leased_count` unchanged at 1/1; lease +
+`message_ids` -> 204 and `queue_depth` 0.
 
 ## Mesh (raw WS) essentials
 
