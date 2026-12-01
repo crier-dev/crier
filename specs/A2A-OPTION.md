@@ -1083,7 +1083,9 @@ authenticate discovery when the peer names its bearer anything but crier's own `
 chicken-and-egg DF-CRIER-521 records (`docs/dogfood/diagnostics-2026-11-30-a2a-client.md`, steps
 `card_route_bearer_named_scheme` and `card_route_api_key`). Two explicit forms state the presentation
 instead of waiting for the card: `-discovery-auth bearer` attaches the supplied credential to the
-discovery request as `Authorization: Bearer`, regardless of the scheme name it satisfies afterwards,
+discovery request as `Authorization: Bearer`, regardless of the scheme name it satisfies afterwards —
+an A2A peer that names its bearer `peerBearer` (rather than crier's own `bearerAuth`) is exactly this
+case, and the dogfood steps above are it —
 and `-discovery-auth header:NAME` attaches it in a header the operator names — the only way to reach
 an apiKey-style card route, whose header name is knowable solely from the card. The credential still
 comes from `-credential-file`/`-credential-env`, and `-scheme` still names the scheme the card
