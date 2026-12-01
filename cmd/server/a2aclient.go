@@ -382,18 +382,51 @@ func taskState(task *a2a.Task, message *a2a.Message) string {
 // writeA2ARecord writes the record as JSON, mode 0600. The record holds ids and
 // a digest — no credential — and the mode keeps it out of other users' reach
 // anyway.
+//
+// DF-CRIER-524: os.WriteFile's perm argument applies only to a file it CREATES,
+// so a pre-existing 0644/0666 record kept its wider mode while the command
+// still exited 0, contradicting the 0600 promise on the common operator pattern
+// of reusing a record path between runs. The write is atomic now: the record is
+// marshalled into a temp file created 0600 in the target directory, then
+// renamed over the path. The rename replaces the inode, so the file at PATH is
+// 0600 whether it existed or not, and a failed write can never leave a
+// truncated record behind. (Atomic replace requires write access to the record
+// file's DIRECTORY — as with any rename — not merely to the file.)
 func writeA2ARecord(path string, record a2aClientRecord) error {
 	raw, err := json.MarshalIndent(record, "", "  ")
 	if err != nil {
 		return err
 	}
 	raw = append(raw, '\n')
-	if dir := filepath.Dir(path); dir != "" {
+	dir := filepath.Dir(path)
+	if dir != "" {
 		if err := os.MkdirAll(dir, 0o750); err != nil {
 			return err
 		}
 	}
-	return os.WriteFile(path, raw, 0o600)
+	tmp, err := os.CreateTemp(dir, ".a2a-record-*")
+	if err != nil {
+		return err
+	}
+	tmpName := tmp.Name()
+	// Every failure path removes the temp file; on success the rename consumed
+	// it and both deferred calls are harmless no-ops.
+	defer func() {
+		_ = tmp.Close()
+		_ = os.Remove(tmpName)
+	}()
+	// CreateTemp already uses 0600, but state it explicitly so the guarantee does
+	// not depend on a platform default.
+	if err := tmp.Chmod(0o600); err != nil {
+		return err
+	}
+	if _, err := tmp.Write(raw); err != nil {
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmpName, path)
 }
 
 // writeA2AJSON prints one JSON object.

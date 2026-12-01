@@ -354,6 +354,71 @@ func TestA2AClientCardAndTaskVerbs(t *testing.T) {
 	}
 }
 
+// TestA2AClientRecordEnforces0600OnPreExistingFile is DF-CRIER-524: the
+// documented 0600 promise must hold when the operator reuses a record path.
+// os.WriteFile's perm argument applies only to files it creates, so a
+// pre-existing 0644/0666 record used to keep its wider mode while the command
+// exited 0. Every verb that writes -record must leave 0600 and complete JSON.
+func TestA2AClientRecordEnforces0600OnPreExistingFile(t *testing.T) {
+	p := newA2ACLIPeer(t)
+	verbs := []struct {
+		name string
+		args []string
+	}{
+		{"card", []string{"card", "-url", p.srv.URL}},
+		{"send", []string{"send", "-url", p.srv.URL, "-text", "record mode regression"}},
+		{"get", []string{"get", "-url", p.srv.URL, "-task", "task-9"}},
+		{"cancel", []string{"cancel", "-url", p.srv.URL, "-task", "task-9"}},
+	}
+	for _, mode := range []os.FileMode{0o644, 0o666} {
+		for _, verb := range verbs {
+			verb, mode := verb, mode
+			t.Run(fmt.Sprintf("%s/%04o", verb.name, mode), func(t *testing.T) {
+				record := filepath.Join(t.TempDir(), "record.json")
+				// Pre-create the record wider than 0600 with stale content, the
+				// operator pattern the dogma in the row describes.
+				if err := os.WriteFile(record, []byte("{\"stale\":true}\n"), mode); err != nil {
+					t.Fatalf("pre-create record: %v", err)
+				}
+				if err := os.Chmod(record, mode); err != nil {
+					t.Fatalf("chmod record: %v", err)
+				}
+
+				code, stdout, stderr := runCLI(append(append([]string{}, verb.args...), "-record", record)...)
+				if code != 0 {
+					t.Fatalf("%s exit = %d, want 0 (stdout: %s, stderr: %s)", verb.name, code, stdout, stderr)
+				}
+
+				info, err := os.Stat(record)
+				if err != nil {
+					t.Fatalf("stat record: %v", err)
+				}
+				if got := info.Mode().Perm(); got != 0o600 {
+					t.Errorf("%s left a pre-existing %04o record at %04o, want 0600", verb.name, mode, got)
+				}
+
+				raw, err := os.ReadFile(record)
+				if err != nil {
+					t.Fatalf("read record: %v", err)
+				}
+				var rec struct {
+					Operation  string `json:"operation"`
+					CardDigest string `json:"card_digest"`
+				}
+				if err := json.Unmarshal(raw, &rec); err != nil {
+					t.Fatalf("record is not complete JSON after %s: %v\n%s", verb.name, err, raw)
+				}
+				if rec.Operation != verb.name {
+					t.Errorf("record operation = %q, want %q", rec.Operation, verb.name)
+				}
+				if rec.CardDigest == "" {
+					t.Error("record has no card_digest — the write was not the real record")
+				}
+			})
+		}
+	}
+}
+
 // TestA2AClientFourFailuresHaveDistinctExitCodes is the acceptance criterion at
 // the shipped surface: each of the four failure paths is non-zero, and no two
 // share a code or a name.
