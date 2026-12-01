@@ -1,0 +1,242 @@
+{
+  "head": "afa6504e8bbadc45fbca317953ca0fd3ed009eb4",
+  "backend": "memory",
+  "port": 18774,
+  "samples": [
+    {
+      "seq": 0,
+      "deliver_status": 201,
+      "retrieve_status": 200,
+      "retrieved": 1,
+      "payload_ok": true,
+      "ack_status": 204,
+      "deliver_ms": 3.206,
+      "retrieve_ms": 1.64,
+      "ack_ms": 6.739,
+      "e2e_ms": 11.585
+    },
+    {
+      "seq": 1,
+      "deliver_status": 201,
+      "retrieve_status": 200,
+      "retrieved": 1,
+      "payload_ok": true,
+      "ack_status": 204,
+      "deliver_ms": 1.859,
+      "retrieve_ms": 1.75,
+      "ack_ms": 1.642,
+      "e2e_ms": 5.251
+    },
+    {
+      "seq": 2,
+      "deliver_status": 201,
+      "retrieve_status": 200,
+      "retrieved": 1,
+      "payload_ok": true,
+      "ack_status": 204,
+      "deliver_ms": 1.704,
+      "retrieve_ms": 1.502,
+      "ack_ms": 1.509,
+      "e2e_ms": 4.715
+    },
+    {
+      "seq": 3,
+      "deliver_status": 201,
+      "retrieve_status": 200,
+      "retrieved": 1,
+      "payload_ok": true,
+      "ack_status": 204,
+      "deliver_ms": 1.717,
+      "retrieve_ms": 3.002,
+      "ack_ms": 2.967,
+      "e2e_ms": 7.686
+    },
+    {
+      "seq": 4,
+      "deliver_status": 201,
+      "retrieve_status": 200,
+      "retrieved": 1,
+      "payload_ok": true,
+      "ack_status": 204,
+      "deliver_ms": 2.702,
+      "retrieve_ms": 1.714,
+      "ack_ms": 1.679,
+      "e2e_ms": 6.095
+    },
+    {
+      "seq": 5,
+      "deliver_status": 201,
+      "retrieve_status": 200,
+      "retrieved": 1,
+      "payload_ok": true,
+      "ack_status": 204,
+      "deliver_ms": 1.891,
+      "retrieve_ms": 1.569,
+      "ack_ms": 1.556,
+      "e2e_ms": 5.016
+    },
+    {
+      "seq": 6,
+      "deliver_status": 201,
+      "retrieve_status": 200,
+      "retrieved": 1,
+      "payload_ok": true,
+      "ack_status": 204,
+      "deliver_ms": 5.27,
+      "retrieve_ms": 1.874,
+      "ack_ms": 1.829,
+      "e2e_ms": 8.973
+    },
+    {
+      "seq": 7,
+      "deliver_status": 201,
+      "retrieve_status": 200,
+      "retrieved": 1,
+      "payload_ok": true,
+      "ack_status": 204,
+      "deliver_ms": 2.078,
+      "retrieve_ms": 1.721,
+      "ack_ms": 1.86,
+      "e2e_ms": 5.659
+    },
+    {
+      "seq": 8,
+      "deliver_status": 201,
+      "retrieve_status": 200,
+      "retrieved": 1,
+      "payload_ok": true,
+      "ack_status": 204,
+      "deliver_ms": 1.711,
+      "retrieve_ms": 1.633,
+      "ack_ms": 1.574,
+      "e2e_ms": 4.918
+    },
+    {
+      "seq": 9,
+      "deliver_status": 201,
+      "retrieve_status": 200,
+      "retrieved": 1,
+      "payload_ok": true,
+      "ack_status": 204,
+      "deliver_ms": 2.044,
+      "retrieve_ms": 1.706,
+      "ack_ms": 1.571,
+      "e2e_ms": 5.321
+    }
+  ],
+  "steps": [
+    {
+      "step": "port-free",
+      "ok": true,
+      "detail": "port 18774 bindable with SO_REUSEADDR"
+    },
+    {
+      "step": "boot",
+      "ok": true,
+      "detail": "up in 153.839 ms"
+    },
+    {
+      "step": "ten-deliver-retrieve-ack-cycles",
+      "ok": true,
+      "detail": "10/10 complete"
+    },
+    {
+      "step": "queue-empty-after-acks",
+      "ok": true,
+      "detail": {
+        "queue_depth": 0,
+        "leased_count": 0,
+        "oldest_age_ms": 0,
+        "oldest_unacked": null,
+        "contract_ttl_secs": 86400,
+        "stale": false,
+        "unacked_count": 0
+      }
+    },
+    {
+      "step": "ack-without-ids-refused",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "body": "{\"error\":\"message_ids is required (ack without message IDs is a silent no-op)\"}\n",
+        "ms": 1.766
+      }
+    },
+    {
+      "step": "refusal-drained-nothing",
+      "ok": true,
+      "detail": {
+        "queue_depth": 1,
+        "leased_count": 1,
+        "oldest_age_ms": 6,
+        "oldest_unacked": "2026-12-01T02:03:43.734681642Z",
+        "contract_ttl_secs": 86400,
+        "stale": false,
+        "unacked_count": 1
+      }
+    },
+    {
+      "step": "teardown",
+      "ok": true,
+      "detail": "no LISTEN on 18774 after teardown"
+    }
+  ],
+  "boot_ms": 153.839,
+  "stats_after_cycles": {
+    "queue_depth": 0,
+    "leased_count": 0,
+    "oldest_age_ms": 0,
+    "oldest_unacked": null,
+    "contract_ttl_secs": 86400,
+    "stale": false,
+    "unacked_count": 0
+  },
+  "refusal": {
+    "status": 400,
+    "body": "{\"error\":\"message_ids is required (ack without message IDs is a silent no-op)\"}\n",
+    "ms": 1.766
+  },
+  "stats_after_refusal": {
+    "queue_depth": 1,
+    "leased_count": 1,
+    "oldest_age_ms": 6,
+    "oldest_unacked": "2026-12-01T02:03:43.734681642Z",
+    "contract_ttl_secs": 86400,
+    "stale": false,
+    "unacked_count": 1
+  },
+  "listener_after_teardown": true,
+  "deliver_summary": {
+    "n": 10,
+    "cold_ms": 3.206,
+    "warm_median_ms": 1.891,
+    "warm_min_ms": 1.704,
+    "warm_max_ms": 5.27,
+    "warm_p95_ms": 5.27
+  },
+  "retrieve_summary": {
+    "n": 10,
+    "cold_ms": 1.64,
+    "warm_median_ms": 1.714,
+    "warm_min_ms": 1.502,
+    "warm_max_ms": 3.002,
+    "warm_p95_ms": 3.002
+  },
+  "ack_summary": {
+    "n": 10,
+    "cold_ms": 6.739,
+    "warm_median_ms": 1.642,
+    "warm_min_ms": 1.509,
+    "warm_max_ms": 2.967,
+    "warm_p95_ms": 2.967
+  },
+  "e2e_summary": {
+    "n": 10,
+    "cold_ms": 11.585,
+    "warm_median_ms": 5.321,
+    "warm_min_ms": 4.715,
+    "warm_max_ms": 8.973,
+    "warm_p95_ms": 8.973
+  },
+  "all_steps_ok": true
+}
