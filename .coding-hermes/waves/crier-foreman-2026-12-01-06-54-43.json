@@ -1,0 +1,35 @@
+{
+  "tick_id": "crier-foreman-2026-12-01-06-54-43",
+  "block": "DF-CRIER-526",
+  "block_progress": "522/526 done (99%)",
+  "wave_size": 1,
+  "wave_mode": "serial",
+  "serial_reason": "slots = max(1, min(6, nproc(16) - ceil(loadavg 42.17))) = 1; loaded box means one worker, not idle (owner ruling 2026-10-19)",
+  "wave_budget_ceiling": 12,
+  "resume": "last tick crier-foreman-2026-12-01-04-40-53 named block DF-CRIER-526 with ready rows; resumed, not re-sampled (block_drive 06:5xZ agrees: DRIVE DF-CRIER-526 ready=5)",
+  "base_sha": "191b35cb06f308960afcb9a1867b6d49a99a9f9f",
+  "rows": [
+    {
+      "id": "DF-CRIER-521",
+      "title": "[dogfood:P2] a2a-client cannot authenticate a protected discovery route unless the peer names its bearer scheme exactly bearerAuth",
+      "priority": "P2",
+      "status_at_pick": "pending",
+      "depends_on": [],
+      "worktree": "/home/kara/worktrees/crier-DF-CRIER-521",
+      "branch": "wt/DF-CRIER-521",
+      "worker_model": "glm-5.3-flash",
+      "worker_provider": "ollama-cloud",
+      "brief_path": "/tmp/brief-DF-CRIER-521-065443.md",
+      "selection_reason": "highest-ranked ready row in the resumed block (P2; seam partner DF-CRIER-522 landed last tick so internal/a2a/client/discover.go is free)"
+    }
+  ],
+  "deferred_rows": [
+    "DF-CRIER-523 (P2, complexity 3; shares cmd/server/a2aclient.go with the 521 CLI surface)",
+    "DF-CRIER-524 (P3, complexity 1; serial slot)",
+    "DF-CRIER-525 (P3, complexity 3; skills/crier-usage/SKILL.md shared with 526)",
+    "DF-CRIER-526 (P3, complexity 2; skills/crier-usage/SKILL.md shared with 525)"
+  ],
+  "deferred_reason": "serial tick (slots=1): one worker dispatched; remaining rows ride the a2aclient CLI seam (523) or share skills/crier-usage/SKILL.md (525/526) and are mutually serial",
+  "ownership": "tree clean; parity 0/0 vs origin/main 191b35cb; crier-fleet.service PID 1292866 holds zero write fds under /home/kara/crier (only write target /home/kara/crier-fleet/logs/crier.log, outside checkout)",
+  "memory_fabric": "unscoped"
+}
