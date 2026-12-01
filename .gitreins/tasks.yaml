@@ -4976,3 +4976,45 @@ tasks:
   status: complete
   created_at: '2026-12-01T04:52:36.461873+00:00'
   completed_at: '2026-12-01T05:56:36.352336+00:00'
+- id: DF-CRIER-523
+  title: 'a2a-client: multiple credentials for AND requirements'
+  criteria:
+  - 'Expose more than one credential through crier a2a-client (repeatable -credential-file
+    scheme=path and -credential-env scheme=NAME, or manifest) while preserving the
+    single-credential invocation; send against the peer andboth card with both credentials
+    succeeds and the peer sees both headers; send with only one refuses naming the
+    MISSING scheme. FAILIF: no documented multi-credential flag form exists, or the
+    AND-satisfied send fails, or the AND-missing-one error claims none are held instead
+    of naming the missing scheme. PROOF: cmd/server/a2aclient.go flag definitions
+    + tests in cmd/server/a2aclient_test.go returning ok, and README/spec section
+    5.7.2 documenting the syntax.'
+  status: in_progress
+  created_at: '2026-12-01T09:00:35.132963+00:00'
+- id: DF-CRIER-525
+  title: 'crier-usage skill: correct stale REGISTER_ACK / KEEPALIVE claim'
+  criteria:
+  - 'Correct skills/crier-usage/SKILL.md:68-69 mesh bullet to the shipped behavior
+    (server answers each REGISTER with exactly one REGISTER_ACK whose request_id echoes
+    the REGISTER message_id; KEEPALIVE is liveness evidence with no reply frame) and
+    remove the open CR-GAP-016 pointer. FAILIF: any current-tense never-sends-REGISTER_ACK
+    claim remains in skills/crier-usage/SKILL.md:68-69 or the file cites CR-GAP-016
+    as open, or make docs-check fails. PROOF: rg -n REGISTER_ACK skills/crier-usage/SKILL.md
+    README.md docs/mesh-protocol.md output, make docs-check exit 0, and a raw-WS scratch-server
+    probe showing exactly one REGISTER_ACK per REGISTER.'
+  status: complete
+  created_at: '2026-12-01T09:00:52.364321+00:00'
+  completed_at: '2026-12-01T11:02:31.758591+00:00'
+- id: DF-CRIER-526
+  title: 'crier-usage skill: ack without message_ids returns 400, not 204-noop'
+  criteria:
+  - 'Correct skills/crier-usage/SKILL.md:52-56 to the shipped ack contract: POST /agents/{id}/inbox/ack
+    requires lease_id and a non-empty message_ids list; omission is HTTP 400 with
+    the server''s message_ids-required detail and drains nothing; CR-GAP-014 recorded
+    as complete, not a live bug. FAILIF: the file still claims a 204-while-doing-nothing
+    response or points at CR-GAP-014 as open, or make docs-check fails. PROOF: internal/registry/handler.go:2051-2057
+    plus a scratch-server probe at HEAD showing 400 with unchanged queue_depth for
+    lease-only and 204 with queue_depth 0 for lease+message_ids, and rg output over
+    skills/crier-usage/SKILL.md.'
+  status: complete
+  created_at: '2026-12-01T09:12:05.373701+00:00'
+  completed_at: '2026-12-01T10:27:25.524803+00:00'
