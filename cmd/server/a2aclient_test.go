@@ -419,6 +419,84 @@ func TestA2AClientRecordEnforces0600OnPreExistingFile(t *testing.T) {
 	}
 }
 
+// TestA2AClientRecordReplacesSymlinkWithRegularFile is DF-CRIER-528: the
+// atomic-rename write DF-CRIER-524 introduced changed what happens when PATH
+// is a SYMLINK. Pre-524 os.WriteFile wrote THROUGH the link to its target;
+// rename replaces the link itself. The chosen semantics are PINNED here: the
+// record path ends as a 0600 regular file, and the link's original target
+// keeps its own content and mode untouched. Red-proof: against any
+// write-through implementation (pre-524 os.WriteFile, or a variant that
+// resolves the link before renaming) the first assertion fails because the
+// path is still a symlink.
+func TestA2AClientRecordReplacesSymlinkWithRegularFile(t *testing.T) {
+	p := newA2ACLIPeer(t)
+	dir := t.TempDir()
+	target := filepath.Join(dir, "link-target.json")
+	if err := os.WriteFile(target, []byte("{\"stale\":true}\n"), 0o644); err != nil {
+		t.Fatalf("pre-create link target: %v", err)
+	}
+	if err := os.Chmod(target, 0o644); err != nil {
+		t.Fatalf("chmod link target: %v", err)
+	}
+	record := filepath.Join(dir, "record.json")
+	if err := os.Symlink(target, record); err != nil {
+		t.Fatalf("symlink record path: %v", err)
+	}
+
+	code, stdout, stderr := runCLI("card", "-url", p.srv.URL, "-record", record)
+	if code != 0 {
+		t.Fatalf("card exit = %d, want 0 (stdout: %s, stderr: %s)", code, stdout, stderr)
+	}
+
+	lstat, err := os.Lstat(record)
+	if err != nil {
+		t.Fatalf("lstat record: %v", err)
+	}
+	if lstat.Mode()&os.ModeSymlink != 0 {
+		t.Fatal("record path is still a symlink — -record wrote through the link; the pinned semantics are replace (DF-CRIER-528)")
+	}
+	if !lstat.Mode().IsRegular() {
+		t.Fatalf("record path mode = %v, want a regular file", lstat.Mode())
+	}
+	if got := lstat.Mode().Perm(); got != 0o600 {
+		t.Errorf("record file perm = %04o, want 0600", got)
+	}
+
+	raw, err := os.ReadFile(record)
+	if err != nil {
+		t.Fatalf("read record: %v", err)
+	}
+	var rec struct {
+		Operation  string `json:"operation"`
+		CardDigest string `json:"card_digest"`
+	}
+	if err := json.Unmarshal(raw, &rec); err != nil {
+		t.Fatalf("record is not complete JSON: %v\n%s", err, raw)
+	}
+	if rec.Operation != "card" {
+		t.Errorf("record operation = %q, want %q", rec.Operation, "card")
+	}
+	if rec.CardDigest == "" {
+		t.Error("record has no card_digest — the write was not the real record")
+	}
+
+	// The link's original target is untouched by the replace.
+	tRaw, err := os.ReadFile(target)
+	if err != nil {
+		t.Fatalf("read link target: %v", err)
+	}
+	if string(tRaw) != "{\"stale\":true}\n" {
+		t.Errorf("link target content = %q, want the original stale content (the rename must not write through)", tRaw)
+	}
+	tInfo, err := os.Stat(target)
+	if err != nil {
+		t.Fatalf("stat link target: %v", err)
+	}
+	if got := tInfo.Mode().Perm(); got != 0o644 {
+		t.Errorf("link target perm = %04o, want 0644 (unchanged)", got)
+	}
+}
+
 // TestA2AClientFourFailuresHaveDistinctExitCodes is the acceptance criterion at
 // the shipped surface: each of the four failure paths is non-zero, and no two
 // share a code or a name.

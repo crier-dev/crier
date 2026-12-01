@@ -643,7 +643,9 @@ talks outward — so it works on a bus whose A2A surface is dark.
 peer's first task instead of creating a second one, and the record says which id
 was used. `-record PATH` writes the peer's task id plus the SHA-256 digest of the
 agent card that was addressed (the same hash the card's `ETag` is derived from),
-so a later run can prove which card it talked to.
+so a later run can prove which card it talked to. The record is written
+atomically (temp file + rename, mode 0600): if `PATH` is a symlink, the link is
+replaced by a 0600 regular file rather than written through (DF-CRIER-528).
 
 Credentials come from `-credential-file` (mode 0600) or `-credential-env`, never
 from a command-line value, and never appear in output or errors. A card that
