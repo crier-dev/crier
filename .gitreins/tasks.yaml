@@ -5027,3 +5027,14 @@ tasks:
   status: complete
   created_at: '2026-12-01T12:05:27.674367+00:00'
   completed_at: '2026-12-01T12:39:51.827959+00:00'
+- id: DF-CRIER-527
+  title: 'tier-2 coverage gate: no automated regression guard anchored to skills/crier-usage/SKILL.md
+    prose'
+  criteria:
+  - 'FAILIF: reverting the ack-contract prose (204-noop) or the mesh REGISTER_ACK/KEEPALIVE
+    prose in skills/crier-usage/SKILL.md leaves make docs-check green. PROOF: make
+    docs-check (exit 0 on the committed tree; exit 1 with the reverted phrase in a
+    scratch worktree)'
+  status: complete
+  created_at: '2026-12-01T12:49:21.548002+00:00'
+  completed_at: '2026-12-01T13:03:08.827290+00:00'
