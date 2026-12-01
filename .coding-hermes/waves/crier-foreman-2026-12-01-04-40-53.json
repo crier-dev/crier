@@ -1,0 +1,33 @@
+{
+  "tick_id": "crier-foreman-2026-12-01-04-40-53",
+  "block": "DF-CRIER-526",
+  "block_progress": "520/526 done (98%)",
+  "wave_size": 1,
+  "wave_mode": "serial",
+  "serial_reason": "slots = max(1, min(6, nproc(16) - ceil(loadavg 36.31))) = 1; loaded box means one worker, not idle (owner ruling 2026-10-19)",
+  "wave_budget_ceiling": 12,
+  "base_sha": "bc64c47a38ad9bc94a57d368f8a0f9521898b535",
+  "rows": [
+    {
+      "id": "DF-CRIER-522",
+      "title": "[dogfood:P2] a2a-client refuses an empty security requirement and prints a blank scheme name",
+      "priority": "P2",
+      "status_at_pick": "pending",
+      "depends_on": [],
+      "worktree": "/home/kara/worktrees/crier-DF-CRIER-522",
+      "branch": "wt/DF-CRIER-522",
+      "worker_model": "glm-5.3-flash",
+      "worker_provider": "ollama-cloud",
+      "brief_path": "/tmp/brief-DF-CRIER-522-044053.md",
+      "selection_reason": "highest priority ready row (P2), smallest remaining complexity (2) among the P2 rows; serial tick picks one"
+    }
+  ],
+  "deferred_rows": [
+    "DF-CRIER-521 (P2, complexity 3)",
+    "DF-CRIER-523 (P2, complexity 3)",
+    "DF-CRIER-524 (P3, complexity 1)",
+    "DF-CRIER-525 (P3, complexity 3)",
+    "DF-CRIER-526 (P3, complexity 2)"
+  ],
+  "deferred_reason": "serial tick (slots=1): one worker dispatched; 521/523/524 ride the same a2a-client/README-spec seam as 522 and must land after it to avoid conflicts; 525/526 touch skills/crier-usage/SKILL.md (same file) so they are also mutually serial"
+}
