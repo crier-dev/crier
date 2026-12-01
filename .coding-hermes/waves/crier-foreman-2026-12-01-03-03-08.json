@@ -1,0 +1,26 @@
+{
+  "tick": "crier-foreman-2026-12-01-03-03-08",
+  "project": "crier",
+  "block": "DF-CRIER-526",
+  "mode": "serial",
+  "serial_reason": "slots = max(1, min(6, 16 - ceil(37.95))) = 1 — box loaded (loadavg 37.95 / 16 cores at tick start); a loaded box means 1 worker, not idle",
+  "wave_size": 1,
+  "block_ready_rows": ["DF-CRIER-520", "DF-CRIER-521", "DF-CRIER-522", "DF-CRIER-523", "DF-CRIER-524", "DF-CRIER-525", "DF-CRIER-526"],
+  "seam_note": "a full 7-row wave was rejected on seam analysis: 520/523/524 all edit cmd/server/a2aclient.go, 521/522 both edit internal/a2a/client/discover.go (adjacent lines in the discovery-credential path), 525/526 both edit skills/crier-usage/SKILL.md — max mutually independent set is one row per seam (3), and the box allowed only 1 slot anyway",
+  "selected": "DF-CRIER-520 (block's only P1)",
+  "workers": [
+    {
+      "row": "DF-CRIER-520",
+      "model": "glm-5.3-flash",
+      "provider": "ollama-cloud",
+      "workdir": "/home/kara/crier",
+      "branch": "main",
+      "worktree": "shared-main-checkout (serial mode per tick prompt)",
+      "brief": "/tmp/crier-brief-DF-CRIER-520.txt",
+      "gitreins_task": "DF-CRIER-520",
+      "status": "dispatched"
+    }
+  ],
+  "created_at": "2026-12-01T03:14:37Z",
+  "foreman_session": "d2df2ff0-9a55-4575-8f0e-d7e38de2c203"
+}
