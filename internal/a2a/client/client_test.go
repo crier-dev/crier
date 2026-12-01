@@ -42,8 +42,10 @@ type peer struct {
 	requireAuth   string // non-empty requires "Bearer <value>"
 	requireHeader string // non-empty requires header name = value
 	headerValue   string
-	dropFirstSend bool // close the connection on the first /a2a POST
-	cardAuth      bool // the card route itself requires the bearer
+	dropFirstSend bool   // close the connection on the first /a2a POST
+	cardAuth      bool   // the card route itself requires the bearer
+	cardHeader    string // non-empty requires header name = value on discovery
+	cardHeaderVal string
 }
 
 type seenRequest struct {
@@ -98,10 +100,18 @@ func (p *peer) serveCard(w http.ResponseWriter, r *http.Request) {
 	p.mu.Lock()
 	card, status := p.card, p.cardStatus
 	requireAuth := p.cardAuth
-	p.seen = append(p.seen, seenRequest{method: r.Method, path: r.URL.Path, auth: r.Header.Get("Authorization")})
+	requireHeader, headerVal := p.cardHeader, p.cardHeaderVal
+	p.seen = append(p.seen, seenRequest{
+		method: r.Method, path: r.URL.Path, auth: r.Header.Get("Authorization"),
+		headers: r.Header.Clone(),
+	})
 	p.mu.Unlock()
 
 	if requireAuth && r.Header.Get("Authorization") != "Bearer "+p.requireAuthValue() {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	if requireHeader != "" && r.Header.Get(requireHeader) != headerVal {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}

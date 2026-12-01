@@ -1077,6 +1077,22 @@ scheme names — a blank name or a doubled space in it was the bug this row fixe
 credential refuses it again, and a retry loop is a storm rather than resilience. This applies to the
 discovery route as well, which §5.3.1 states is authenticated like every other route.
 
+**The discovery credential is explicit, because the card cannot be read first.** The card is what tells
+the client the peer's scheme names, so waiting for it to say which header to write can never
+authenticate discovery when the peer names its bearer anything but crier's own `bearerAuth` — the
+chicken-and-egg DF-CRIER-521 records (`docs/dogfood/diagnostics-2026-11-30-a2a-client.md`, steps
+`card_route_bearer_named_scheme` and `card_route_api_key`). Two explicit forms state the presentation
+instead of waiting for the card: `-discovery-auth bearer` attaches the supplied credential to the
+discovery request as `Authorization: Bearer`, regardless of the scheme name it satisfies afterwards,
+and `-discovery-auth header:NAME` attaches it in a header the operator names — the only way to reach
+an apiKey-style card route, whose header name is knowable solely from the card. The credential still
+comes from `-credential-file`/`-credential-env`, and `-scheme` still names the scheme the card
+declares, so every post-discovery request is unchanged. Without either flag the legacy rule stands —
+only a credential named `bearerAuth` is presented before the card — and a `401` answered in that state
+names `-discovery-auth` in its detail, so a credential the operator supplied is never silently
+withheld. A `401` after a credential WAS presented stays the plain refusal above: the peer refused the
+credential itself, not its absence.
+
 #### 5.7.3 Idempotency, and the two method dialects
 
 `message.messageId` IS the idempotency key (§5.4.2). The client mints one when the caller did not pin

@@ -29,18 +29,20 @@ type a2aCLIPeer struct {
 	t   *testing.T
 	srv *httptest.Server
 
-	mu           sync.Mutex
-	card         []byte
-	cardStatus   int
-	rpcStatus    int
-	rpcBody      string
-	requireAuth  string
-	cardAuth     bool
-	rpcHits      int
-	pathHits     []string
-	tasks        map[string]string
-	next         int
-	lastAuthSeen string
+	mu            sync.Mutex
+	card          []byte
+	cardStatus    int
+	rpcStatus     int
+	rpcBody       string
+	requireAuth   string
+	cardAuth      bool
+	cardHeader    string // non-empty requires header name = value on discovery
+	cardHeaderVal string
+	rpcHits       int
+	pathHits      []string
+	tasks         map[string]string
+	next          int
+	lastAuthSeen  string
 }
 
 func newA2ACLIPeer(t *testing.T) *a2aCLIPeer {
@@ -69,10 +71,15 @@ func (p *a2aCLIPeer) serve(w http.ResponseWriter, r *http.Request) {
 	p.lastAuthSeen = r.Header.Get("Authorization")
 	card, cardStatus, cardAuth := p.card, p.cardStatus, p.cardAuth
 	requireAuth := p.requireAuth
+	cardHeader, cardHeaderVal := p.cardHeader, p.cardHeaderVal
 	p.mu.Unlock()
 
 	if r.URL.Path == a2a.AgentCardPath {
 		if cardAuth && r.Header.Get("Authorization") != "Bearer "+requireAuth {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		if cardHeader != "" && r.Header.Get(cardHeader) != cardHeaderVal {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
@@ -178,6 +185,20 @@ func (p *a2aCLIPeer) rpcCount() int {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return p.rpcHits
+}
+
+// cardHits counts the discovery requests the peer answered, which is how the
+// "exactly one request, no retry" clause of DF-CRIER-521 is asserted.
+func (p *a2aCLIPeer) cardHits() int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	n := 0
+	for _, path := range p.pathHits {
+		if path == a2a.AgentCardPath {
+			n++
+		}
+	}
+	return n
 }
 
 // runCLI invokes the subcommand in-process, the way run() dispatches it.
@@ -634,15 +655,18 @@ func TestA2AClientCredentialFromFileAndEnv(t *testing.T) {
 func TestA2AClientUsageRefusals(t *testing.T) {
 	p := newA2ACLIPeer(t)
 	cases := map[string][]string{
-		"noVerb":          {},
-		"unknownVerb":     {"frobnicate", "-url", p.srv.URL},
-		"noURL":           {"card"},
-		"sendWithoutText": {"send", "-url", p.srv.URL},
-		"getWithoutTask":  {"get", "-url", p.srv.URL},
-		"textOnGet":       {"get", "-url", p.srv.URL, "-task", "t", "-text", "x"},
-		"taskOnCard":      {"card", "-url", p.srv.URL, "-task", "t"},
-		"twoCredential":   {"card", "-url", p.srv.URL, "-credential-file", "a", "-credential-env", "B"},
-		"unknownFlag":     {"card", "-url", p.srv.URL, "-nope"},
+		"noVerb":                     {},
+		"unknownVerb":                {"frobnicate", "-url", p.srv.URL},
+		"noURL":                      {"card"},
+		"sendWithoutText":            {"send", "-url", p.srv.URL},
+		"getWithoutTask":             {"get", "-url", p.srv.URL},
+		"textOnGet":                  {"get", "-url", p.srv.URL, "-task", "t", "-text", "x"},
+		"taskOnCard":                 {"card", "-url", p.srv.URL, "-task", "t"},
+		"twoCredential":              {"card", "-url", p.srv.URL, "-credential-file", "a", "-credential-env", "B"},
+		"unknownFlag":                {"card", "-url", p.srv.URL, "-nope"},
+		"discoveryWithoutCredential": {"card", "-url", p.srv.URL, "-discovery-auth", "bearer"},
+		"discoveryUnknownForm":       {"card", "-url", p.srv.URL, "-credential-file", "x", "-discovery-auth", "banana"},
+		"discoveryEmptyHeaderName":   {"card", "-url", p.srv.URL, "-credential-file", "x", "-discovery-auth", "header:"},
 	}
 	for name, args := range cases {
 		t.Run(name, func(t *testing.T) {

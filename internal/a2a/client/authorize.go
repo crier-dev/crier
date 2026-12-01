@@ -11,8 +11,9 @@ import (
 // authorize applies the credentials that satisfy one of the card's
 // securityRequirements to req.
 //
-// A nil card means "no card has been read yet" (discovery): only crier's own
-// bearerAuth is attachable, which applyDiscoveryCredential handles.
+// A nil card means "no card has been read yet" (discovery): the presentation is
+// applyDiscoveryCredential's — the explicit discovery form when one was
+// configured, otherwise crier's own bearerAuth.
 //
 // It refuses rather than sending an unauthenticated request when the card
 // requires a scheme this client cannot satisfy — that is the CREDENTIAL_REQUIRED

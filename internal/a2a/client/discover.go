@@ -85,11 +85,12 @@ func (c *Client) Discover(ctx context.Context) (*Card, error) {
 	}
 	req.Header.Set("Accept", a2a.CardMediaType+", "+a2a.RPCMediaType)
 	req.Header.Set("User-Agent", c.userAgent())
-	// Before the card is read, the only scheme name this client can recognise
-	// is crier's own (§5.3.1): a crier origin requires the same bearer header
-	// on the discovery route it requires everywhere else, and it is NOT on the
-	// auth-exempt list. An alternate scheme name is applied from the card, one
-	// step later, for the operations that follow.
+	// Before the card is read, no scheme name is knowable from the peer — the
+	// card is what declares them. crier's own bearerAuth is presented by
+	// default (§5.3.1: crier's card route is not auth-exempt), and an operator
+	// who knows the peer's posture can name the discovery presentation
+	// explicitly (§5.7.2, DF-CRIER-521). An alternate scheme name is applied
+	// from the card, one step later, for the operations that follow.
 	c.applyDiscoveryCredential(req)
 
 	resp, err := c.httpClient.Do(req)
@@ -98,7 +99,7 @@ func (c *Client) Discover(ctx context.Context) (*Card, error) {
 	}
 	defer func() { _ = resp.Body.Close() }()
 
-	if err := cardStatus(resp.StatusCode); err != nil {
+	if err := cardStatus(resp.StatusCode, c.discoveryHint()); err != nil {
 		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4<<10))
 		return nil, err
 	}
@@ -141,7 +142,11 @@ func (c *Client) Discover(ctx context.Context) (*Card, error) {
 // statuses are classified differently from a send: a card route that answers
 // 404 means "no card here", which is a distinct named failure from a binding
 // that answers 404 (§5.3's table: 404 = not a row, or the row did not opt in).
-func cardStatus(status int) error {
+//
+// hint is appended to the 401/403 detail when the client withheld a credential
+// it holds (see discoveryHint); it is empty when a credential was presented,
+// because then the peer refused the credential itself, not its absence.
+func cardStatus(status int, hint string) error {
 	switch status {
 	case http.StatusOK:
 		return nil
@@ -152,7 +157,7 @@ func cardStatus(status int) error {
 		return e
 	case http.StatusUnauthorized, http.StatusForbidden:
 		e := newError("discover", NameUnauthenticated, fmt.Sprintf(
-			"the peer refused discovery with HTTP %d — the card route is authenticated, so this client needs a credential before it can read one", status), nil)
+			"the peer refused discovery with HTTP %d — the card route is authenticated, so this client needs a credential before it can read one%s", status, hint), nil)
 		e.Status = status
 		return e
 	default:
@@ -240,17 +245,68 @@ func (c *Client) cardURL() string {
 	return u + "?" + a2a.AgentCardAgentQueryParam + "=" + url.QueryEscape(c.agentID)
 }
 
-// applyDiscoveryCredential attaches the one credential this client can place
-// BEFORE a card has been read: crier's own bearerAuth (§5.3.1). Any other
-// scheme name is applied from the card's own securitySchemes once the card is
-// in hand.
+// applyDiscoveryCredential attaches the credential this client presents on the
+// discovery request — the one request sent BEFORE any card (and therefore any
+// peer-declared scheme name) has been read.
+//
+// Three presentations, in precedence order:
+//
+//  1. an explicit DiscoveryHeader: the first held credential in that header —
+//     an apiKey-style card route whose header name only the operator knows,
+//     because the card that would declare it cannot be read yet;
+//  2. an explicit DiscoveryBearer: the first held credential as
+//     `Authorization: Bearer`, whatever scheme name it satisfies afterwards —
+//     a peer may call its bearer `peerBearer`, and discovery cannot wait for
+//     the card to say so (DF-CRIER-521);
+//  3. otherwise crier's own name only (`bearerAuth`, §5.3.1), unchanged from
+//     before the explicit forms existed.
 func (c *Client) applyDiscoveryCredential(req *http.Request) {
+	switch {
+	case c.discoveryHeader != "":
+		if len(c.creds) > 0 {
+			req.Header.Set(c.discoveryHeader, c.creds[0].secret)
+		}
+		return
+	case c.discoveryBearer:
+		if len(c.creds) > 0 {
+			req.Header.Set("Authorization", "Bearer "+c.creds[0].secret)
+		}
+		return
+	}
 	for _, cred := range c.creds {
 		if cred.Scheme == bearerAuthSchemeName {
 			req.Header.Set("Authorization", "Bearer "+cred.secret)
 			return
 		}
 	}
+}
+
+// hasDiscoveryCredential reports whether applyDiscoveryCredential will present
+// a credential at all — the same decision, read without applying it.
+func (c *Client) hasDiscoveryCredential() bool {
+	if c.discoveryHeader != "" || c.discoveryBearer {
+		return len(c.creds) > 0
+	}
+	for _, cred := range c.creds {
+		if cred.Scheme == bearerAuthSchemeName {
+			return true
+		}
+	}
+	return false
+}
+
+// discoveryHint explains a discovery 401 that was answered WITHOUT a credential
+// this client holds — the state where "I supplied the credential" and "the peer
+// refused discovery" look contradictory. It names the flag that presents the
+// credential before the card, and carries no credential material. It is empty
+// when nothing was withheld (a credential went out, or none is held at all).
+func (c *Client) discoveryHint() string {
+	if c.hasDiscoveryCredential() || len(c.creds) == 0 {
+		return ""
+	}
+	return "; the credential you supplied is only presented after the card names its scheme" +
+		" — pass -discovery-auth bearer (or -discovery-auth header:NAME for an apiKey-style card route)" +
+		" to present it on discovery"
 }
 
 // credentialRequired names the requirement the client cannot meet. The schemes

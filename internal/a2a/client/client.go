@@ -235,6 +235,21 @@ type Options struct {
 	// MaxAttempts is the send ceiling, 1 means "never retry". Zero means
 	// DefaultMaxAttempts.
 	MaxAttempts int
+	// DiscoveryBearer presents the FIRST held credential on the discovery
+	// request as `Authorization: Bearer`, whatever scheme name it carries for
+	// the operations that follow (§5.7.2, DF-CRIER-521).
+	//
+	// It exists because a card route is authenticated like every other route
+	// (§5.3.1) while the card is what declares the scheme names: a peer that
+	// calls its bearer `peerBearer` cannot be read at all by a client that
+	// only presents a credential named `bearerAuth` before the card. With this
+	// set, the operator states the discovery presentation instead of the card.
+	DiscoveryBearer bool
+	// DiscoveryHeader presents the FIRST held credential on the discovery
+	// request in this header, for a card route whose apiKey-style header name
+	// is known only to the operator (the card cannot be read to learn it).
+	// It is mutually exclusive with DiscoveryBearer.
+	DiscoveryHeader string
 }
 
 // Client talks the A2A JSON-RPC binding to ONE peer origin.
@@ -245,6 +260,12 @@ type Client struct {
 	httpClient *http.Client
 	methods    Operations
 	attempts   int
+
+	// discoveryBearer / discoveryHeader are the explicit discovery
+	// presentation (§5.7.2): how a held credential reaches the card route
+	// BEFORE the card has named any scheme.
+	discoveryBearer bool
+	discoveryHeader string
 }
 
 // New validates the options and returns a Client. It performs no I/O: discovery
@@ -305,14 +326,56 @@ func New(opts Options) (*Client, error) {
 		creds = append(creds, c)
 	}
 
+	// The explicit discovery presentation (§5.7.2): one form at a time, over a
+	// credential this client actually holds, with a header name that can be
+	// written. A configuration it cannot honour is refused HERE, before any
+	// request — the same fail-closed rule as the posture gate.
+	header := strings.TrimSpace(opts.DiscoveryHeader)
+	if opts.DiscoveryHeader != "" && header == "" {
+		return nil, newError("config", NameConfigInvalid,
+			"DiscoveryHeader is set but does not name a header", nil)
+	}
+	if opts.DiscoveryBearer && header != "" {
+		return nil, newError("config", NameConfigInvalid,
+			"declare the discovery credential once: DiscoveryBearer or DiscoveryHeader, not both", nil)
+	}
+	if (opts.DiscoveryBearer || header != "") && len(creds) == 0 {
+		return nil, newError("config", NameConfigInvalid,
+			"a discovery credential is declared but this client holds no credential to present", nil)
+	}
+	if header != "" && !validHeaderName(header) {
+		return nil, newError("config", NameConfigInvalid,
+			"DiscoveryHeader "+strconvQuote(opts.DiscoveryHeader)+" is not a valid HTTP header name", nil)
+	}
+
 	return &Client{
-		origin:     origin,
-		agentID:    strings.TrimSpace(opts.AgentID),
-		creds:      creds,
-		httpClient: hc,
-		methods:    methods,
-		attempts:   attempts,
+		origin:          origin,
+		agentID:         strings.TrimSpace(opts.AgentID),
+		creds:           creds,
+		httpClient:      hc,
+		methods:         methods,
+		attempts:        attempts,
+		discoveryBearer: opts.DiscoveryBearer,
+		discoveryHeader: header,
 	}, nil
+}
+
+// validHeaderName reports whether name is an RFC 7230 token — the only shape
+// net/http will send as a header field name.
+func validHeaderName(name string) bool {
+	if name == "" {
+		return false
+	}
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
+		case strings.IndexByte("!#$%&'*+-.^_`|~", c) >= 0:
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // Origin is the peer origin this client addresses.

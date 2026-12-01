@@ -129,15 +129,16 @@ type a2aClientError struct {
 // (see checkVerbFlags) rather than silently ignored, which is crier's rule for
 // every request-level parameter (DF-CRIER-180).
 type a2aClientFlags struct {
-	url      string
-	agentID  string
-	scheme   string
-	credFile string
-	credEnv  string
-	wire     string
-	record   string
-	json     bool
-	timeout  time.Duration
+	url           string
+	agentID       string
+	scheme        string
+	credFile      string
+	credEnv       string
+	discoveryAuth string
+	wire          string
+	record        string
+	json          bool
+	timeout       time.Duration
 
 	// send
 	text      string
@@ -176,6 +177,7 @@ func runA2AClient(args []string, out, errOut io.Writer, getenv config.Getenv) in
 	fs.StringVar(&f.scheme, "scheme", "bearerAuth", "the peer card's security-scheme name this credential satisfies")
 	fs.StringVar(&f.credFile, "credential-file", "", "file holding the credential (mode 0600; never a command-line value)")
 	fs.StringVar(&f.credEnv, "credential-env", "", "environment variable holding the credential")
+	fs.StringVar(&f.discoveryAuth, "discovery-auth", "", "how the credential is presented on discovery, before the card names a scheme: bearer, or header:NAME")
 	fs.StringVar(&f.wire, "wire", "v1", "method-name dialect: v1 (SendMessage/GetTask/CancelTask, A2A v1.0.0) or legacy (message/send)")
 	fs.StringVar(&f.record, "record", "", "write the record (peer task id + card digest) to this JSON file")
 	fs.BoolVar(&f.json, "json", false, "print the result (or the failure) as a single JSON object")
@@ -294,6 +296,14 @@ func checkVerbFlags(verb string, fs *flag.FlagSet, f *a2aClientFlags) error {
 	if f.credFile != "" && f.credEnv != "" {
 		return errors.New("declare the credential in exactly one place: -credential-file or -credential-env")
 	}
+	if f.discoveryAuth != "" {
+		if f.credFile == "" && f.credEnv == "" {
+			return errors.New("-discovery-auth needs the credential it presents: pass -credential-file or -credential-env")
+		}
+		if _, _, err := parseDiscoveryAuth(f.discoveryAuth); err != nil {
+			return err
+		}
+	}
 	set := map[string]bool{}
 	fs.Visit(func(fl *flag.Flag) { set[fl.Name] = true })
 
@@ -334,6 +344,15 @@ func buildA2AClient(f *a2aClientFlags, getenv config.Getenv) (*client.Client, er
 		Methods:     a2aWire(f.wire),
 		Credentials: nil,
 	}
+	if f.discoveryAuth != "" {
+		bearer, header, err := parseDiscoveryAuth(f.discoveryAuth)
+		if err != nil {
+			// Unreachable: checkVerbFlags refused the form already.
+			return nil, err
+		}
+		opts.DiscoveryBearer = bearer
+		opts.DiscoveryHeader = header
+	}
 	switch {
 	case f.credFile != "":
 		cred, err := client.CredentialFromFile(f.scheme, f.credFile)
@@ -349,6 +368,27 @@ func buildA2AClient(f *a2aClientFlags, getenv config.Getenv) (*client.Client, er
 		opts.Credentials = append(opts.Credentials, cred)
 	}
 	return client.New(opts)
+}
+
+// parseDiscoveryAuth reads -discovery-auth: "bearer" presents the credential as
+// `Authorization: Bearer` (a peer may name its bearer scheme anything —
+// `peerBearer` is one the client cannot learn before it reads the card), and
+// "header:NAME" presents it in a header the operator names, which is the only
+// way to authenticate an apiKey-style card route before its card is readable.
+// Any other value is refused rather than guessed.
+func parseDiscoveryAuth(v string) (bearer bool, header string, err error) {
+	v = strings.TrimSpace(v)
+	if strings.EqualFold(v, "bearer") {
+		return true, "", nil
+	}
+	if name, ok := strings.CutPrefix(v, "header:"); ok {
+		name = strings.TrimSpace(name)
+		if name == "" {
+			return false, "", errors.New("-discovery-auth header: needs a header name (e.g. header:X-Api-Key)")
+		}
+		return false, name, nil
+	}
+	return false, "", fmt.Errorf("-discovery-auth %q is not a supported form: use bearer, or header:NAME with a header name", v)
 }
 
 // a2aWire maps -wire onto the client's dialect. An unknown value is refused by
@@ -513,8 +553,12 @@ func printA2AClientUsage(out io.Writer) {
 	_, _ = fmt.Fprintln(out, "a retry with the same value returns the SAME task instead of creating a second one.")
 	_, _ = fmt.Fprintln(out)
 	_, _ = fmt.Fprintln(out, "Credential: -credential-file PATH (mode 0600) or -credential-env NAME. Never a flag value.")
-	_, _ = fmt.Fprintln(out, "Flags: -url -agent-id -scheme -credential-file -credential-env -wire -record -json -timeout")
-	_, _ = fmt.Fprintln(out, "       -text -message-id -context-id -task")
+	_, _ = fmt.Fprintln(out, "A card route that is itself authenticated: -discovery-auth bearer sends the credential on")
+	_, _ = fmt.Fprintln(out, "discovery as Authorization: Bearer (whatever the peer names its scheme), and")
+	_, _ = fmt.Fprintln(out, "-discovery-auth header:NAME sends it in a header you name (an apiKey-style route).")
+	_, _ = fmt.Fprintln(out, "Without either, only a credential named bearerAuth is presented before the card is read.")
+	_, _ = fmt.Fprintln(out, "Flags: -url -agent-id -scheme -credential-file -credential-env -discovery-auth")
+	_, _ = fmt.Fprintln(out, "       -wire -record -json -timeout -text -message-id -context-id -task")
 	_, _ = fmt.Fprintln(out)
 	_, _ = fmt.Fprintln(out, "Exit codes: 0 ok · 1 unreachable · 2 usage · 3 no agent card (404) · 4 invalid JSON-RPC response")
 	_, _ = fmt.Fprintln(out, "            5 unauthenticated (401) · 6 malformed card · 7 credential required by the card")

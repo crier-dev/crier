@@ -652,8 +652,18 @@ from a command-line value, and never appear in output or errors. A card that
 requires a scheme you hold no credential for is refused **before** anything is
 sent — but an **empty** requirement (`{"schemes": {}}`) names no scheme, so it
 demands nothing: the client proceeds unauthenticated, with no credential
-headers, and reaches peers that accept unauthenticated calls. Each failure has
-its own exit code (1 unreachable, 3 no card, 4 invalid
+headers, and reaches peers that accept unauthenticated calls.
+
+A **card route that is itself authenticated** can be reached before the card
+names its scheme: `-discovery-auth bearer` presents the credential on discovery
+as `Authorization: Bearer`, whatever the peer calls its scheme (a peer may name
+it `peerBearer`), and `-discovery-auth header:NAME` presents it in a header you
+name for an apiKey-style card route. Without either flag only a credential for
+crier's own `bearerAuth` name is presented before the card is read — every other
+name is applied after discovery, which cannot authenticate discovery itself, and
+the resulting 401 names the flag that fixes it.
+
+Each failure has its own exit code (1 unreachable, 3 no card, 4 invalid
 JSON-RPC response, 5 unauthenticated, 7 credential required, …). A failed
 `-record` write exits 12 — the verb already succeeded, so even then stdout
 carries the task id and the digest — and `crier a2a-client -h` lists them all.
