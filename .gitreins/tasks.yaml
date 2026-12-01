@@ -5018,3 +5018,12 @@ tasks:
   status: complete
   created_at: '2026-12-01T09:12:05.373701+00:00'
   completed_at: '2026-12-01T10:27:25.524803+00:00'
+- id: DF-CRIER-524
+  title: a2a-client -record leaves pre-existing 0644 record at 0644
+  criteria:
+  - 'FAILIF: a successful -record write on card/send/get/cancel leaves a pre-existing
+    0644 or 0666 record file at a mode wider than 0600, or breaks new-file 0600 behavior,
+    complete JSON content, or exit 0. PROOF: go test ./cmd/server/ -run Record -v'
+  status: complete
+  created_at: '2026-12-01T12:05:27.674367+00:00'
+  completed_at: '2026-12-01T12:39:51.827959+00:00'

@@ -1,0 +1,26 @@
+{
+  "wave_id": "crier-foreman-2026-12-01-11-58-19",
+  "tick": "crier-foreman-2026-12-01-11-58-19",
+  "mode": "serial",
+  "mode_reason": "slots=max(1,min(6,16-ceil(55.26)))=1 — loadavg 55.26 on 16 cores; loaded box means one worker, not idle (wave floor 1)",
+  "block": "DF-CRIER-527",
+  "block_progress_before": "525/527 done, 2 ready",
+  "rows": [
+    {
+      "id": "DF-CRIER-524",
+      "title": "a2a-client documents the record file as mode 0600 but leaves a pre-existing 0644 record at 0644 and exits 0",
+      "worktree": "/home/kara/worktrees/crier-DF-CRIER-524",
+      "branch": "wt/DF-CRIER-524",
+      "base_sha": "0e432d43",
+      "brief": "/home/kara/.hermes/cache/scratch/brief-DF-CRIER-524-crier-foreman-2026-12-01-11-58-19.md",
+      "model": "mimo-v2.6-flash",
+      "provider": "opencode-go",
+      "gitreins_task": "DF-CRIER-524 (created+started, FAILIF/PROOF criterion)",
+      "status": "dispatched"
+    }
+  ],
+  "deferred_rows": [
+    {"id": "DF-CRIER-527", "reason": "slots=1; next ready row of block after DF-CRIER-524 merges"},
+    {"id": "INT-CI-050", "reason": "different block (P2); recurrence noted: bunker-e2e run 46634276285 failed at 0e432d43, same battery as filed run 46615578066"}
+  ]
+}
