@@ -71,8 +71,12 @@ ack -> 400 with `queue_depth`/`leased_count` unchanged at 1/1; lease +
 - `target`/`source` are objects: `{"agent_id": "beta"}`.
 - Response routing: the RESPONSE's `request_id` MUST equal the REQUEST's
   `message_id`, or the server drops it and the requester times out.
-- The server never sends REGISTER_ACK and ignores KEEPALIVE (claims in
-  README/specs are overstated — see CR-GAP-016).
+- The server answers each `REGISTER` with exactly one `REGISTER_ACK` on the same
+  socket, whose `request_id` echoes the `REGISTER`'s `message_id` (match it the
+  way you match a `RESPONSE` to its request; nothing is gated on reading it).
+  `KEEPALIVE` is liveness evidence only — it draws no reply frame. (CR-GAP-016
+  is complete; re-verified 2026-12-01 against a scratch server at HEAD
+  `a44bd2bd`.)
 - RESPONSE `body` is an opaque JSON value relayed VERBATIM (server-side
   `json.RawMessage`): the responder chooses the JSON type, so an object body comes
   back as an object and a string body comes back as a string — the server never
