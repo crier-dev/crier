@@ -1,0 +1,138 @@
+{
+  "port": 18768,
+  "steps": [
+    {
+      "step": "port-free",
+      "ok": true,
+      "detail": "port 18768 bindable with SO_REUSEADDR"
+    },
+    {
+      "step": "boot",
+      "ok": true,
+      "detail": "up in 186.0 ms"
+    },
+    {
+      "step": "register",
+      "ok": true,
+      "detail": "alice+bob 201"
+    },
+    {
+      "step": "deliver-documented-body",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "body": "{\"id\":\"665b075c285849e71027ab47\",\"transport\":\"inbox\",\"expires_at\":\"2026-12-02T00:21:01.899538295Z\"}\n"
+      }
+    },
+    {
+      "step": "stats-signed",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"queue_depth\":1,\"leased_count\":0,\"oldest_age_ms\":10,\"oldest_unacked\":\"2026-12-01T00:21:01.899538295Z\",\"contract_ttl_secs\":86400,\"stale\":false,\"unacked_count\":1}\n"
+      }
+    },
+    {
+      "step": "retrieve-signed",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"messages\":[],\"lease_id\":\"\",\"queue_depth\":1,\"leased_count\":1}\n"
+      }
+    },
+    {
+      "step": "payload-roundtrip",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "step": "ack-signed",
+      "ok": false,
+      "detail": "no lease/messages to ack: {'status': 200, 'count': 0}"
+    },
+    {
+      "step": "deliver-unknown-agent",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "body": "{\"error\":\"agent not found: \\\"nobody\\\"\"}\n"
+      }
+    },
+    {
+      "step": "unknown-route-json",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "ctype": "application/json",
+        "body": "{\"error\":\"not found\"}\n"
+      }
+    },
+    {
+      "step": "unregister+reregister",
+      "ok": true,
+      "detail": {
+        "del": 204,
+        "re": 201
+      }
+    },
+    {
+      "step": "teardown",
+      "ok": true,
+      "detail": "no LISTEN socket on 18768 after teardown"
+    }
+  ],
+  "boot_ms": 186.0,
+  "deliver": {
+    "status": 201,
+    "body": "{\"id\":\"665b075c285849e71027ab47\",\"transport\":\"inbox\",\"expires_at\":\"2026-12-02T00:21:01.899538295Z\"}\n"
+  },
+  "stats_before": {
+    "status": 200,
+    "body": "{\"queue_depth\":1,\"leased_count\":0,\"oldest_age_ms\":10,\"oldest_unacked\":\"2026-12-01T00:21:01.899538295Z\",\"contract_ttl_secs\":86400,\"stale\":false,\"unacked_count\":1}\n"
+  },
+  "retrieve_ms": {
+    "median": 2.202,
+    "samples": [
+      1.985,
+      3.948,
+      2.202,
+      1.656,
+      2.773
+    ]
+  },
+  "retrieve": {
+    "status": 200,
+    "body": "{\"messages\":[],\"lease_id\":\"\",\"queue_depth\":1,\"leased_count\":1}\n"
+  },
+  "payload_decoded": null,
+  "second_retrieve_while_leased": {
+    "status": 200,
+    "count": 0
+  },
+  "stats_after": {
+    "status": 200,
+    "body": "{\"queue_depth\":1,\"leased_count\":1,\"oldest_age_ms\":33,\"oldest_unacked\":\"2026-12-01T00:21:01.899538295Z\",\"contract_ttl_secs\":86400,\"stale\":false,\"unacked_count\":1}\n"
+  },
+  "deliver_unknown": {
+    "status": 404,
+    "body": "{\"error\":\"agent not found: \\\"nobody\\\"\"}\n"
+  },
+  "unregistered_sender": {
+    "status": 404,
+    "body": "{\"error\":\"agent not found\"}\n"
+  },
+  "unknown_route": {
+    "status": 404,
+    "ctype": "application/json",
+    "body": "{\"error\":\"not found\"}\n"
+  },
+  "unregister": {
+    "status": 204,
+    "body": ""
+  },
+  "reregister": {
+    "status": 201,
+    "body": "{\"id\":\"alice\",\"public_key\":\"287e6c761540e92e3d90690aaff2f265cce03b6af09687de2d886c2418c74f57\",\"capabilities\":[],\"status\":\"online\",\"registered_at\":\"2026-11-30T19:21:02.046866872-05:00\",\"last_seen\":\"202"
+  },
+  "listener_after_teardown": false
+}

@@ -1,0 +1,120 @@
+{
+  "port": 18769,
+  "steps": [
+    {
+      "step": "boot",
+      "ok": true,
+      "detail": "up in 116.5 ms"
+    },
+    {
+      "step": "deliver-cold",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "cold_ms": 3.58
+      }
+    },
+    {
+      "step": "retrieve-single",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "count": 10,
+        "lease_id": "55f332fcac849994839a2ada1bd68eb7",
+        "queue_depth": 11,
+        "leased_count": 10,
+        "first_payload_b64": "eyJoZWxsbyI6ICJib2IiLCAiY29sZCI6IHRydWV9"
+      }
+    },
+    {
+      "step": "payload-roundtrip",
+      "ok": true,
+      "detail": {
+        "hello": "bob",
+        "cold": true
+      }
+    },
+    {
+      "step": "ack-signed",
+      "ok": false,
+      "detail": {
+        "status": 400,
+        "body": "{\"error\":\"message_ids is required (ack without message IDs is a silent no-op)\"}\n"
+      }
+    },
+    {
+      "step": "ack-drains-queue",
+      "ok": false,
+      "detail": {
+        "queue_depth": 11,
+        "leased_count": 10
+      }
+    },
+    {
+      "step": "lease-recovers-unacked",
+      "ok": true,
+      "detail": {
+        "immediate_retry": {
+          "first_count": 2,
+          "immediate_retry_count": 0,
+          "retry_queue_depth": 12,
+          "retry_leased": 12
+        },
+        "recovered_after_s": 30.1
+      }
+    },
+    {
+      "step": "teardown",
+      "ok": true,
+      "detail": "no LISTEN on 18769 after teardown"
+    }
+  ],
+  "boot_ms": 116.5,
+  "deliver_cold_ms": 3.58,
+  "deliver_warm_ms": {
+    "median": 2.618,
+    "min": 1.965,
+    "max": 6.013,
+    "samples": [
+      2.095,
+      6.013,
+      2.063,
+      5.367,
+      2.303,
+      1.986,
+      4.595,
+      1.965,
+      2.934,
+      5.297
+    ]
+  },
+  "retrieve_first_ms": 1.865,
+  "retrieve": {
+    "status": 200,
+    "count": 10,
+    "lease_id": "55f332fcac849994839a2ada1bd68eb7",
+    "queue_depth": 11,
+    "leased_count": 10,
+    "first_payload_b64": "eyJoZWxsbyI6ICJib2IiLCAiY29sZCI6IHRydWV9"
+  },
+  "payload_decoded": {
+    "hello": "bob",
+    "cold": true
+  },
+  "ack": {
+    "status": 400,
+    "body": "{\"error\":\"message_ids is required (ack without message IDs is a silent no-op)\"}\n"
+  },
+  "stats_after_ack": {
+    "status": 200,
+    "body": "{\"queue_depth\":11,\"leased_count\":10,\"oldest_age_ms\":42,\"oldest_unacked\":\"2026-12-01T00:21:20.557329122Z\",\"contract_ttl_secs\":86400,\"stale\":false,\"unacked_count\":11}\n"
+  },
+  "lease_probe": {
+    "first_count": 2,
+    "immediate_retry_count": 0,
+    "retry_queue_depth": 12,
+    "retry_leased": 12
+  },
+  "lease_recovered_after_s": 30.1,
+  "listener_after_teardown": false
+}

@@ -1,0 +1,318 @@
+{
+  "tree": "596c82b7bb7ff5057587e6e3d7bfccab15ae48c0",
+  "port": 18767,
+  "steps": [
+    {
+      "step": "port-free",
+      "ok": true,
+      "detail": "port 18767 free before boot"
+    },
+    {
+      "step": "boot",
+      "ok": true,
+      "detail": "health answered after 162.9 ms"
+    },
+    {
+      "step": "health",
+      "ok": true,
+      "detail": "{\"status\":\"ok\"}"
+    },
+    {
+      "step": "version",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"version\":\"dev\",\"commit\":\"unknown\",\"build_time\":\"unknown\",\"modified\":false}\n",
+        "json": {
+          "version": "dev",
+          "commit": "unknown",
+          "build_time": "unknown",
+          "modified": false
+        }
+      }
+    },
+    {
+      "step": "docs-page",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ctype": "text/html; charset=utf-8",
+        "bytes": 14272
+      }
+    },
+    {
+      "step": "openapi",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "paths": 73,
+        "title": "Crier \u2014 Agent Message Bus"
+      }
+    },
+    {
+      "step": "docs-links-spec",
+      "ok": true,
+      "detail": "static page links /openapi.json and /openapi.yaml"
+    },
+    {
+      "step": "keygen",
+      "ok": true,
+      "detail": {
+        "alice": [
+          0,
+          "0o600"
+        ],
+        "bob": [
+          0,
+          "0o600"
+        ]
+      }
+    },
+    {
+      "step": "keygen-print-matches",
+      "ok": true,
+      "detail": "printed body carries the derived pubkey"
+    },
+    {
+      "step": "register",
+      "ok": true,
+      "detail": {
+        "alice": {
+          "status": 201,
+          "body": "{\"id\":\"alice\",\"public_key\":\"287e6c761540e92e3d90690aaff2f265cce03b6af09687de2d886c2418c74f57\",\"capabilities\":[],\"status\":\"online\",\"registered_at\":\"2026-11-30T19:20:39.117905568-05:00\",\"last_seen\":\"202"
+        },
+        "bob": {
+          "status": 201,
+          "body": "{\"id\":\"bob\",\"public_key\":\"92f5bb3208287c7936794e0c2dc75b39e3ff9b4d1abb6f0a546118880416a96b\",\"capabilities\":[],\"status\":\"online\",\"registered_at\":\"2026-11-30T19:20:39.11979729-05:00\",\"last_seen\":\"2026-1"
+        }
+      }
+    },
+    {
+      "step": "registry-list",
+      "ok": true,
+      "detail": [
+        "bob",
+        "alice"
+      ]
+    },
+    {
+      "step": "deliver",
+      "ok": false,
+      "detail": {
+        "status": 400,
+        "body": "{\"error\":\"payload is required\"}\n"
+      }
+    },
+    {
+      "step": "retrieve",
+      "ok": false,
+      "detail": {
+        "status": 200,
+        "count": 0,
+        "lease_id": "",
+        "first_payload_b64": null
+      }
+    },
+    {
+      "step": "payload-roundtrip",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "step": "unsigned-retrieve-refused",
+      "ok": true,
+      "detail": {
+        "status": 401,
+        "body": "{\"error\":\"missing agent signature headers (X-Agent-ID, X-Agent-Ts, X-Agent-Sig)\"}\n"
+      }
+    },
+    {
+      "step": "wrong-key-refused",
+      "ok": true,
+      "detail": {
+        "status": 403,
+        "body": "{\"error\":\"agent \\\"alice\\\" may only access its own resources (target \\\"bob\\\")\"}\n"
+      }
+    },
+    {
+      "step": "stale-timestamp-refused",
+      "ok": true,
+      "detail": {
+        "status": 401,
+        "body": "{\"error\":\"request timestamp outside allowed window (\u00b130s)\"}\n"
+      }
+    },
+    {
+      "step": "deliver-unknown-agent",
+      "ok": false,
+      "detail": {
+        "status": 400,
+        "body": "{\"error\":\"payload is required\"}\n"
+      }
+    },
+    {
+      "step": "oversize-413",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "body": "{\"error\":\"REQUEST_BODY_TOO_LARGE\"}\n"
+      }
+    },
+    {
+      "step": "bad-json-4xx",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "body": "{\"error\":\"invalid json\"}\n"
+      }
+    },
+    {
+      "step": "client-round-trip",
+      "ok": true,
+      "detail": "nformational: does the relay verify an offered publish signature? (README: signing is optional, but offered proof is checked)\n     ..   a publish signed with the WRONG key was refused: HTTP 401 signature verification failed \u2014 matching the README: signing is optional, but offered proof is checked and bogus proof is refused\n\n-- [12] clean up: unregister (DELETE /agents/alice \u2014 SIGNED)\n     OK   unregistered (204)\n\nROUND-TRIP OK \u2014 12 steps, all held, over the real HTTP/WS API with real signatures.\n"
+    },
+    {
+      "step": "client-two-agents",
+      "ok": true,
+      "detail": "ld not)\n     OK   alice's ack of bob's inbox was refused: 403 agent \"alice\" may only access its own resources (target \"bob\")\n     OK   bob's ack succeeded (204)\n\n-- deliver is GATED: an unsigned sender is refused (INT-018)\n     OK   an unsigned POST /agents/bob/inbox was refused: 401 missing agent signature headers (X-Agent-ID, X-Agent-Ts, X-Agent-Sig)\n     OK   bob's SIGNED read does not see it (the refusal stored nothing)\n\nTWO-AGENT ROUND-TRIP OK \u2014 alice -> bob with both identities' own keys.\n"
+    },
+    {
+      "step": "inmemory-restart-drops-state",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "body": "{\"error\":\"agent not found\"}\n"
+      }
+    },
+    {
+      "step": "teardown",
+      "ok": false,
+      "detail": "port 18767 free after group SIGTERM/SIGKILL"
+    }
+  ],
+  "boot_ms": 162.8556251525879,
+  "health_ms": {
+    "median": 1.202,
+    "samples": [
+      3.83,
+      1.248,
+      1.202,
+      1.167,
+      1.074
+    ]
+  },
+  "version": {
+    "status": 200,
+    "body": "{\"version\":\"dev\",\"commit\":\"unknown\",\"build_time\":\"unknown\",\"modified\":false}\n",
+    "json": {
+      "version": "dev",
+      "commit": "unknown",
+      "build_time": "unknown",
+      "modified": false
+    }
+  },
+  "docs": {
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "bytes": 14272
+  },
+  "openapi": {
+    "status": 200,
+    "paths": 73,
+    "title": "Crier \u2014 Agent Message Bus"
+  },
+  "docs_links_spec": true,
+  "keygen": {
+    "alice": {
+      "rc": 0,
+      "stdout": "crier keygen \u2014 ed25519 keypair for agent \"alice\"\n\n  key file          : /home/kara/.hermes/cache/scratch/crier-d10/keys/alice.key  (PKCS#8 PEM, mode 0600)\n  agent id          : alice\n  public key (hex)  : 287e6c761540e92e3d90690aaff2f265cce03b6af09687de2d886c2418c74f57\n  server            : http://localhost:8767\n\n  verified          : re-read the file from disk, parsed it with the server's own key loader, and\n                      signed + verified a sample payload with it \u2014 PASS.\n                      The public key above is the file's key, and this is exactly what the server\n                      does to every signed request. No openssl and no xxd were used.\n\nRegistration \u2014 POST /agents takes exactly this body (the clients below send it for you):\n\n  {\"id\":\"alice\",\"public_key\":\"287e6c761540e92e3d90690aaff2f265cce03b6af09687de2d886c2418c74f57\"}\n\nNext, with no openssl and no hex surgery:\n\n  1. start the server (any terminal):\n       make run\n  2. register + run a full signed round-trip\n     (register \u2192 deliver \u2192 retrieve \u2192 ack \u2192 publish \u2192 subscribe):\n       python3 clients/python/round_trip.py --server http://localhost:8767 --id alice --key /home/kara/.hermes/cache/scratch/crier-d10/keys/alice.key\n       node clients/typescript/round-trip.ts --server http://localhost:8767 --id alice --key /home/kara/.hermes/cache/scratch/crier-d10/keys/alice.key\n  3. or in your own code:\n       from crier_client import Crier\n       c = Crier(\"http://localhost:8767\", agent_id=\"alice\", key_path=\"/home/kara/.hermes/cache/scratch/crier-d10/keys/alice.key\")\n       c.register()                     # POST /agents with the public key above\n       c.deliver(\"bob\", {\"hello\": \"world\"})  # bob needs no key of his own to RECEIVE\n       for m in c.retrieve(): ...       # signed retrieve; c.ack(m) when handled\n\n  Keep the key file secret \u2014 the server only ever needs the public key.",
+      "mode": "0o600"
+    },
+    "bob": {
+      "rc": 0,
+      "stdout": "crier keygen \u2014 ed25519 keypair for agent \"bob\"\n\n  key file          : /home/kara/.hermes/cache/scratch/crier-d10/keys/bob.key  (PKCS#8 PEM, mode 0600)\n  agent id          : bob\n  public key (hex)  : 92f5bb3208287c7936794e0c2dc75b39e3ff9b4d1abb6f0a546118880416a96b\n  server            : http://localhost:8767\n\n  verified          : re-read the file from disk, parsed it with the server's own key loader, and\n                      signed + verified a sample payload with it \u2014 PASS.\n                      The public key above is the file's key, and this is exactly what the server\n                      does to every signed request. No openssl and no xxd were used.\n\nRegistration \u2014 POST /agents takes exactly this body (the clients below send it for you):\n\n  {\"id\":\"bob\",\"public_key\":\"92f5bb3208287c7936794e0c2dc75b39e3ff9b4d1abb6f0a546118880416a96b\"}\n\nNext, with no openssl and no hex surgery:\n\n  1. start the server (any terminal):\n       make run\n  2. register + run a full signed round-trip\n     (register \u2192 deliver \u2192 retrieve \u2192 ack \u2192 publish \u2192 subscribe):\n       python3 clients/python/round_trip.py --server http://localhost:8767 --id bob --key /home/kara/.hermes/cache/scratch/crier-d10/keys/bob.key\n       node clients/typescript/round-trip.ts --server http://localhost:8767 --id bob --key /home/kara/.hermes/cache/scratch/crier-d10/keys/bob.key\n  3. or in your own code:\n       from crier_client import Crier\n       c = Crier(\"http://localhost:8767\", agent_id=\"bob\", key_path=\"/home/kara/.hermes/cache/scratch/crier-d10/keys/bob.key\")\n       c.register()                     # POST /agents with the public key above\n       c.deliver(\"bob\", {\"hello\": \"world\"})  # bob needs no key of his own to RECEIVE\n       for m in c.retrieve(): ...       # signed retrieve; c.ack(m) when handled\n\n  Keep the key file secret \u2014 the server only ever needs the public key.",
+      "mode": "0o600"
+    }
+  },
+  "keygen_body_matches": true,
+  "register": {
+    "alice": {
+      "status": 201,
+      "body": "{\"id\":\"alice\",\"public_key\":\"287e6c761540e92e3d90690aaff2f265cce03b6af09687de2d886c2418c74f57\",\"capabilities\":[],\"status\":\"online\",\"registered_at\":\"2026-11-30T19:20:39.117905568-05:00\",\"last_seen\":\"202"
+    },
+    "bob": {
+      "status": 201,
+      "body": "{\"id\":\"bob\",\"public_key\":\"92f5bb3208287c7936794e0c2dc75b39e3ff9b4d1abb6f0a546118880416a96b\",\"capabilities\":[],\"status\":\"online\",\"registered_at\":\"2026-11-30T19:20:39.11979729-05:00\",\"last_seen\":\"2026-1"
+    }
+  },
+  "agent_list": [
+    "bob",
+    "alice"
+  ],
+  "deliver_ms": {
+    "median": 2.906,
+    "samples": [
+      6.233,
+      2.906,
+      4.884,
+      1.894,
+      1.776
+    ]
+  },
+  "retrieve_ms": {
+    "median": 1.701,
+    "samples": [
+      1.727,
+      4.817,
+      1.701,
+      1.649,
+      1.615
+    ]
+  },
+  "retrieve": {
+    "status": 200,
+    "count": 0,
+    "lease_id": "",
+    "first_payload_b64": null
+  },
+  "unsigned_retrieve": {
+    "status": 401,
+    "body": "{\"error\":\"missing agent signature headers (X-Agent-ID, X-Agent-Ts, X-Agent-Sig)\"}\n"
+  },
+  "wrong_key_retrieve": {
+    "status": 403,
+    "body": "{\"error\":\"agent \\\"alice\\\" may only access its own resources (target \\\"bob\\\")\"}\n"
+  },
+  "stale_ts_retrieve": {
+    "status": 401,
+    "body": "{\"error\":\"request timestamp outside allowed window (\u00b130s)\"}\n"
+  },
+  "deliver_unknown": {
+    "status": 400,
+    "body": "{\"error\":\"payload is required\"}\n"
+  },
+  "oversize": {
+    "status": 413,
+    "body": "{\"error\":\"REQUEST_BODY_TOO_LARGE\"}\n"
+  },
+  "bad_json": {
+    "status": 400,
+    "body": "{\"error\":\"invalid json\"}\n"
+  },
+  "clients": {
+    "round_trip": {
+      "rc": 0,
+      "tail": "/alice/inbox/ack \u2014 SIGNED; lease_id + message_ids)\n     OK   acked d4b40596aff00904c94d9851 (204 \u2014 permanently removed, never redelivered)\n     OK   a second signed retrieve does not return it \u2014 the ack held\n\n-- [8] relay publish + subscribe (crier-roundtrip-alice)\n     OK   publish -> 202\n     OK   subscriber received {\"topic\": \"crier-roundtrip-alice\", \"event\": {\"hello\": \"subscribers\", \"from\": \"alice\"}}\n\n-- [9] negative control: the SAME retrieve with no signature must be refused\n     OK   401 missing agent signature headers (X-Agent-ID, X-Agent-Ts, X-Agent-Sig)\n\n-- [10] negative control: a signature from a DIFFERENT key must be refused\n     OK   401 signature verification failed\n\n-- [11] informational: does the relay verify an offered publish signature? (README: signing is optional, but offered proof is checked)\n     ..   a publish signed with the WRONG key was refused: HTTP 401 signature verification failed \u2014 matching the README: signing is optional, but offered proof is checked and bogus proof is refused\n\n-- [12] clean up: unregister (DELETE /agents/alice \u2014 SIGNED)\n     OK   unregistered (204)\n\nROUND-TRIP OK \u2014 12 steps, all held, over the real HTTP/WS API with real signatures.\n"
+    },
+    "two_agents": {
+      "rc": 0,
+      "tail": "crier two-agent round-trip: alice -> bob\n     OK   loaded two keys: alice 287e6c761540\u2026 bob 92f5bb320828\u2026\n     OK   alice registered (201)\n     OK   bob already registered (409)\n\n-- deliver alice -> bob (SIGNED by alice's own key \u2014 INT-018)\n     OK   delivered id=062fb15cd027fde5d3bd8d1b transport=inbox\n\n-- bob reads its own inbox (SIGNED with bob's key, not alice's)\n     OK   bob received {\"hello\": \"bob\", \"n\": 1} from alice\n\n-- bob's signature is what acks it (alice's key could not)\n     OK   alice's ack of bob's inbox was refused: 403 agent \"alice\" may only access its own resources (target \"bob\")\n     OK   bob's ack succeeded (204)\n\n-- deliver is GATED: an unsigned sender is refused (INT-018)\n     OK   an unsigned POST /agents/bob/inbox was refused: 401 missing agent signature headers (X-Agent-ID, X-Agent-Ts, X-Agent-Sig)\n     OK   bob's SIGNED read does not see it (the refusal stored nothing)\n\nTWO-AGENT ROUND-TRIP OK \u2014 alice -> bob with both identities' own keys.\n"
+    }
+  },
+  "boot2_ms": 128.73053550720215,
+  "restart_inmemory": {
+    "status": 404,
+    "body": "{\"error\":\"agent not found\"}\n"
+  },
+  "port_free_after_teardown": false
+}

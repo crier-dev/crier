@@ -1,0 +1,111 @@
+{
+  "port": 18770,
+  "steps": [
+    {
+      "step": "deliver-statuses",
+      "ok": false,
+      "detail": {
+        "A_documented_body": 201,
+        "B_claimed_other_sender": 403,
+        "C_claimed_own_sender": 201
+      }
+    },
+    {
+      "step": "inbox-records",
+      "ok": false,
+      "detail": [
+        {
+          "case": "A",
+          "sender_field": null,
+          "keys": [
+            "acked",
+            "agent_id",
+            "created_at",
+            "expires_at",
+            "id",
+            "lease_id",
+            "leased_at",
+            "payload"
+          ]
+        },
+        {
+          "case": "C",
+          "sender_field": "alice",
+          "keys": [
+            "acked",
+            "agent_id",
+            "created_at",
+            "expires_at",
+            "id",
+            "lease_id",
+            "leased_at",
+            "payload",
+            "sender"
+          ]
+        }
+      ]
+    },
+    {
+      "step": "unverified_claim_lands_in_record",
+      "ok": false,
+      "detail": {
+        "case_B_sender": null,
+        "case_A_sender": null
+      }
+    },
+    {
+      "step": "verified_sender_absent",
+      "ok": true,
+      "detail": {
+        "case_A_sender": null
+      }
+    }
+  ],
+  "deliver_status": {
+    "A_documented_body": 201,
+    "B_claimed_other_sender": 403,
+    "C_claimed_own_sender": 201
+  },
+  "inbox_records": [
+    {
+      "case": "A",
+      "sender_field": null,
+      "keys": [
+        "acked",
+        "agent_id",
+        "created_at",
+        "expires_at",
+        "id",
+        "lease_id",
+        "leased_at",
+        "payload"
+      ]
+    },
+    {
+      "case": "C",
+      "sender_field": "alice",
+      "keys": [
+        "acked",
+        "agent_id",
+        "created_at",
+        "expires_at",
+        "id",
+        "lease_id",
+        "leased_at",
+        "payload",
+        "sender"
+      ]
+    }
+  ],
+  "sender_by_case": {
+    "A": null,
+    "C": "alice"
+  },
+  "audit_lines": [
+    "time=2026-11-30T19:26:10.224-05:00 level=INFO msg=\"inbox deliver accepted\" target=bob sender=\"\" message_id=d43aa6e3a368309fe1aed3a3 transport=inbox request_id=ce8ae2536a029ab4d5ab521a",
+    "time=2026-11-30T19:26:10.224-05:00 level=INFO msg=\"federation inbound delivery\" peer=\"\" path=/agents/bob/inbox verdict=FED_TOKEN_ONLY status=201 receipt_flushed=true",
+    "time=2026-11-30T19:26:10.226-05:00 level=INFO msg=\"federation inbound delivery\" peer=\"\" path=/agents/bob/inbox verdict=FED_TOKEN_ONLY status=403 receipt_flushed=true",
+    "time=2026-11-30T19:26:10.228-05:00 level=INFO msg=\"inbox deliver accepted\" target=bob sender=alice message_id=b3ff8496e1c171e0b484caf9 transport=inbox request_id=7d85ce89cb5a8b121178663a",
+    "time=2026-11-30T19:26:10.228-05:00 level=INFO msg=\"federation inbound delivery\" peer=\"\" path=/agents/bob/inbox verdict=FED_TOKEN_ONLY status=201 receipt_flushed=true"
+  ]
+}

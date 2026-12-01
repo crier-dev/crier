@@ -1,0 +1,2 @@
+go test -short -count=1 -run 'TestDocsClaims' ./cmd/server
+ok  	github.com/crier-dev/crier/cmd/server	21.075s

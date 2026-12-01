@@ -1,0 +1,1 @@
+go build -ldflags "-X github.com/crier-dev/crier/internal/buildinfo.Version=dev -X github.com/crier-dev/crier/internal/buildinfo.Commit=unknown -X github.com/crier-dev/crier/internal/buildinfo.BuildTime=2026-12-01T00:22:27Z" -o bin/crier ./cmd/server

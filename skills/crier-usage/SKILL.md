@@ -7,7 +7,7 @@ description: >-
   scheme, the ack contract, webhook delivery modes + HMAC, fed-link caveats,
   and common pitfalls. Load this when working in the crier repo or
   integrating with a running crier server.
-version: 1.8.0
+version: 1.9.0
 ---
 
 # Crier Usage — field guide for agents
@@ -389,6 +389,50 @@ a relay with its A2A server off can still address a foreign agent.
     unsatisfiable from the CLI's single credential pair (DF-CRIER-522/523).
 25. A pre-existing `-record` file keeps its mode; only a newly created record is
     0600 (DF-CRIER-524). `os.WriteFile` does not tighten an existing 0644 file.
+26. `POST /agents/{id}/inbox` requires `payload`; `{"hello":"bob"}` answers
+    `400 payload is required` even though delivery would otherwise succeed
+    (DF-CRIER-112). Send `{"payload":{…}}`. Validate the body shape BEFORE reading
+    a missing-agent 404: the body check runs after the signature gate and can mask
+    the target check.
+27. A retried `GET /agents/{id}/inbox` inside the 30 s lease returns
+    `"messages":[]` with `"queue_depth":N,"leased_count":N`. The counters, not the
+    empty list, are the truth; an unacked batch returns at ~30 s (measured 30.1 s).
+    Never time a retrieve in a loop without delivering a fresh message per sample.
+28. The record/log `sender` is the BODY field, not the verified `X-Agent-ID`
+    (`internal/registry/handler.go:91`). Omitting it stores no sender by design
+    (`handler.go:1369-1372`); a body `sender` that differs from the signed
+    `X-Agent-ID` is refused 403 (`handler.go:1373`). Attribute on purpose.
+29. Local signed deliveries are audited as `federation inbound delivery` with
+    `verdict=FED_TOKEN_ONLY` — specified, not an auth bypass
+    (`specs/CHAT-FEDERATION.md:15`; "keyless" there means no federation hop proof).
+30. A teardown check that binds a port without `SO_REUSEADDR` fails on your own
+    `TIME_WAIT` sockets and reads as "server still up" when no process exists. Kill
+    the process group you started, then prove quiet with `ss -tln`.
+
+## Core inbox + registry path — live-verified 2026-11-30 @ 596c82b7
+
+The documented §0a no-ceremony path works end to end on the current tip and is the
+fastest way to prove a server is real:
+
+```bash
+./bin/crier keygen -out alice.key -id alice      # mode 0600, prints the POST /agents body
+./bin/crier keygen -out bob.key   -id bob
+python3 clients/python/round_trip.py --server "$BASE" --id alice --key alice.key
+python3 clients/python/two_agents.py --server "$BASE" \
+  --alice-id alice --alice-key alice.key --bob-id bob --bob-key bob.key
+```
+
+Measured on a fresh `go build` of that tree (in-memory backend, ephemeral port):
+boot → `/health` 200 in 116.5–186.0 ms; deliver cold 3.58 ms, warm p50 2.618 ms;
+retrieve 1.865 ms; `/docs` 200 (14,272 B, links `/openapi.json` + `/openapi.yaml`);
+`/openapi.json` 73 paths; `make build` 43.0 s; `make docs-check` rc 0 in 38.8 s.
+Documented refusals all reproduce: unsigned 401, wrong-key 403, stale ts 401,
+unknown agent 404, >1 MiB 413, bad JSON 400, unknown route 404-as-JSON.
+
+**Use `make docs-check` as the cheap acceptance arm** — it executes the prose in
+`docs/claims.yaml` against a live in-process server and fails closed on doc drift.
+Full report: `docs/dogfood/crier-dogfood-2026-11-30-22-01-19-d10-core-api.md`;
+mechanism notes: `docs/dogfood/diagnostics-2026-11-30-core-api.md`.
 
 ## Verified-good examples (2026-08-09 live run)
 
