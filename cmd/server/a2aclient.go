@@ -37,6 +37,9 @@ import (
 // with the digest of the exact card bytes it addressed. With `-record PATH` that
 // record is a JSON file the operator can read afterwards (mode 0600, so it
 // carries no more than it must); with `-json` it is printed on stdout as well.
+// If THAT write fails the verb's own result still reaches stdout in both forms
+// and the failure exits with its own code (12), never the usage code — the
+// peer already holds the work (DF-CRIER-520).
 // The digest is the publisher's own convention — the same SHA-256 an Agent
 // Card's ETag is derived from (§5.3.2) — so a recorded digest can be compared
 // against the peer's served validator directly.
@@ -58,6 +61,7 @@ const (
 	a2aExitPeerHTTPError      = 9
 	a2aExitCredentialInvalid  = 10
 	a2aExitConfigInvalid      = 11
+	a2aExitRecordWrite        = 12
 )
 
 // a2aExitCode maps a client failure onto its exit code by NAME, so the contract
@@ -256,17 +260,28 @@ func runA2AClient(args []string, out, errOut io.Writer, getenv config.Getenv) in
 		record.State = string(res.Task.Status.State)
 	}
 
+	// DF-CRIER-520: the remote verb has already succeeded by this point, so its
+	// result reaches stdout in BOTH forms no matter what happens to the record
+	// file. A failed -record write was classified as usage (exit 2) with an empty
+	// stdout, hiding a created peer task; it has its own named exit code now, and
+	// the printed human report never claims a record that was not written.
+	writeErr := error(nil)
 	if f.record != "" {
-		if err := writeA2ARecord(f.record, record); err != nil {
-			_, _ = fmt.Fprintf(errOut, "crier a2a-client %s: cannot write record %s: %v\n", verb, f.record, err)
-			return a2aExitUsage
-		}
+		writeErr = writeA2ARecord(f.record, record)
 	}
 	if f.json {
 		writeA2AJSON(out, record)
-		return a2aExitOK
+	} else {
+		recordPath := f.record
+		if writeErr != nil {
+			recordPath = ""
+		}
+		printA2ARecord(out, record, recordPath)
 	}
-	printA2ARecord(out, record, f.record)
+	if writeErr != nil {
+		_, _ = fmt.Fprintf(errOut, "crier a2a-client %s: cannot write record %s: %v\n", verb, f.record, writeErr)
+		return a2aExitRecordWrite
+	}
 	return a2aExitOK
 }
 
@@ -471,4 +486,5 @@ func printA2AClientUsage(out io.Writer) {
 	_, _ = fmt.Fprintln(out, "Exit codes: 0 ok · 1 unreachable · 2 usage · 3 no agent card (404) · 4 invalid JSON-RPC response")
 	_, _ = fmt.Fprintln(out, "            5 unauthenticated (401) · 6 malformed card · 7 credential required by the card")
 	_, _ = fmt.Fprintln(out, "            8 peer refused the operation · 9 peer HTTP error · 10 credential unreadable")
+	_, _ = fmt.Fprintln(out, "            11 invalid local configuration · 12 record file could not be written")
 }

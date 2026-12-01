@@ -513,3 +513,56 @@ func TestA2AClientUsageRefusals(t *testing.T) {
 		t.Errorf("a refused argument shape reached the peer %d times", hits)
 	}
 }
+
+// TestA2AClientRecordWriteFailureKeepsItsOwnCode is DF-CRIER-520: the verb has
+// already succeeded at the peer when `-record` cannot be written, so a usage
+// exit (2) would hide a created peer task. The new contract is that the record
+// write owns exit code 12, the result still reaches stdout in both forms, and
+// stderr names the verb, the path and the cause.
+func TestA2AClientRecordWriteFailureKeepsItsOwnCode(t *testing.T) {
+	p := newA2ACLIPeer(t)
+	dir := t.TempDir()
+	// The record path's PARENT is a file, so both MkdirAll and WriteFile must
+	// fail on it.
+	blocker := writeA2ACLIFile(t, dir, "blocker", "not a directory", 0o600)
+	locked := filepath.Join(blocker, "record.json")
+
+	// Human form: exit code 12, and stdout still names the peer task id.
+	code, stdout, stderr := runCLI("send", "-url", p.srv.URL, "-text", "deploy the canary", "-record", locked)
+	if code != a2aExitRecordWrite {
+		t.Fatalf("exit = %d, want %d (must not be the usage code %d) (stdout: %s, stderr: %s)",
+			code, a2aExitRecordWrite, a2aExitUsage, stdout, stderr)
+	}
+	if !strings.Contains(stdout, "task-1") {
+		t.Errorf("stdout does not name the peer task id after a failed record write:\n%s", stdout)
+	}
+	if strings.Contains(stderr, "usage") || strings.Contains(stderr, "unknown verb") {
+		t.Errorf("stderr frames the record failure as usage:\n%s", stderr)
+	}
+	if !strings.Contains(stderr, "send") || !strings.Contains(stderr, locked) || !strings.Contains(stderr, "not a directory") {
+		t.Errorf("stderr does not name the verb, the record path and the cause:\n%s", stderr)
+	}
+
+	// JSON form: exit code 12, and stdout still parses as one JSON object
+	// carrying the task id.
+	var out, errOut bytes.Buffer
+	code = runA2AClient([]string{"send", "-url", p.srv.URL, "-message-id", "record-fail-2", "-text", "x",
+		"-record", locked, "-json"}, &out, &errOut, func(string) string { return "" })
+	if code != a2aExitRecordWrite {
+		t.Fatalf("json exit = %d, want %d (stderr: %s)", code, a2aExitRecordWrite, errOut.String())
+	}
+	var doc struct {
+		TaskID string `json:"task_id"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &doc); err != nil {
+		t.Fatalf("stdout is not a record JSON object after a failed record write: %v\n%s", err, out.String())
+	}
+	if doc.TaskID == "" {
+		t.Errorf("the JSON record carries no task id:\n%s", out.String())
+	}
+
+	// The human report must not claim a record it did not write.
+	if !strings.Contains(stdout, "not written") {
+		t.Errorf("the human report claims a written record the write refused:\n%s", stdout)
+	}
+}
