@@ -5049,3 +5049,14 @@ tasks:
   status: complete
   created_at: '2026-12-01T13:47:19.450897+00:00'
   completed_at: '2026-12-01T14:18:04.387468+00:00'
+- id: INT-CI-050
+  title: Attribute + fix bunker-e2e webhook 15s blocking-delivery timeout
+  criteria:
+  - 'FAILIF: row INT-CI-050 carries no quoted evidence line naming the webhook sink
+    and the timeout reason class, or claims a green battery run without a run id,
+    or any repo change lands without gates green. PROOF: artifact bunker-matrix-evidence
+    cell=blocking round-trip reply quote in .coding-hermes/board/tasks.jsonl row INT-CI-050
+    (foreman_note/defer_reason), plus either a landed commit with go build/vet/test
+    exit 0 or defer_reason OWNER-GATED carrying the evidence quote'
+  status: in_progress
+  created_at: '2026-12-01T15:40:57.688066+00:00'
