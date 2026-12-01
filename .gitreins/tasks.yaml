@@ -5060,3 +5060,21 @@ tasks:
     exit 0 or defer_reason OWNER-GATED carrying the evidence quote'
   status: in_progress
   created_at: '2026-12-01T15:40:57.688066+00:00'
+- id: DF-CRIER-521
+  title: a2a-client discovery credential path accepts peer scheme names
+  criteria:
+  - 'Discovery attaches the supplied HTTP-bearer credential for a protected agent
+    card regardless of the peer-declared scheme label (or an explicit discovery-bearer
+    option), so a stub card route that 401s without Authorization and 200s with Bearer
+    under scheme=peerBearer is readable via -scheme peerBearer. FAILIF: stub still
+    yields exit 5 UNAUTHENTICATED with -scheme peerBearer; OR stub counter shows !=1
+    discovery request or any retry; OR a genuine 401 after a credential was sent no
+    longer exits UNAUTHENTICATED; OR any credential value appears in stdout/stderr;
+    OR README.md/specs/A2A-OPTION.md 5.7.2 omit the discovery-credential options and
+    apiKey-header exception; OR go test ./... -count=1 or make docs-check exits nonzero.
+    PROOF: go test ./internal/a2a/... ./cmd/... -count=1 (new regression tests: arbitrary-bearer-name
+    success + genuine 401) exit 0, go build ./... && go vet ./... exit 0, make docs-check
+    exit 0, grep -c peerBearer README.md specs/A2A-OPTION.md >= 1 each'
+  status: complete
+  created_at: '2026-12-01T16:38:35.713551+00:00'
+  completed_at: '2026-12-01T18:04:19.671600+00:00'
