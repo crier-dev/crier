@@ -1,0 +1,39 @@
+{
+  "tick": "crier-foreman-2026-12-01-22-16-24",
+  "project": "crier",
+  "wave_id": "crier-foreman-2026-12-01-22-16-24-wave1",
+  "wave_mode": "zero-worker-owner-gated",
+  "wave_size": 0,
+  "wave_budget": 12,
+  "host": {
+    "nproc": 16,
+    "loadavg_1m": 11.32,
+    "slots_available": 4
+  },
+  "base_sha": "7cdc654973d0fb5c9bce56be3ccc7241b12c80bf",
+  "branch": "main",
+  "selection": "block_drive ranked DRIVE INT-CI-050 (only pending row, reader ready=1) but the canonical row is deferred=true OWNER-GATED (sink restart on host kara, defer_review_by 2026-12-08); its only unmet acceptance arm is an external owner action, so no worker is dispatched and no synthetic gitreins lifecycle is created",
+  "ownership": {
+    "porcelain": "clean except untracked 0-byte .__unused__ scratch file",
+    "write_fds_under_checkout": "none (crier pid 1292866 writes only /home/kara/crier-fleet/logs/crier.log; crier-fleet dispatcher pid 1794480 none)"
+  },
+  "rows": [
+    {
+      "id": "INT-CI-050",
+      "outcome": "blocked-owner-gate",
+      "owner": "owner (systemctl --user start crier-ci-sink.service on host kara / bunker remote record if port-alloc recurs)",
+      "evidence": "ss -ltnp sport=:19012 empty; unit inactive(dead) since 2026-11-30T07:45:10-05 Result=success NRestarts=44862 frozen since 2026-11-28; bunker-e2e run 46753715344 dial tcp 100.97.236.14:19012 connection refused"
+    }
+  ],
+  "local_gate": {
+    "build": "PASS go build ./...",
+    "vet": "PASS go vet ./..."
+  },
+  "remote_ci": {
+    "head": "7cdc6549",
+    "CI": "success 46753715462",
+    "pages": "success 46753715434",
+    "bunker-e2e": "failure 46753715344 (INT-CI-050 class, owner-gated sink)"
+  },
+  "next": "owner starts/restarts crier-ci-sink.service, then the next bunker-e2e run must come back green to close INT-CI-050; gitreins task INT-CI-050 stays in_progress as the recovery handle"
+}
