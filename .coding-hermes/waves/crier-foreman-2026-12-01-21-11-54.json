@@ -1,0 +1,30 @@
+{
+  "tick": "crier-foreman-2026-12-01-21-11-54",
+  "project": "crier",
+  "composed_at": "2026-12-01T21:32:00-05:00",
+  "mode": "serial-foreman-direct",
+  "slots_available": 1,
+  "slots_math": "nproc 16 - ceil(loadavg 19.52) = -4 -> floor 1 (box loaded)",
+  "wave_budget": 12,
+  "reason": "Board-wide ready rows = 1 (boardctl ready --json): DF-CRIER-530, an out-of-repo host-tooling refresh (pipx-deployed gitreins engine) with no crier repo diff for a coding worker to build; INT-CI-050 is owner-gated (crier-ci-sink restart, review 2026-12-08). Foreman-direct per out-of-repo-closeout class; serial because only one row exists and slots=1.",
+  "rows": [
+    {
+      "id": "DF-CRIER-530",
+      "title": "pipx-deployed gitreins engine is stale vs the repo: main-repo judge runs grade through the 2026-11-29 copy",
+      "engine_repo": "/home/kara/gitreins",
+      "deploy_surface": "/home/kara/.local/share/pipx/venvs/gitreins (source recorded: /home/kara/gitreins, --force-reinstall)",
+      "worktree": null,
+      "branch": null,
+      "mode": "foreman-direct verification+refresh (no repo code diff)",
+      "base": "gitreins main f5071935; 82bee963 is an ancestor (verified merge-base)",
+      "blocked_by_at_compose": "live pipx consumers: gitreins judge AUG-182 pid 128518 (17m elapsed, 2700s cap) + gitreins guard pid 341063; refresh deferred until they exit",
+      "gitreins_task": "DF-CRIER-530 (create+start in /home/kara/crier)",
+      "acceptance": "deployed site-packages engine/gate.py contains ARM_STATUS_UNGRADED (repo has 4 hits, deployed has 0 pre-fix) and sha256(deployed)==sha256(repo engine/gate.py); bare gitreins reports 0.22.0 from the repo install"
+    }
+  ],
+  "carry_in": {
+    "prior_tick": "crier-foreman-2026-12-01-18-23-42",
+    "published_this_tick": "91dfd5eb — DF-CRIER-529 closeout committed after removing its foreign (gitreins) commit_hash per out-of-repo-closeout sec.2 (check-board.sh close-ancestry refused it; 0 refused on re-run)",
+    "open": "INT-CI-050 owner-gated (sink restart)"
+  }
+}
