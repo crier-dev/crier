@@ -40,7 +40,13 @@ func (c *Client) authorize(req *http.Request, card *a2a.AgentCard) error {
 // inside one entry are all required together (§4.5.1). So: with no
 // requirements, any bearer credential this client holds is presented (a peer
 // with auth on but no requirement in its card still reads the header); with
-// requirements, the FIRST fully satisfiable alternative is used.
+// requirements, the FIRST fully satisfiable alternative is used. That first
+// satisfiable alternative is empty (`{"schemes": {}}`, or {} with no schemes
+// member — the same zero map after decoding) when the card itself says no
+// authentication is required at all, exactly as an OpenAPI-style empty
+// security requirement means: it demands nothing of the caller. In that case
+// NO credential is applied — not even a bearer this client happens to hold,
+// which the card did not ask for — and the request goes out with no headers.
 func (c *Client) matchedCredentials(card *a2a.AgentCard) ([]Credential, bool) {
 	if len(card.SecurityRequirements) == 0 {
 		var out []Credential
@@ -53,7 +59,11 @@ func (c *Client) matchedCredentials(card *a2a.AgentCard) ([]Credential, bool) {
 	}
 	for _, requirement := range card.SecurityRequirements {
 		if len(requirement.Schemes) == 0 {
-			continue
+			// An empty requirement is vacuously satisfiable: it names no
+			// scheme, so it demands no credential and needs no header.
+			// Refusing it (DF-CRIER-522) sent nothing to peers that accept
+			// unauthenticated calls, with a blank scheme name in the error.
+			return nil, true
 		}
 		var (
 			out []Credential

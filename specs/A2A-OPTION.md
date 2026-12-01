@@ -1065,6 +1065,14 @@ first fully satisfiable alternative is used; if NONE is satisfiable the client r
 `CREDENTIAL_REQUIRED`, naming the peer's own scheme names, and **sends nothing**. A requirement naming
 a scheme the card does not declare is unsatisfiable by construction and is refused the same way.
 
+An **empty** requirement — `{"schemes": {}}`, or a requirement object with no `schemes` member — names
+no scheme, so under the same OR-of-ANDs semantics it is vacuously satisfiable (DF-CRIER-522): it is
+an alternative that demands nothing. When it is the first satisfiable alternative the client sends
+with **no credential headers at all**, even when it happens to hold a bearer credential the card did
+not ask for; a peer that accepts unauthenticated calls is reached without a credential. The refusal
+path is then only for genuinely unmeetable requirements, and its message always names real peers'
+scheme names — a blank name or a doubled space in it was the bug this row fixed, never the output.
+
 `401`/`403` is ONE named failure (`UNAUTHENTICATED`) and is never retried: a peer that refused the
 credential refuses it again, and a retry loop is a storm rather than resilience. This applies to the
 discovery route as well, which §5.3.1 states is authenticated like every other route.

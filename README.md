@@ -648,7 +648,10 @@ so a later run can prove which card it talked to.
 Credentials come from `-credential-file` (mode 0600) or `-credential-env`, never
 from a command-line value, and never appear in output or errors. A card that
 requires a scheme you hold no credential for is refused **before** anything is
-sent. Each failure has its own exit code (1 unreachable, 3 no card, 4 invalid
+sent — but an **empty** requirement (`{"schemes": {}}`) names no scheme, so it
+demands nothing: the client proceeds unauthenticated, with no credential
+headers, and reaches peers that accept unauthenticated calls. Each failure has
+its own exit code (1 unreachable, 3 no card, 4 invalid
 JSON-RPC response, 5 unauthenticated, 7 credential required, …). A failed
 `-record` write exits 12 — the verb already succeeded, so even then stdout
 carries the task id and the digest — and `crier a2a-client -h` lists them all.

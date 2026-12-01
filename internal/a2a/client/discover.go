@@ -73,6 +73,10 @@ func DigestOf(body []byte) string {
 // The last one is checked HERE rather than at the first send, so a peer that
 // would refuse every request anyway is refused before this client sends
 // anything at all (§5.3.1's posture table: a card can require bearerAuth).
+// An empty requirement — `{"schemes": {}}`, or a requirement object with no
+// `schemes` member — is the opposite case: it demands nothing, so it is
+// satisfied with NO credential headers and discovery (and every verb after
+// it) proceeds unauthenticated (DF-CRIER-522).
 func (c *Client) Discover(ctx context.Context) (*Card, error) {
 	cardURL := c.cardURL()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, cardURL, nil)
@@ -251,7 +255,10 @@ func (c *Client) applyDiscoveryCredential(req *http.Request) {
 
 // credentialRequired names the requirement the client cannot meet. The schemes
 // it lists are the peer's own names, so the fix ("give me a credential for X")
-// is actionable.
+// is actionable. A requirement with no scheme names in it can only reach this
+// constructor from a defensive caller (the satisfier already treats one as
+// vacuously satisfiable, DF-CRIER-522), so it is reported as unnamed rather
+// than printed as a blank ("requires  and …" with a doubled space).
 func credentialRequired(card *a2a.AgentCard) *Error {
 	var required []string
 	for _, req := range card.SecurityRequirements {
@@ -262,6 +269,10 @@ func credentialRequired(card *a2a.AgentCard) *Error {
 		if len(names) > 0 {
 			required = append(required, strings.Join(sortedStrings(names), "+"))
 		}
+	}
+	if len(required) == 0 {
+		return newError("discover", NameCredentialRequired,
+			"the agent card's security requirements cannot be satisfied and none of them names a scheme this client holds a credential for", nil)
 	}
 	return newError("discover", NameCredentialRequired, fmt.Sprintf(
 		"the agent card requires %s and this client holds no credential for it",
