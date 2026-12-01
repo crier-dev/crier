@@ -1,0 +1,136 @@
+{
+  "port": 18773,
+  "steps": [
+    {
+      "step": "port-free",
+      "ok": true,
+      "detail": "port 18773 bindable with SO_REUSEADDR"
+    },
+    {
+      "step": "boot",
+      "ok": true,
+      "detail": "up in 155.6 ms"
+    },
+    {
+      "step": "deliver",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "body": "{\"id\":\"8852fa55117ac67e89cdabbe\",\"transport\":\"inbox\",\"expires_at\":\"2026-12-02T01:58:26.707325482Z\"}\n"
+      }
+    },
+    {
+      "step": "retrieve",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "count": 1,
+        "lease_id": "f9493a019488b9c1113a19aed4eee7c2",
+        "queue_depth": 1,
+        "leased_count": 1,
+        "message_ids": [
+          "8852fa55117ac67e89cdabbe"
+        ]
+      }
+    },
+    {
+      "step": "payload-roundtrip",
+      "ok": true,
+      "detail": {
+        "hello": "bob",
+        "arm": "ack"
+      }
+    },
+    {
+      "step": "ack-message_ids-accepted",
+      "ok": true,
+      "detail": {
+        "status": 204,
+        "body": ""
+      }
+    },
+    {
+      "step": "ack-drains-queue",
+      "ok": true,
+      "detail": {
+        "queue_depth": 0,
+        "leased_count": 0,
+        "oldest_age_ms": 0,
+        "oldest_unacked": null,
+        "contract_ttl_secs": 86400,
+        "stale": false,
+        "unacked_count": 0
+      }
+    },
+    {
+      "step": "no-redelivery-after-ack",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "count": 0
+      }
+    },
+    {
+      "step": "ack-without-ids-refused",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "body": "{\"error\":\"message_ids is required (ack without message IDs is a silent no-op)\"}\n",
+        "leased_before": 1
+      }
+    },
+    {
+      "step": "refusal-drained-nothing",
+      "ok": true,
+      "detail": {
+        "queue_depth": 1,
+        "leased_count": 1,
+        "oldest_age_ms": 4,
+        "oldest_unacked": "2026-12-01T01:58:26.714966438Z",
+        "contract_ttl_secs": 86400,
+        "stale": false,
+        "unacked_count": 1
+      }
+    },
+    {
+      "step": "teardown",
+      "ok": true,
+      "detail": "no LISTEN on 18773 after teardown"
+    }
+  ],
+  "boot_ms": 155.6,
+  "retrieve": {
+    "status": 200,
+    "count": 1,
+    "lease_id": "f9493a019488b9c1113a19aed4eee7c2",
+    "queue_depth": 1,
+    "leased_count": 1,
+    "message_ids": [
+      "8852fa55117ac67e89cdabbe"
+    ]
+  },
+  "payload_decoded": {
+    "hello": "bob",
+    "arm": "ack"
+  },
+  "ack_message_ids_ms": 1.45,
+  "ack_message_ids": {
+    "status": 204,
+    "body": ""
+  },
+  "stats_after_ack": {
+    "status": 200,
+    "body": "{\"queue_depth\":0,\"leased_count\":0,\"oldest_age_ms\":0,\"oldest_unacked\":null,\"contract_ttl_secs\":86400,\"stale\":false,\"unacked_count\":0}\n"
+  },
+  "retrieve_after_ack": {
+    "status": 200,
+    "count": 0
+  },
+  "ack_without_ids": {
+    "status": 400,
+    "body": "{\"error\":\"message_ids is required (ack without message IDs is a silent no-op)\"}\n",
+    "leased_before": 1
+  },
+  "stats_after_refusal": "{\"queue_depth\":1,\"leased_count\":1,\"oldest_age_ms\":4,\"oldest_unacked\":\"2026-12-01T01:58:26.714966438Z\",\"contract_ttl_secs\":86400,\"stale\":false,\"unacked_count\":1}\n",
+  "listener_after_teardown": true
+}
