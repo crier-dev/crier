@@ -1,0 +1,131 @@
+=== RUN   TestChatInFlightTruth
+    chat_inflight_truth_test.go:17: PASS federated: absent attempts names class, never waiting
+          Delivery in flight — 45.0s of the 120.0s delivery budget | peer/bot: federated delivery — no attempt evidence is produced by this delivery class; consult the recorded outcome
+        PASS HTTP 200 invalid JSON: recorded failure wins
+          Delivery finished — bad-bot: failed — reply extraction: reply is not valid json. Recorded outcome; the transcript row keeps it. | bad-bot: server reports retryable=false | Could not parse the server's answer (HTTP 200).
+        PASS 120000ms server budget at 45000ms: not exhausted
+          Delivery in flight — 45.0s of the 120.0s delivery budget | slow: no attempt has returned yet (server reported 0; blocking_webhook delivery)
+        PASS blocking webhook: explicit zero versus absent evidence
+          
+        PASS missing budget stays unknown, never zero or client default
+          Delivery in flight — 45.0s; delivery budget not reported — budget unknown
+        PASS unparseable HTTP 200 without verdict: explicitly unknown
+          Could not parse the server's answer (HTTP 200). Delivery outcome and retry state are unknown from this read; refresh the transcript.
+        PASS returned HTTP 200 is not a pending delivery outcome
+          
+        PASS terminal transcript outcome overrides live snapshot for same pass
+          Delivery finished — bad-bot: failed — reply extraction: reply is not valid json. Recorded outcome; the transcript row keeps it. | bad-bot: server reports retryable=false
+        PASS prior failed pass is not the current server-reported retry
+          Delivery in flight — 45.0s of the 120.0s delivery budget | bad-bot: no attempt has returned yet (server reported 0; blocking_webhook delivery)
+        PASS in_progress is not terminal and retryability is not invented
+          Recorded delivery evidence — busy: in progress. Recorded outcome; the transcript row keeps it. | busy: server reports in_progress; do not send again while it is in progress
+        PASS parse failure during retry does not resurrect prior failure
+          Could not parse the server's answer (HTTP 200). Delivery outcome and retry state are unknown from this read; refresh the transcript.
+        PASS terminal failure is read before the browser observation cutoff
+          Delivery finished — bad-bot: failed — reply extraction: reply is not valid json. Recorded outcome; the transcript row keeps it. | bad-bot: server reports retryable=false
+        PASS browser cutoff never claims an unknown server budget expired
+          Delivery in flight — 45.0s; delivery budget not reported — budget unknown | This panel stopped watching: its browser observation window ended. The text above is the last reading, not a current delivery verdict. Refresh the transcript.
+        PASS server retryability is displayed verbatim, not inferred from failed
+          Delivery finished — bad-bot: failed — reply extraction: reply is not valid json. Recorded outcome; the transcript row keeps it. | bad-bot: server reports retryable=true
+        PASS terminal verdict also replaces the expired browser-wait reassurance
+          Delivery finished — bad-bot: failed — reply extraction: reply is not valid json. Recorded outcome; the transcript row keeps it. | bad-bot: server reports retryable=false
+        PASS federated delivery_class and absent class are distinct
+          
+        PASS keyless ticket never borrows another message delivery
+          No per-request delivery record exists for this send yet: it was sent without an idempotency key, so this panel cannot identify its own record in the transcript and will not report another message's delivery as this request's outcome. Refresh the transcript to check this task.
+        PASS keyed ticket reads its own record, not the newest message
+          Delivery finished — mine-bot: delivered. Recorded outcome; the transcript row keeps it. | mine-bot: server reports retryable=false
+        RESULT 18/18 passed; 0 failed (stub HTTP; shipped client functions)
+--- PASS: TestChatInFlightTruth (0.18s)
+=== RUN   TestChatLateJoinTruth
+    chat_late_join_test.go:19: PASS empty session: no visible context question
+        PASS in flight: question is present and visible
+        PASS summary is selected by default in the shipped select
+        PASS first message arriving reveals the prompt; clearing the session hides it
+        PASS since reveals a boundary control; summary hides it
+        PASS since without boundary is refused in place, never sent or downgraded
+        PASS request records none with only its applicable boundary
+        PASS request records summary with only its applicable boundary
+        PASS request records since with only its applicable boundary
+        PASS request records full with only its applicable boundary
+        PASS recorded system line names returned mode and boundary, never client request prose
+        PASS normal join is informational, not refused or failed
+        RESULT 12/12 passed; 0 failed (stub DOM/HTTP, shipped functions)
+        
+--- PASS: TestChatLateJoinTruth (0.18s)
+=== RUN   TestChatLifecycleTruth
+    chat_lifecycle_truth_test.go:17: PASS enabled-unarmed/open: (a) visible lifecycle control is disabled
+        PASS enabled-unarmed/open: (a) visible reason names bound principal and missing browser mechanism
+        PASS enabled-unarmed/open: (a) click and direct handler cannot post
+        PASS enabled-unarmed/closed: (a) visible lifecycle control is disabled
+        PASS enabled-unarmed/closed: (a) visible reason names bound principal and missing browser mechanism
+        PASS enabled-unarmed/closed: (a) click and direct handler cannot post
+        PASS admin-token-gated/open: (a) visible lifecycle control is disabled
+        PASS admin-token-gated/open: (a) visible reason names bound principal and missing browser mechanism
+        PASS admin-token-gated/open: (a) click and direct handler cannot post
+        PASS admin-token-gated/closed: (a) visible lifecycle control is disabled
+        PASS admin-token-gated/closed: (a) visible reason names bound principal and missing browser mechanism
+        PASS admin-token-gated/closed: (a) click and direct handler cannot post
+        PASS disabled/open: (b) enabled control posts the unchanged body and reads resulting state
+        PASS disabled/closed: (b) enabled control posts the unchanged body and reads resulting state
+        PASS race: (c) 403 is refused, not red; server cause is verbatim
+        PASS unknown posture undefined: disabled, explicitly unknown and no POST
+        PASS unknown posture future-posture: disabled, explicitly unknown and no POST
+        PASS unknown posture false: disabled, explicitly unknown and no POST
+        PASS failed status read invalidates an earlier unarmed observation
+        PASS pending status read never enables using the previous unarmed observation
+        PASS signature required, missing actor, and busy operation remain disabled
+        PASS unreadable session hides lifecycle controls despite unarmed ACL
+        PASS 500 and malformed 403 remain red failures, not policy refusals
+        PASS shipped buttons describe their visible authority reason and result
+        RESULT 24/24 passed; 0 failed (stub HTTP + DOM; shipped state, refresh, predicates, click handlers and rendering)
+        
+--- PASS: TestChatLifecycleTruth (0.24s)
+=== RUN   TestChatRefusalTruth
+    chat_refusal_truth_test.go:19: PASS disabled: rendered management configuration is exact
+        PASS disabled: posture contains no "refused"
+        PASS disabled: posture contains no "succeeded"
+        PASS disabled: posture contains no "authorized for this viewer"
+        PASS disabled: populated reads belong to route panels, not posture
+        PASS disabled: refused reads belong to route panels, not posture
+        PASS disabled: failed reads belong to route panels, not posture
+        PASS enabled-unarmed: rendered management configuration is exact
+        PASS enabled-unarmed: posture contains no "refused"
+        PASS enabled-unarmed: posture contains no "succeeded"
+        PASS enabled-unarmed: posture contains no "authorized for this viewer"
+        PASS enabled-unarmed: populated reads belong to route panels, not posture
+        PASS enabled-unarmed: refused reads belong to route panels, not posture
+        PASS enabled-unarmed: failed reads belong to route panels, not posture
+        PASS admin-token-gated: rendered management configuration is exact
+        PASS admin-token-gated: posture contains no "refused"
+        PASS admin-token-gated: posture contains no "succeeded"
+        PASS admin-token-gated: posture contains no "authorized for this viewer"
+        PASS admin-token-gated: populated reads belong to route panels, not posture
+        PASS admin-token-gated: refused reads belong to route panels, not posture
+        PASS admin-token-gated: failed reads belong to route panels, not posture
+        PASS absent: rendered management configuration is exact
+        PASS absent: posture contains no "refused"
+        PASS absent: posture contains no "succeeded"
+        PASS absent: posture contains no "authorized for this viewer"
+        PASS absent: populated reads belong to route panels, not posture
+        PASS absent: refused reads belong to route panels, not posture
+        PASS absent: failed reads belong to route panels, not posture
+        PASS disabled posture is not red and names its configuration
+        PASS a reported health failure is red, not the configured posture
+        PASS four same-cause 403s collapse to one disabled statement with route detail
+        PASS one distinct 403 plus one 500 stay separate; only the 500 is red
+        PASS different 403 causes are not collapsed
+        PASS armed gate requesting admin access is refused, not disabled
+        PASS connection refusal and malformed 200/403 bodies are failed and red
+        PASS refreshed successes clear grouped failures and unhide route results
+        PASS same wording with different server codes is not one cause
+        PASS 401 names its cause without red or an invented disabled posture
+        PASS disabled wording is not enough without the known code and 403 status
+        PASS status success clears its prior refusal in the grouped panel
+        PASS CSS distinguishes disabled, refused and failed states
+        RESULT 41/41 passed; 0 failed (stub HTTP; shipped client render + class attributes)
+        
+--- PASS: TestChatRefusalTruth (0.21s)
+PASS
+ok  	github.com/crier-dev/crier/cmd/server	0.960s
+WALL=4.09 MAXRSS_KB=442308 EXIT=0

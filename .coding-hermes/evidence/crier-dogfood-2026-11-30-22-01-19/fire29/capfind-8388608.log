@@ -1,0 +1,50 @@
+--- FAIL: TestChatInFlightTruth (0.38s)
+    chat_inflight_truth_test.go:17: PASS federated: absent attempts names class, never waiting
+          Delivery in flight — 45.0s of the 120.0s delivery budget | peer/bot: federated delivery — no attempt evidence is produced by this delivery class; consult the recorded outcome
+        PASS HTTP 200 invalid JSON: recorded failure wins
+          Delivery finished — bad-bot: failed — reply extraction: reply is not valid json. Recorded outcome; the transcript row keeps it. | bad-bot: server reports retryable=false | Could not parse the server's answer (HTTP 200).
+        PASS 120000ms server budget at 45000ms: not exhausted
+          Delivery in flight — 45.0s of the 120.0s delivery budget | slow: no attempt has returned yet (server reported 0; blocking_webhook delivery)
+        PASS blocking webhook: explicit zero versus absent evidence
+          
+        PASS missing budget stays unknown, never zero or client default
+          Delivery in flight — 45.0s; delivery budget not reported — budget unknown
+        PASS unparseable HTTP 200 without verdict: explicitly unknown
+          Could not parse the server's answer (HTTP 200). Delivery outcome and retry state are unknown from this read; refresh the transcript.
+        PASS returned HTTP 200 is not a pending delivery outcome
+          
+        PASS terminal transcript outcome overrides live snapshot for same pass
+          Delivery finished — bad-bot: failed — reply extraction: reply is not valid json. Recorded outcome; the transcript row keeps it. | bad-bot: server reports retryable=false
+        PASS prior failed pass is not the current server-reported retry
+          Delivery in flight — 45.0s of the 120.0s delivery budget | bad-bot: no attempt has returned yet (server reported 0; blocking_webhook delivery)
+        PASS in_progress is not terminal and retryability is not invented
+          Recorded delivery evidence — busy: in progress. Recorded outcome; the transcript row keeps it. | busy: server reports in_progress; do not send again while it is in progress
+        PASS parse failure during retry does not resurrect prior failure
+          Could not parse the server's answer (HTTP 200). Delivery outcome and retry state are unknown from this read; refresh the transcript.
+        PASS terminal failure is read before the browser observation cutoff
+          Delivery finished — bad-bot: failed — reply extraction: reply is not valid json. Recorded outcome; the transcript row keeps it. | bad-bot: server reports retryable=false
+        PASS browser cutoff never claims an unknown server budget expired
+          Delivery in flight — 45.0s; delivery budget not reported — budget unknown | This panel stopped watching: its browser observation window ended. The text above is the last reading, not a current delivery verdict. Refresh the transcript.
+        PASS server retryability is displayed verbatim, not inferred from failed
+          Delivery finished — bad-bot: failed — reply extraction: reply is not valid json. Recorded outcome; the transcript row keeps it. | bad-bot: server reports retryable=true
+        PASS terminal verdict also replaces the expired browser-wait reassurance
+          Delivery finished — bad-bot: failed — reply extraction: reply is not valid json. Recorded outcome; the transcript row keeps it. | bad-bot: server reports retryable=false
+        PASS federated delivery_class and absent class are distinct
+          
+        PASS keyless ticket never borrows another message delivery
+          No per-request delivery record exists for this send yet: it was sent without an idempotency key, so this panel cannot identify its own record in the transcript and will not report another message's delivery as this request's outcome. Refresh the transcript to check this task.
+        PASS keyed ticket reads its own record, not the newest message
+          Delivery finished — mine-bot: delivered. Recorded outcome; the transcript row keeps it. | mine-bot: server reports retryable=false
+        RESULT 18/18 passed; 0 failed (stub HTTP; shipped client functions)
+        node:internal/deps/undici/undici:5971
+              return await WebAssembly.instantiate(mod, {
+                                       ^
+        
+        RangeError: WebAssembly.instantiate(): Out of memory: Cannot allocate Wasm memory for new instance
+            at lazyllhttp (node:internal/deps/undici/undici:5971:32)
+        
+        Node.js v22.22.3
+    chat_inflight_truth_test.go:19: in-flight truth harness: exit status 1
+FAIL
+FAIL	github.com/crier-dev/crier/cmd/server	0.505s
+FAIL

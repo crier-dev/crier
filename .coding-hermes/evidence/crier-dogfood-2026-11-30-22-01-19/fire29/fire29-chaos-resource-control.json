@@ -1,0 +1,43 @@
+{
+  "fire": 29,
+  "tick": "crier-dogfood-2026-11-30-22-01-19",
+  "date": "2026-11-30T22:05Z/2026-12-01T02:4xZ",
+  "purpose": "Answer the inherited install-ledger clause chaos-resource (UNVERIFIED) by re-running the four node-backed cmd/server chat-truth tests uncapped on a fresh build of the current HEAD, per the cell's own detail ('re-run them uncapped to separate a regression from the cap').",
+  "measured_tree": {
+    "head": "4f50ba4995e713f159e62b5e596e39f86026dbd1",
+    "origin_main": "4f50ba4995e713f159e62b5e596e39f86026dbd1",
+    "left_right_count": "0\t0",
+    "worktree_clean": true,
+    "tree_source": "git archive HEAD | tar -x -C /home/kara/.hermes/cache/scratch/crier-df29/tree"
+  },
+  "host": { "nproc": 16, "loadavg_at_census": "28.34 30.84 34.48", "node": "v22.22.3", "go": "go1.26.11 linux/amd64" },
+  "commands": {
+    "uncapped_cold": "/usr/bin/time -f 'WALL=%e MAXRSS_KB=%M EXIT=%x' go test ./cmd/server -run 'TestChat(InFlight|LateJoin|Lifecycle|Refusal)Truth' -count=1 -v",
+    "uncapped_warm": "same command, warm build cache (uncapped.sh)",
+    "capped_full": "bash -c 'ulimit -v 3145728; go test ./cmd/server -run \"TestChat(InFlight|LateJoin|Lifecycle|Refusal)Truth\" -count=1'",
+    "capped_per_test": "for each test: bash -c 'ulimit -v <kib>; go test ./cmd/server -run \"^<Test>$\" -count=1'",
+    "cap_threshold": "capfind.sh: caps 5,6,7,8,12 GiB on TestChatInFlightTruth"
+  },
+  "results": {
+    "uncapped_cold": { "rc": 0, "wall_s": 14.52, "maxrss_kb": 447036, "result_lines": [
+      "RESULT 18/18 passed; 0 failed (stub HTTP; shipped client functions)",
+      "RESULT 12/12 passed; 0 failed (stub DOM/HTTP, shipped functions)",
+      "RESULT 24/24 passed; 0 failed (stub HTTP + DOM; shipped state, refresh, predicates, click handlers and rendering)",
+      "RESULT 41/41 passed; 0 failed (stub HTTP; shipped client render + class attributes)"
+    ], "assertions_total": 95 },
+    "uncapped_warm": { "rc": 0, "wall_s": 4.09, "maxrss_kb": 442308, "pkg_ok": "ok github.com/crier-dev/crier/cmd/server 0.960s", "per_test_s": { "TestChatInFlightTruth": 0.18, "TestChatLateJoinTruth": 0.18, "TestChatLifecycleTruth": 0.24, "TestChatRefusalTruth": 0.21 } },
+    "capped_3GiB_full_suite": { "rc": 1, "wall_s": 3.64, "maxrss_kb": 441648, "signature": "RangeError: WebAssembly.instantiate(): Out of memory: Cannot allocate Wasm memory for new instance at lazyllhttp (node:internal/deps/undici/undici:5971:32) Node.js v22.22.3", "note": "TestChatRefusalTruth printed RESULT 41/41 passed first, then the node process crashed at exit" },
+    "capped_per_test": { "3GiB": "all four rc=1, wasm OOM 1 each", "4GiB": "all four rc=1, wasm OOM 1 each" },
+    "cap_threshold_TestChatInFlightTruth": {
+      "5242880": "rc=1 wasm OOM, RESULT 18/18 passed first",
+      "6291456": "rc=1 wasm OOM, RESULT 18/18 passed first",
+      "7340032": "rc=1 wasm OOM, RESULT 18/18 passed first",
+      "8388608": "rc=1 wasm OOM, RESULT 18/18 passed first",
+      "12582912": "rc=0, no wasm OOM (ok github.com/crier-dev/crier/cmd/server 0.280s, cached build)"
+    },
+    "bare_node_control": { "cmd": "ulimit -v 3145728; node -e \"fetch('http://127.0.0.1:1/').catch(()=>process.exit(0))\"", "rc": 0, "note": "a bare undici fetch fits under 3 GiB; the shipped chat harness (script + its own undici agent setup) does not" }
+  },
+  "conclusion": "The four chat-truth tests are GREEN at the measured tree: 95 assertions across 4 tests, rc=0, 14.52 s cold / 4.09 s warm, peak RSS 442-447 MB. Under any virtual-address-space cap of 3-8 GiB each test finishes every assertion (18/18, 12/12, 24/24, 41/41) and only then crashes at process exit on Node 22's undici/llhttp wasm instantiation; the same test passes at 12 GiB. The kill is exit-time only and is a ulimit -v instrument artifact, not a crier regression: no product assertion ever fails, and peak RSS is ~0.45 GB against a cap that bounds address space, not residency.",
+  "ownership": "Already owned and complete: QA-CRIER-59 ([harness:P3]) carries the same mechanism (its 11-14 note records the four RESULT lines and the exit-time crash; its 11-15 note records 'ulimit -v is the wrong instrument for a Go suite - cap RSS or use GOMEMLIMIT'). This fire adds the quantified threshold: on Node 22.22.3 nothing below 12 GiB of VA can verify these four tests. Zero rows filed - filing a sibling would duplicate an owned, completed harness row.",
+  "board_and_state": { "rows_filed": 0, "board_mutated": false, "product_source_changed": false }
+}
