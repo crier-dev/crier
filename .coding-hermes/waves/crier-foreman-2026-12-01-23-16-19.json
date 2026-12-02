@@ -1,0 +1,41 @@
+{
+  "tick": "crier-foreman-2026-12-01-23-16-19",
+  "project": "crier",
+  "wave_id": "crier-foreman-2026-12-01-23-16-19-wave1",
+  "wave_mode": "zero-worker-owner-gated",
+  "wave_size": 0,
+  "wave_budget": 12,
+  "host": {
+    "nproc": 16,
+    "loadavg_1m": 6.42,
+    "slots_available": 6
+  },
+  "base_sha": "7301298955cfdfd775c149377e96bd986d40065a",
+  "branch": "main",
+  "selection": "block_drive ranked DRIVE INT-CI-050 (only pending row, reader ready=1) but the canonical row is deferred=true OWNER-GATED (sink restart on host kara, defer_review_by 2026-12-08) and its only unmet acceptance arm is an external owner action; the other 11 open rows are status-blocked or contract/loop deferrals, so no worker is dispatched and no synthetic gitreins lifecycle is created",
+  "ownership": {
+    "porcelain": "clean except untracked 0-byte .__unused__ scratch file",
+    "write_fds_under_checkout": "none (crier pid 1292866 zero fds under /home/kara/crier/; crier-fleet dispatcher pid 1794480 zero)",
+    "stale_marker_cleared": "REBASE_HEAD=2767abb1cd85dbe1deefd7e10d9c6aadaf3a9ed1 stale by definition (no rebase-merge/rebase-apply/sequencer dir, no live writer, 87 later commits on origin/main); removed per foreman clause 8"
+  },
+  "rows": [
+    {
+      "id": "INT-CI-050",
+      "outcome": "blocked-owner-gate",
+      "owner": "owner (systemctl --user start crier-ci-sink.service on host kara)",
+      "evidence": "ss -ltnp sport=:19012 empty (re-probed this tick); prior tick re-probe 22:44Z unchanged; new bunker-e2e failure 46763313569 at head 73012989 dial tcp 100.97.236.14:19012 connection refused (same class this row owns)"
+    }
+  ],
+  "ci_health": {
+    "head": "73012989",
+    "bunker_e2e": "failure 46763313569 - INT-CI-050 owns (sink down, connection refused :19012)",
+    "ci_workflow": "failure 46763313683, Coverage job only - proxy.golang.org download stream error for go.opentelemetry.io/otel@v1.47.0 during go test module setup; NOT a product red; failed-jobs rerun fired on the same run id; scheduled Full test suite 46770607013 at same sha success",
+    "pages": "success 46763313435"
+  },
+  "local_gate": {
+    "build": "PASS go build ./...",
+    "vet": "PASS go vet ./...",
+    "test": "PASS go test -short -count=1 ./... (48 ok, 3 no-test-files, 0 FAIL)"
+  },
+  "fabric": "unscoped (memory-fabric fail-closed; built-in memory used)"
+}
