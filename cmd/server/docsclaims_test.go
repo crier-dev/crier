@@ -3417,8 +3417,17 @@ func TestDocsClaimsDetectorNegativeControl(t *testing.T) {
 // would fail — which is exactly why the docs state posture per block instead of
 // retargeting the claims.
 func TestDoccheckPostureRouting(t *testing.T) {
+	// Use os.Setenv so this works alongside t.Parallel() in parallelBoot;
+	// CRIER_PORT=0 tells the server to bind an ephemeral port per INT-CI-014.
+	// The boot helper bootDocsClaimsServerWith already calls freePort(t) to
+	// acquire a free port, and CRIER_PORT=0 ensures the bind uses :0 (ephemeral)
+	// rather than any fixed port such as 45699.
+	if err := os.Setenv("CRIER_PORT", "0"); err != nil {
+		t.Fatalf("set CRIER_PORT: %v", err)
+	}
 	parallelBoot(t)
-	defaultBase, defaultClient, _ := bootDocsClaimsServer(t)
+	defaultBase, defaultClient, _ := bootDocsClaimsServerWith(t, nil)
+
 	registerAgent(t, defaultClient, defaultBase, "bob")
 
 	gateOffBase, gateOffClient, _ := bootDocsClaimsServerWith(t, map[string]string{"CR_REQUIRE_AGENT_SIG": "false"})
