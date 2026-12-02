@@ -1,0 +1,39 @@
+{
+  "tick": "crier-foreman-2026-12-02-01-50-57",
+  "project": "crier",
+  "wave_id": "crier-foreman-2026-12-02-01-50-57-s1",
+  "wave_mode": "serial-load-gated",
+  "wave_size": 1,
+  "wave_budget": 12,
+  "host": {
+    "nproc": 16,
+    "loadavg_1m": 16.15,
+    "slots_available": 1,
+    "sizing_rule": "slots = max(1, min(6, 16 - ceil(16.15))) = 1 -> serial path: loaded box means one worker, never idle"
+  },
+  "base_sha": "bb619ed6558984f5125007ed3cd4e9c8c726d2b6",
+  "branch": "main",
+  "selection": "block_drive DRIVE block INT-CI-050 (98% done) has no work a foreman may legally do: its only pending row is deferred=true OWNER-GATED (crier-ci-sink.service restart, defer_review_by 2026-12-08, re-probed dead this tick: port 19012 no listener). Resume-first honored by re-verifying the owner gate live. DF-CRIER-523 is the one genuinely dispatchable ready row (PM tick crier-pm-2026-12-01-16-59-37 un-deferred it after its defer review expired; depends_on empty; admission blocker cleared). No independent second ready row exists (1025 rows, pending=4: one owner-gated, three blocked/contract deferrals), so wave_size=1 is both the load cap and the row cap.",
+  "ownership": {
+    "porcelain": "clean (0 paths) at bb619ed",
+    "write_fds_under_checkout": "none; crier-fleet service PID 1292866 cwd=/home/kara/crier holds only /home/kara/crier-fleet/logs/crier.log (fd 1/2) + cgroup fs (fd 3) - zero write fds under /home/kara/crier/",
+    "bare_marker": ".git/agent-leases.lock zero-byte 2026-09-23, no active op dir, stale lease - disclosed, not treated as a synthetic dirty path"
+  },
+  "rows": [
+    {
+      "id": "DF-CRIER-523",
+      "worktree": "/home/kara/worktrees/crier-DF-CRIER-523",
+      "branch": "wt/DF-CRIER-523",
+      "worktree_base": "bb619ed6558984f5125007ed3cd4e9c8c726d2b6 (fast-forwarded from 88562c0b this tick)",
+      "gitreins_task": "DF-CRIER-523 (existing, status in_progress, recovery handle from tick crier-foreman-2026-12-01-08-53-03 - NOT recreated)",
+      "brief_path": "/tmp/brief-DF-CRIER-523-kara-1202a.md",
+      "worker_model": "mimo-v2.6-flash",
+      "worker_provider": "opencode-go",
+      "outcome": "blocked-admission",
+      "dispatch_attempts": 9,
+      "dispatch_shapes": "1x chat session.create + 8x bare hermes -z (mimo-v2.6-flash@opencode-go); control glm seat refused identically",
+      "admission_evidence": "sessions 199149 live vs max_live_sessions 16; gateway CPU >40%; host load 14-33 during window"
+    }
+  ],
+  "fabric": "unscoped (memory-fabric fail-closed; built-in memory used)"
+}
