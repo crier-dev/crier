@@ -1054,6 +1054,21 @@ omits `name`, declares no interfaces, or advertises no usable JSON-RPC interface
 
 #### 5.7.2 Credentials, and the posture gate
 
+To satisfy a requirement combining multiple schemes, repeat credential flags
+with qualified sources (not secret values):
+
+```sh
+crier a2a-client send -url https://peer.example -text hello \
+  -credential-file peerBearer=peer.token -credential-env peerKey=PEER_KEY
+```
+
+The file must be mode 0600 and `PEER_KEY` must already be set. A single bare
+path or environment name uses `-scheme` (default `bearerAuth`); bare and
+qualified sources cannot be mixed, and duplicate scheme declarations are
+refused. Explicit discovery authentication presents the first declared
+credential. Requirement alternatives are tried in order; a partial first
+requirement reports its missing scheme names.
+
 A credential is read from a **file** (mode-checked: a group- or world-readable file is refused) or an
 **environment variable**, never from a flag value or any other argument that could reach a log. The
 type has no accessor for the secret, redacts every `fmt` verb and its JSON form, and no error message

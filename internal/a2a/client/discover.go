@@ -133,7 +133,7 @@ func (c *Client) Discover(ctx context.Context) (*Card, error) {
 	// A card that requires a scheme we cannot present is refused before any
 	// operation is attempted.
 	if _, satisfied := c.matchedCredentials(&card.AgentCard); !satisfied {
-		return nil, credentialRequired(&card.AgentCard)
+		return nil, credentialRequired(&card.AgentCard, c.creds...)
 	}
 	return card, nil
 }
@@ -315,7 +315,27 @@ func (c *Client) discoveryHint() string {
 // constructor from a defensive caller (the satisfier already treats one as
 // vacuously satisfiable, DF-CRIER-522), so it is reported as unnamed rather
 // than printed as a blank ("requires  and …" with a doubled space).
-func credentialRequired(card *a2a.AgentCard) *Error {
+func credentialRequired(card *a2a.AgentCard, creds ...Credential) *Error {
+	// Report the first alternative when it is partially satisfied; retain the
+	// historical all-alternatives message when none of its schemes are held.
+	if len(card.SecurityRequirements) > 0 {
+		var names, missing []string
+		held := map[string]bool{}
+		for _, cred := range creds {
+			held[cred.Scheme] = true
+		}
+		for name := range card.SecurityRequirements[0].Schemes {
+			names = append(names, name)
+			if !held[name] {
+				missing = append(missing, name)
+			}
+		}
+		if len(missing) > 0 && len(missing) < len(names) {
+			return newError("discover", NameCredentialRequired, fmt.Sprintf(
+				"the agent card requires %s; this client is missing %s",
+				strings.Join(sortedStrings(names), "+"), strings.Join(sortedStrings(missing), "+")), nil)
+		}
+	}
 	var required []string
 	for _, req := range card.SecurityRequirements {
 		var names []string

@@ -132,8 +132,7 @@ type a2aClientFlags struct {
 	url           string
 	agentID       string
 	scheme        string
-	credFile      string
-	credEnv       string
+	credentials   []a2aCredentialFlag
 	discoveryAuth string
 	wire          string
 	record        string
@@ -147,6 +146,22 @@ type a2aClientFlags struct {
 
 	// get / cancel
 	task string
+}
+
+type a2aCredentialFlag struct {
+	value string
+	file  bool
+}
+
+type a2aCredentialFlags struct {
+	target *[]a2aCredentialFlag
+	file   bool
+}
+
+func (f a2aCredentialFlags) String() string { return "" }
+func (f a2aCredentialFlags) Set(value string) error {
+	*f.target = append(*f.target, a2aCredentialFlag{value: value, file: f.file})
+	return nil
 }
 
 // runA2AClient implements `crier a2a-client <verb> [flags]`. It returns a
@@ -175,8 +190,8 @@ func runA2AClient(args []string, out, errOut io.Writer, getenv config.Getenv) in
 	fs.StringVar(&f.url, "url", "", "peer origin, e.g. https://peer.example (required)")
 	fs.StringVar(&f.agentID, "agent-id", "", "agent_id discovery selector (a crier relay serves many agents behind one origin)")
 	fs.StringVar(&f.scheme, "scheme", "bearerAuth", "the peer card's security-scheme name this credential satisfies")
-	fs.StringVar(&f.credFile, "credential-file", "", "file holding the credential (mode 0600; never a command-line value)")
-	fs.StringVar(&f.credEnv, "credential-env", "", "environment variable holding the credential")
+	fs.Var(a2aCredentialFlags{target: &f.credentials, file: true}, "credential-file", "credential file: scheme=PATH (repeatable), or PATH with -scheme")
+	fs.Var(a2aCredentialFlags{target: &f.credentials}, "credential-env", "credential environment variable: scheme=NAME (repeatable), or NAME with -scheme")
 	fs.StringVar(&f.discoveryAuth, "discovery-auth", "", "how the credential is presented on discovery, before the card names a scheme: bearer, or header:NAME")
 	fs.StringVar(&f.wire, "wire", "v1", "method-name dialect: v1 (SendMessage/GetTask/CancelTask, A2A v1.0.0) or legacy (message/send)")
 	fs.StringVar(&f.record, "record", "", "write the record (peer task id + card digest) to this JSON file")
@@ -293,11 +308,25 @@ func checkVerbFlags(verb string, fs *flag.FlagSet, f *a2aClientFlags) error {
 	if strings.TrimSpace(f.url) == "" {
 		return errors.New("-url is required (the peer origin, e.g. https://peer.example)")
 	}
-	if f.credFile != "" && f.credEnv != "" {
-		return errors.New("declare the credential in exactly one place: -credential-file or -credential-env")
+	seen := map[string]bool{}
+	for _, declaration := range f.credentials {
+		scheme, source, qualified := strings.Cut(declaration.value, "=")
+		if !qualified {
+			if len(f.credentials) != 1 {
+				return fmt.Errorf("bare credential %q cannot be mixed with other declarations; use scheme=PATH or scheme=NAME", declaration.value)
+			}
+			scheme, source = f.scheme, declaration.value
+		}
+		if strings.TrimSpace(scheme) == "" || strings.TrimSpace(source) == "" {
+			return fmt.Errorf("invalid credential declaration %q: scheme and source are required", declaration.value)
+		}
+		if seen[scheme] {
+			return fmt.Errorf("declare the credential in exactly one place per scheme: duplicate scheme %q", scheme)
+		}
+		seen[scheme] = true
 	}
 	if f.discoveryAuth != "" {
-		if f.credFile == "" && f.credEnv == "" {
+		if len(f.credentials) == 0 {
 			return errors.New("-discovery-auth needs the credential it presents: pass -credential-file or -credential-env")
 		}
 		if _, _, err := parseDiscoveryAuth(f.discoveryAuth); err != nil {
@@ -353,15 +382,18 @@ func buildA2AClient(f *a2aClientFlags, getenv config.Getenv) (*client.Client, er
 		opts.DiscoveryBearer = bearer
 		opts.DiscoveryHeader = header
 	}
-	switch {
-	case f.credFile != "":
-		cred, err := client.CredentialFromFile(f.scheme, f.credFile)
-		if err != nil {
-			return nil, err
+	for _, declaration := range f.credentials {
+		scheme, source, qualified := strings.Cut(declaration.value, "=")
+		if !qualified {
+			scheme, source = f.scheme, declaration.value
 		}
-		opts.Credentials = append(opts.Credentials, cred)
-	case f.credEnv != "":
-		cred, err := client.CredentialFromEnv(f.scheme, f.credEnv, getenv)
+		var cred client.Credential
+		var err error
+		if declaration.file {
+			cred, err = client.CredentialFromFile(scheme, source)
+		} else {
+			cred, err = client.CredentialFromEnv(scheme, source, getenv)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -557,6 +589,10 @@ func printA2AClientUsage(out io.Writer) {
 	_, _ = fmt.Fprintln(out, "discovery as Authorization: Bearer (whatever the peer names its scheme), and")
 	_, _ = fmt.Fprintln(out, "-discovery-auth header:NAME sends it in a header you name (an apiKey-style route).")
 	_, _ = fmt.Fprintln(out, "Without either, only a credential named bearerAuth is presented before the card is read.")
+	_, _ = fmt.Fprintln(out, "Repeat -credential-file scheme=PATH and/or -credential-env scheme=NAME for multiple schemes.")
+	_, _ = fmt.Fprintln(out, "Example: crier a2a-client send -url https://peer.example -text hello -credential-file peerBearer=peer.token -credential-env peerKey=PEER_KEY")
+	_, _ = fmt.Fprintln(out, "A single bare PATH or NAME still uses -scheme (default bearerAuth); never put secrets in flags.")
+	_, _ = fmt.Fprintln(out, "Discovery authentication presents the first declared credential.")
 	_, _ = fmt.Fprintln(out, "Flags: -url -agent-id -scheme -credential-file -credential-env -discovery-auth")
 	_, _ = fmt.Fprintln(out, "       -wire -record -json -timeout -text -message-id -context-id -task")
 	_, _ = fmt.Fprintln(out)

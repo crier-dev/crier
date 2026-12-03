@@ -654,6 +654,18 @@ sent — but an **empty** requirement (`{"schemes": {}}`) names no scheme, so it
 demands nothing: the client proceeds unauthenticated, with no credential
 headers, and reaches peers that accept unauthenticated calls.
 
+For requirements combining schemes, repeat the flags using qualified sources:
+
+```sh
+./bin/crier a2a-client send -url https://peer.example -text hello \
+  -credential-file peerBearer=peer.token -credential-env peerKey=PEER_KEY
+```
+
+Use a mode-0600 file and set `PEER_KEY` in the environment beforehand. A single
+bare path or environment name still uses `-scheme` (default `bearerAuth`). Do
+not mix a bare source with other declarations or declare a scheme twice.
+Discovery authentication presents the first declared credential.
+
 A **card route that is itself authenticated** can be reached before the card
 names its scheme: `-discovery-auth bearer` presents the credential on discovery
 as `Authorization: Bearer`, whatever the peer calls its scheme (a peer may name

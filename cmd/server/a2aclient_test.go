@@ -43,6 +43,7 @@ type a2aCLIPeer struct {
 	tasks         map[string]string
 	next          int
 	lastAuthSeen  string
+	lastKeySeen   string
 }
 
 func newA2ACLIPeer(t *testing.T) *a2aCLIPeer {
@@ -99,6 +100,7 @@ func (p *a2aCLIPeer) serve(w http.ResponseWriter, r *http.Request) {
 
 	p.mu.Lock()
 	p.rpcHits++
+	p.lastKeySeen = r.Header.Get("X-Peer-Key")
 	rpcStatus, rpcBody := p.rpcStatus, p.rpcBody
 	p.mu.Unlock()
 

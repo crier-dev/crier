@@ -24,7 +24,7 @@ func (c *Client) authorize(req *http.Request, card *a2a.AgentCard) error {
 	}
 	creds, satisfied := c.matchedCredentials(card)
 	if !satisfied {
-		return credentialRequired(card)
+		return credentialRequired(card, c.creds...)
 	}
 	for _, cred := range creds {
 		if err := applyScheme(req, card, cred); err != nil {
