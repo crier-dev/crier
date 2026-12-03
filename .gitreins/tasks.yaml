@@ -4988,8 +4988,9 @@ tasks:
     of naming the missing scheme. PROOF: cmd/server/a2aclient.go flag definitions
     + tests in cmd/server/a2aclient_test.go returning ok, and README/spec section
     5.7.2 documenting the syntax.'
-  status: in_progress
+  status: complete
   created_at: '2026-12-01T09:00:35.132963+00:00'
+  completed_at: '2026-12-03T00:32:06.544682+00:00'
 - id: DF-CRIER-525
   title: 'crier-usage skill: correct stale REGISTER_ACK / KEEPALIVE claim'
   criteria:
