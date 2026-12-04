@@ -1,0 +1,39 @@
+{
+  "tick": "crier-foreman-2026-12-04-01-15-12",
+  "project": "crier",
+  "wave_id": "crier-foreman-2026-12-04-01-15-12-w1",
+  "block": "RELEASE-033",
+  "wave_mode": "serial-singleton",
+  "wave_size": 1,
+  "wave_budget": 12,
+  "host": {
+    "nproc": 16,
+    "loadavg_1m": 6.01,
+    "slots_available": 6,
+    "sizing_rule": "slots = max(1, min(6, 16 - ceil(6.01))) = 6; only one independent ready row exists, so wave_size=1"
+  },
+  "board_source": "/home/kara/crier/.coding-hermes/board/tasks.jsonl",
+  "base_sha": "feab8dfe",
+  "branch": "main",
+  "selection": "block_drive DRIVE RELEASE-033 (109/110 done, 99%); boardctl ready total_ready=1. The only ready row is a release-note truth repair, not a cut: it edits CHANGELOG.md against the measured v0.6.1..HEAD census and runs the two release-pin checks. No second ready independent row exists, so a singleton serial wave is the whole legal wave.",
+  "ownership": {
+    "porcelain": "one untracked releng evidence file docs/release-evidence/crier-releng-2026-12-04-00-44-17.md; no tracked modifications",
+    "untracked_attribution": "produced by crier-releng-2026-12-04-00-44-17, mtime 2026-12-03 20:12:41 -0500; no live writer found; preserve as releng evidence",
+    "write_fds_under_checkout": "none; crier-fleet service PID 1292866 cwd=/home/kara/crier holds fd 1/2 -> /home/kara/crier-fleet/logs/crier.log and fd 3 -> cgroup cpu.max only",
+    "bare_marker": ".git/ORIG_HEAD stale from merge/rebase at 2026-12-02 19:19, no operation directory, no live exact-cwd writer; treated as git residue per dispatch doctrine 8"
+  },
+  "rows": [
+    {
+      "id": "RELEASE-033",
+      "worktree": "/home/kara/worktrees/crier-RELEASE-033",
+      "branch": "wt/RELEASE-033",
+      "worktree_base": "feab8dfe",
+      "gitreins_task": "RELEASE-033 (created and started before implementation)",
+      "brief_path": "/tmp/brief-RELEASE-033-kara-1204a.md",
+      "worker_model": "gpt-6.2-astra",
+      "worker_provider": "openai-codex",
+      "outcome": "pending"
+    }
+  ],
+  "fabric": "unscoped (memory-fabric tools unavailable in this api_server toolset; built-in memory used)"
+}
