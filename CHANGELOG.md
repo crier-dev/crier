@@ -15,7 +15,7 @@ procedure, the gate requirements and the publish step are in
 
 ## [0.7.0] - 2026-11-17
 
-Range: `v0.6.1`..`v0.7.0` — 3 `feat`, 16 `fix`, 4 `perf`; the rest are
+Range: `v0.6.1`..`v0.7.0` — 7 `feat`, 39 `fix`, 5 `perf`; the rest are
 `chore`, `docs`, `board`, `foreman`, `test`, `dogfood`, `qa`, `audit`, `ops`,
 `ci` and release bookkeeping. No total commit count is stated on purpose: it
 changes with every commit pushed after this section is written, so re-derive
@@ -23,9 +23,12 @@ the census at the tag commit with
 `git log v0.6.1..<tag> --no-merges --pretty=%s | sed -E 's/^([a-z]+)[(:!].*/\1/' | sort | uniq -c`.
 The material-type counts above are likewise re-derived at the tag commit.
 No `BREAKING CHANGE` footer and no `!` type token appear
-in the range, so this is a minor release: the three `feat` commits add
-harness-consumer enforcement and MCP capability documentation, and every other
-behaviour change in the range is one of the fixes or measurements below.
+in the range, so this is a minor release: the seven `feat` commits add
+harness-consumer liveness enforcement, MCP capability documentation,
+multi-credential AND requirements for the A2A client, fabric-born tagging at
+the dispatch spawn, real config gates for the relay and mesh surfaces, and
+boot-time declaration of registry identities — and every other behaviour
+change in the range is one of the fixes or measurements below.
 
 ### Added
 
@@ -34,6 +37,31 @@ behaviour change in the range is one of the fixes or measurements below.
   liveness gate that reports on them (HARNESS-CRIER-001).
 - **MCP capability unlock documentation** (`a99aada3`). Documents the supported
   capability unlocks and remote-mode usage (REV-CRIER-2).
+- **A2A client accepts repeated credentials for AND security requirements**
+  (`2c4f32c1`, DF-CRIER-523). A card whose security requirement names several
+  schemes conjunctively is now satisfiable: the CLI takes multiple credential
+  sources and the library reports an actionable missing-scheme error instead
+  of refusing a requirement it could have met.
+- **Fabric-born tagging at the dispatch spawn** (`174bae0f`, CRIER-TAG-001).
+  A delivery that opts in with dispatch identity and an explicit fabric
+  Config gets its child born tagged: the binding row is written into
+  DuckBrain's `fabric_binding` table and `MEMORY_FABRIC_TAGS` is on the
+  child's environment BEFORE the child process starts — never guessed
+  afterwards. Identity validation is fail-closed, and the API key is resolved
+  from the env var the config names, never inlined or logged.
+- **Relay and mesh protocol surfaces gain real config gates** (`65417be6`,
+  INT-022). `CR_RELAY_ENABLED` and `CR_MESH_ENABLED` (both default true, so
+  every existing deployment serves exactly the routes it served before)
+  replace the constant-true `Enabled()` predicates; an unparseable value is a
+  startup error naming the variable, and the mesh gate is orthogonal to
+  `CR_REQUIRE_MESH_AUTH` and `CR_MESH_ALLOWED_ORIGINS`.
+- **Registry identities can be declared at boot** (`62ecf6d4`, INT-021).
+  `CR_REGISTRY_SEED_IDENTITIES` takes comma-separated `id=<64-hex ed25519
+  public key>` pairs and seeds them into the in-memory registry BEFORE the
+  service-delivery allowlist is validated, so the sender-proof path is
+  exercisable on the documented dev backend. The declaration covers exactly
+  the named identities, grants no delivery authority of its own, and is
+  refused outright on durable backends.
 
 ### Fixed
 
@@ -68,12 +96,77 @@ behaviour change in the range is one of the fixes or measurements below.
   check asserts a single snapshot, so a second sample can no longer satisfy it.
 - **Board rows dropped by a colliding write** (`14304830`). Restores the
   RELEASE-027/028/029 rows dropped by `5794c008`.
+- **A2A client correctness cluster** (DF-CRIER-520/521/522/524). `f6d64050`:
+  a successful send/get/cancel whose `-record` write failed no longer returns
+  the usage code 2 with empty stdout — the result reaches stdout first and
+  the record write owns its own named exit code. `88562c0b`: the discovery
+  credential path accepts peer scheme names via an explicit
+  `-discovery-auth bearer|header:NAME` presentation, so a supplied credential
+  authenticates a protected card route before the card names its scheme.
+  `59d21319`: an empty security requirement (`{"schemes": {}}`) is
+  vacuously satisfiable under A2A's OR-of-ANDs semantics instead of being
+  refused before anything was sent. `7ad72981`: `-record` now enforces mode
+  0600 even on a pre-existing record file, via a temp-file-plus-rename write.
+- **Operator recovery for a lost agent key** (`c32310e8`, DF-CRIER-515).
+  `DELETE /agents/{id}` also opens with `CR_PERMISSIONS_ADMIN_TOKEN` as its
+  Bearer — the remedy the 409 `public_key_mismatch` message names — arming
+  the delete independently of the delivery ACL; key immutability by design is
+  intact and every other Bearer is still refused.
+- **Sender proof enforced on ordinary inbox delivery** (`031cfb03`,
+  INT-018). With `CR_REQUIRE_AGENT_SIG` on (the default), ordinary inbox
+  delivery proves the sender's registered key: a missing or invalid proof is
+  401 with nothing stored, and a body `sender` that differs from the signed
+  `X-Agent-ID` is 403. A federated hop, a protected service delivery and an
+  in-process protocol translation keep their existing authority.
+- **Every remaining unsigned-delivery surface signed or posture-stated**
+  (INT-018, `aeff5a0b`, `f18b93d9`, `312c87e0`, `41d2e9de`, `c291ac4c`).
+  The e2e battery, the spec-generated client, the Python and TypeScript
+  round-trip drives and the acceptance matrix now sign the ordinary delivery
+  with the key they register; the install-path probe and the load-soak
+  capacity harness state the gate-off posture they measure under; and the
+  federation peer-auth matrix cell sends the real forward shape (hop marker
+  included), so the cell proves peer auth again.
+- **Append-log corruption restart behavior verified and recorded**
+  (`015bd500`, QA-CRIER-071). A live probe against the real referenced
+  append-log surfaces records that a torn or malformed final line boots and
+  answers reads with an explicit 500 STORE_ERROR naming file and line, with
+  the process staying alive and exiting cleanly.
+- **Port-guard fail-closed summary names every candidate's holder**
+  (`d0cc5401`, QA-CRIER-070). The exhausted-budget summary prints the
+  attribution the rotation already recorded instead of re-probing each port,
+  so a refusal over several occupied candidates lists them all.
+- **Guard publishes KanbanWritten before the card write** (`1db76a75`,
+  INT-026). The counter is reserved before the write and reversed on failure,
+  so an observer that can see the card can no longer read a stale count.
+- **Board-row validator canon** (`feac92d8`, DF-CRIER-508). The census
+  verdict sanctions `created_at_source` as the enforced derived-`created_at`
+  provenance key and rewrites the 12 free-form `ci_result` rows to the
+  structured shape.
+- **TypeScript clients declare ESM module mode** (`c740f0b5`, DF-CRIER-519).
+  `clients/typescript/package.json` declares `{"type": "module"}`, silencing
+  the Node MODULE_TYPELESS_PACKAGE_JSON reparse warning on Node 22.6+.
+- **CI and test infrastructure.** `0f1eebb0` (INT-CI-051) binds an ephemeral
+  port in `TestDoccheckPostureRouting` instead of a fixed one that collided
+  on shared runners; `a50f6e81` (INT-CI-044) and `eee61138` (INT-CI-044-R2)
+  add a bounded artifact-index wait and a bounded in-job retry around the
+  Pages deploy step; `2647b6e0` (DF-CRIER-517) lets the docs-claim probe
+  inherit the shipped 20s hook bound instead of a pinned 5s that fresh
+  machines exceeded; `665005f3` and `4445547d` (INT-CI-042) arm a durable
+  tier-2 judge failover wrapper and fix the wrapper so it can execute its own
+  lane; `f090af55` (GITREINS-LIFECYCLE-001) classifies 22 stale in_progress
+  gitreins entries against existing evidence.
 
 ### Performance
 
 - **Session and thread query costs** (`db5d7939`, `f214a07f`, `6e799aea`,
   `ea2d9b4f`). Bounds the `GET /sessions` summary aggregate, indexes thread
   loads by session, and measures the chat thread index write cost.
+- **File-backed SQLite read pool widened** (`7f69ce41`, PERF-004). The
+  per-connection pragmas now ride the driver DSN so every pooled connection
+  is armed, and a file-backed store opens a bounded pool (default 8,
+  overridable with `CR_SESSION_SQLITE_POOL`) instead of a single connection;
+  `:memory:` stays at exactly one connection. Measured retrieve conc100 p99
+  drops from ~260–310 ms to ~64–125 ms on the tick host.
 
 ### Known issues
 
