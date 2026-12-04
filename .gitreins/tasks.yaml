@@ -5100,5 +5100,6 @@ tasks:
     v0.7.0 and bash scripts/check-openapi-version.sh v0.7.0 both print PASS. -- FAILIF:
     CHANGELOG.md is unchanged, any post-prep product commit is omitted without an
     explanatory note, either pin script fails, or a tag/release/asset is created.'
-  status: in_progress
+  status: complete
   created_at: '2026-12-04T01:19:59.629172+00:00'
+  completed_at: '2026-12-04T01:44:02.619585+00:00'

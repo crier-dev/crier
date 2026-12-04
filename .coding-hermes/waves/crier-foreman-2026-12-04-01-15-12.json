@@ -30,9 +30,15 @@
       "worktree_base": "feab8dfe",
       "gitreins_task": "RELEASE-033 (created and started before implementation)",
       "brief_path": "/tmp/brief-RELEASE-033-kara-1204a.md",
-      "worker_model": "gpt-6.2-astra",
-      "worker_provider": "openai-codex",
-      "outcome": "pending"
+      "worker_model": "kimi-for-coding",
+      "worker_provider": "kimi-for-coding",
+      "worker_seat_note": "authoritative seat gpt-6.2-astra@openai-codex failed with HTTP 402/no credits; deepseek (402), opencode-go-2 (monthly 429) and xkiro (403 premium) also failed live probes in this tick; kimi-for-coding subscription seat proved live with API call #1 model=kimi-for-coding and no fallback",
+      "outcome": "delivered",
+      "commit": "e5c9d7205ba5eb336b4117fc5ef3f87f1ea567cd",
+      "judge_run": ".gitreins/history/2026-12-04/32a7f530",
+      "judge_model": "xkiro/moonshotai/kimi-k3.1-pro via 9router",
+      "judge_verdict": "PASS / COMPLETE / pass_class=judged",
+      "local_gates": "go build ./... PASS; go vet ./... PASS; go test ./... -count=1 PASS; check-release-pin PASS; check-openapi-version PASS"
     }
   ],
   "fabric": "unscoped (memory-fabric tools unavailable in this api_server toolset; built-in memory used)"
