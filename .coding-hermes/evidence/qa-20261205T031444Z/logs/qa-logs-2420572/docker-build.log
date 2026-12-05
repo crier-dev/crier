@@ -1,0 +1,131 @@
+DOCKER_HOST=unix:///run/bunker/ef85c70b/docker.sock
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.75kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/golang:1.26.11-alpine
+#2 ...
+
+#3 [internal] load metadata for docker.io/library/alpine:3.21
+#3 DONE 1.1s
+
+#2 [internal] load metadata for docker.io/library/golang:1.26.11-alpine
+#2 DONE 1.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [build 1/7] FROM docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+#5 resolve docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab 0.0s done
+#5 sha256:909e815342c1afa6ce5872dd9288edd18c68f719e619aebfd28eb8a1d6444de6 127B / 127B 0.1s done
+#5 sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 32B / 32B 0.2s done
+#5 sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21 0B / 67.42MB 0.2s
+#5 ...
+
+#6 [stage-1 1/3] FROM docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#6 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab 0.0s done
+#6 sha256:871d48e9bf6b789a439a4a19c1e152009924d818e60f7c51e498573223cd7cda 3.63MB / 3.63MB 0.2s done
+#6 extracting sha256:871d48e9bf6b789a439a4a19c1e152009924d818e60f7c51e498573223cd7cda 0.2s done
+#6 DONE 0.4s
+
+#5 [build 1/7] FROM docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+#5 sha256:407d6181972c5c0c17b9ef164cc0e6c659c9a6a57b05347f559decdfc4b9c524 0B / 244.48kB 0.2s
+#5 sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17 0B / 3.85MB 0.2s
+#5 sha256:407d6181972c5c0c17b9ef164cc0e6c659c9a6a57b05347f559decdfc4b9c524 244.48kB / 244.48kB 0.3s done
+#5 sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17 2.10MB / 3.85MB 0.3s
+#5 sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21 4.19MB / 67.42MB 0.5s
+#5 sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17 3.85MB / 3.85MB 0.3s done
+#5 extracting sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17
+#5 sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21 14.68MB / 67.42MB 0.6s
+#5 sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21 22.12MB / 67.42MB 0.8s
+#5 extracting sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17 0.3s done
+#5 sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21 34.28MB / 67.42MB 0.9s
+#5 extracting sha256:407d6181972c5c0c17b9ef164cc0e6c659c9a6a57b05347f559decdfc4b9c524
+#5 sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21 42.99MB / 67.42MB 1.1s
+#5 extracting sha256:407d6181972c5c0c17b9ef164cc0e6c659c9a6a57b05347f559decdfc4b9c524 0.3s done
+#5 sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21 54.53MB / 67.42MB 1.2s
+#5 sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21 62.91MB / 67.42MB 1.4s
+#5 sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21 67.42MB / 67.42MB 1.4s done
+#5 extracting sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21
+#5 ...
+
+#7 [internal] load build context
+#7 transferring context: 197.13MB 2.6s done
+#7 DONE 2.6s
+
+#8 [stage-1 2/3] RUN apk add --no-cache ca-certificates tzdata
+#8 0.407 fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/APKINDEX.tar.gz
+#8 0.687 fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/community/x86_64/APKINDEX.tar.gz
+#8 1.590 (1/2) Installing ca-certificates (20261020-r0)
+#8 1.639 (2/2) Installing tzdata (2026f-r0)
+#8 1.829 Executing busybox-1.37.0-r14.trigger
+#8 1.893 Executing ca-certificates-20261020-r0.trigger
+#8 2.005 OK: 8 MiB in 17 packages
+#8 DONE 2.5s
+
+#5 [build 1/7] FROM docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+#5 extracting sha256:6dbc954da649613d4c282586205a0e44ab2d9d17be5dfde8d18d13f7461fad21 6.1s done
+#5 DONE 7.6s
+
+#5 [build 1/7] FROM docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+#5 extracting sha256:909e815342c1afa6ce5872dd9288edd18c68f719e619aebfd28eb8a1d6444de6 0.0s done
+#5 extracting sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 done
+#5 DONE 7.7s
+
+#9 [build 2/7] RUN apk add --no-cache git ca-certificates
+#9 0.763 ( 1/12) Installing brotli-libs (1.2.1-r0)
+#9 0.786 ( 2/12) Installing c-ares (1.34.9-r0)
+#9 0.797 ( 3/12) Installing libunistring (1.4.2-r0)
+#9 0.825 ( 4/12) Installing libidn2 (2.3.8-r0)
+#9 0.835 ( 5/12) Installing nghttp2-libs (1.70.0-r0)
+#9 0.844 ( 6/12) Installing libpsl (0.21.5-r3)
+#9 0.852 ( 7/12) Installing zstd-libs (1.6.0-r1)
+#9 0.868 ( 8/12) Installing libcurl (8.23.0-r0)
+#9 0.884 ( 9/12) Installing libexpat (2.11.0-r0)
+#9 0.894 (10/12) Installing pcre2 (10.49-r0)
+#9 0.910 (11/12) Installing git (2.54.1-r0)
+#9 1.019 (12/12) Installing git-init-template (2.54.1-r0)
+#9 1.028 Executing busybox-1.37.0-r31.trigger
+#9 1.045 OK: 20.6 MiB in 29 packages
+#9 DONE 1.1s
+
+#10 [build 3/7] WORKDIR /src
+#10 DONE 0.0s
+
+#11 [build 4/7] COPY go.mod go.sum ./
+#11 DONE 0.0s
+
+#12 [build 5/7] RUN go mod download
+#12 DONE 5.9s
+
+#13 [build 6/7] COPY . .
+#13 DONE 1.5s
+
+#14 [build 7/7] RUN set -eux;     git config --global --add safe.directory /src;     V="$(git describe --tags --always --dirty 2>/dev/null || echo dev)";     C="$(git rev-parse HEAD 2>/dev/null || echo unknown)";     T="$(date -u +%Y-%m-%dT%H:%M:%SZ)";     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/crier-dev/crier/internal/buildinfo.Version=${V} -X github.com/crier-dev/crier/internal/buildinfo.Commit=${C} -X github.com/crier-dev/crier/internal/buildinfo.BuildTime=${T}" -o /bin/crier ./cmd/server
+#14 0.243 + git config --global --add safe.directory /src
+#14 0.247 + git describe --tags --always --dirty
+#14 1.015 + V=0772fbb
+#14 1.015 + git rev-parse HEAD
+#14 1.018 + C=0772fbbe57a30a5cb1caa0d87c76c546ceb23c98
+#14 1.018 + date -u '+%Y-%m-%dT%H:%M:%SZ'
+#14 1.019 + T=2026-12-05T02:57:20Z
+#14 1.019 + CGO_ENABLED=0 go build -trimpath '-ldflags=-s -w -X github.com/crier-dev/crier/internal/buildinfo.Version=0772fbb -X github.com/crier-dev/crier/internal/buildinfo.Commit=0772fbbe57a30a5cb1caa0d87c76c546ceb23c98 -X github.com/crier-dev/crier/internal/buildinfo.BuildTime=2026-12-05T02:57:20Z' -o /bin/crier ./cmd/server
+#14 DONE 64.9s
+
+#15 [stage-1 3/3] COPY --from=build /bin/crier /usr/local/bin/crier
+#15 DONE 0.1s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 1.8s done
+#16 exporting manifest sha256:dc20b7c0e7a534ebe0391e38c2d056876433c4e83de59973aa0216b21ea87b28 done
+#16 exporting config sha256:d3060357355df9d7c7a2fb255de2f662d5df42c183e9ff69bfb27e4c3d3c6eef done
+#16 exporting attestation manifest sha256:4b741ff0908144d32832cadd262c9d368710f6648c7f47f047df6ee85e76c8af done
+#16 exporting manifest list sha256:7889657c5e51526789591ec88223095b75189fc221a2b09e10987c932538d2be done
+#16 naming to moby-dangling@sha256:7889657c5e51526789591ec88223095b75189fc221a2b09e10987c932538d2be done
+#16 unpacking to moby-dangling@sha256:7889657c5e51526789591ec88223095b75189fc221a2b09e10987c932538d2be
+#16 unpacking to moby-dangling@sha256:7889657c5e51526789591ec88223095b75189fc221a2b09e10987c932538d2be 0.5s done
+#16 DONE 2.3s

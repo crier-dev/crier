@@ -1,0 +1,76 @@
+NETWORK_CUT_APPLIED
+ok  	github.com/crier-dev/crier/cmd/crier-front	0.109s
+ok  	github.com/crier-dev/crier/cmd/crier-mcp	18.207s
+?   	github.com/crier-dev/crier/cmd/mcp-capabilities	[no test files]
+ok  	github.com/crier-dev/crier/cmd/server	49.308s
+ok  	github.com/crier-dev/crier/config	0.845s
+?   	github.com/crier-dev/crier/examples/sqlite-quickstart	[no test files]
+ok  	github.com/crier-dev/crier/examples/ws-mesh-demo	50.743s
+ok  	github.com/crier-dev/crier/internal/a2a	0.149s
+ok  	github.com/crier-dev/crier/internal/a2a/client	0.545s
+ok  	github.com/crier-dev/crier/internal/addressing	0.040s
+ok  	github.com/crier-dev/crier/internal/archive	20.352s
+ok  	github.com/crier-dev/crier/internal/boardbridge	6.845s
+ok  	github.com/crier-dev/crier/internal/buildinfo	0.010s
+ok  	github.com/crier-dev/crier/internal/chat	0.040s
+ok  	github.com/crier-dev/crier/internal/ci	0.851s
+ok  	github.com/crier-dev/crier/internal/daggerctl	3.162s
+ok  	github.com/crier-dev/crier/internal/detect	0.553s
+ok  	github.com/crier-dev/crier/internal/dispatchlive	0.046s
+ok  	github.com/crier-dev/crier/internal/fabric	0.144s
+ok  	github.com/crier-dev/crier/internal/federation	2.862s
+ok  	github.com/crier-dev/crier/internal/guard	19.911s
+ok  	github.com/crier-dev/crier/internal/harness	10.297s
+ok  	github.com/crier-dev/crier/internal/harness/build	0.044s
+ok  	github.com/crier-dev/crier/internal/harness/claudecode	0.445s
+ok  	github.com/crier-dev/crier/internal/harness/codex	0.249s
+ok  	github.com/crier-dev/crier/internal/harness/hermes	0.048s
+ok  	github.com/crier-dev/crier/internal/harness/opencode	0.240s
+?   	github.com/crier-dev/crier/internal/harness/pi	[no test files]
+ok  	github.com/crier-dev/crier/internal/hermesession	0.838s
+ok  	github.com/crier-dev/crier/internal/httperr	0.041s
+ok  	github.com/crier-dev/crier/internal/ingest	2.044s
+ok  	github.com/crier-dev/crier/internal/ingress	0.957s
+ok  	github.com/crier-dev/crier/internal/mcp	8.146s
+ok  	github.com/crier-dev/crier/internal/mesh	9.245s
+ok  	github.com/crier-dev/crier/internal/metrics	0.442s
+ok  	github.com/crier-dev/crier/internal/middleware	0.250s
+ok  	github.com/crier-dev/crier/internal/namespace	0.137s
+ok  	github.com/crier-dev/crier/internal/permissions	0.748s
+ok  	github.com/crier-dev/crier/internal/pidfile	0.238s
+ok  	github.com/crier-dev/crier/internal/protocol	0.141s
+ok  	github.com/crier-dev/crier/internal/ratelimit	0.740s
+ok  	github.com/crier-dev/crier/internal/reads	4.459s
+2026/12/05 04:06:31 INFO inbox deliver accepted target=board-agent sender=sender message_id=e3469602590c0e9bd54fda17 transport=inbox request_id=""
+2026/12/05 04:06:31 INFO federation inbound delivery peer="" path=/agents/board-agent/inbox verdict=FED_TOKEN_ONLY status=201 receipt_flushed=true
+2026/12/05 04:06:31 INFO inbox deliver accepted target=board-agent sender=sender message_id=1e692a809409b97091c50715 transport=inbox request_id=""
+2026/12/05 04:06:31 INFO federation inbound delivery peer="" path=/agents/board-agent/inbox verdict=FED_TOKEN_ONLY status=201 receipt_flushed=true
+2026/12/05 04:06:31 WARN inbox consumer contract stale agent=disabled-target reader=harness contract_ttl_secs=60 unacked_count=1 oldest_unacked=2026-12-05T02:06:31.737814133Z stale=true
+--- FAIL: TestSessionDispatchRetainsBlockingEvidence (0.69s)
+    --- FAIL: TestSessionDispatchRetainsBlockingEvidence/refusal (0.10s)
+        session_budget_cut_test.go:51: 
+            	Error Trace:	/home/bunker-ef85c70b/qa-crier/internal/registry/session_budget_cut_test.go:51
+            	Error:      	Not equal: 
+            	            	expected: false
+            	            	actual  : true
+            	Test:       	TestSessionDispatchRetainsBlockingEvidence/refusal
+FAIL
+FAIL	github.com/crier-dev/crier/internal/registry	8.441s
+2026/12/05 04:06:33 INFO relay: subscriber connected topic=dogfood.news namespace=default agent_id="" request_id=""
+2026/12/05 04:06:33 INFO relay: subscriber connected topic=dogfood.* namespace=default agent_id="" request_id=""
+2026/12/05 04:06:33 INFO relay: subscriber connected topic=other.* namespace=default agent_id="" request_id=""
+2026/12/05 04:06:33 INFO relay: publish accepted topic=dogfood.news namespace=default message_id="" sender="" bytes=39 request_id=""
+2026/12/05 04:06:33 INFO relay: publish accepted topic=dogfood.news namespace=default message_id="" sender="" bytes=12 request_id=""
+--- FAIL: TestSubscribePongingSubscriberSurvives (0.80s)
+    keepalive_test.go:377: keepalive control: measured wake stall 289.109µs over 50 sleeps of 2ms (1m loadavg 44.22) → pongWait 122.312872ms = floor 120ms + 8×stall; pingPeriod 61.156436ms; 8 silence windows = 978.502976ms
+    keepalive_test.go:423: ponging subscriber was reaped: count = 0, want 1 after 8 windows of 122.312872ms (reaped at 685.913546ms, 5.6 windows in, attempt 1/2); client saw 9 pings (largest ping gap 134.928759ms) and answered 9; relay reaper: topic=agent.status agent= reason=silence-bound detail="read tcp 127.0.0.1:46175->127.0.0.1:56414: i/o timeout" pong_wait=122.312872ms pings_sent=8 pongs_seen=8 lived=685.867266ms — the read pump DID process pongs and still hit the deadline: the deadline renewal itself did not keep up — product-shaped, needs a product fix (this is deliberately NOT calibrated away) (windows=8, deadline per window=122.312872ms)
+FAIL
+FAIL	github.com/crier-dev/crier/internal/relay	7.944s
+ok  	github.com/crier-dev/crier/internal/session	7.336s
+ok  	github.com/crier-dev/crier/internal/strictjson	0.045s
+ok  	github.com/crier-dev/crier/internal/tags	0.042s
+ok  	github.com/crier-dev/crier/internal/testsupport	10.142s
+ok  	github.com/crier-dev/crier/internal/tracing	0.142s
+ok  	github.com/crier-dev/crier/internal/trust	0.235s
+ok  	github.com/crier-dev/crier/internal/webhook	17.906s
+FAIL

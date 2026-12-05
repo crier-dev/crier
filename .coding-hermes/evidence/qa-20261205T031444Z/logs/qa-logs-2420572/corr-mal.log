@@ -1,0 +1,1 @@
+2026/12/05 04:07:50 crier-front: CR_AUTH_TOKEN is empty: an auth-enabled relay needs the shared bearer token, and the front will not start without it

@@ -1,0 +1,161 @@
+ Image postgres:16-alpine Pulling 
+ cc382d912eb7 Pulling fs layer 0B
+ 7a36a4ed4172 Pulling fs layer 0B
+ 576cb8ef4643 Pulling fs layer 0B
+ 8e5860b895ab Pulling fs layer 0B
+ 6cedc56424d1 Pulling fs layer 0B
+ 47714f1b82c2 Pulling fs layer 0B
+ 59b353deb50e Pulling fs layer 0B
+ 98e9a0326760 Pulling fs layer 0B
+ 881fc932939e Pulling fs layer 0B
+ b9f6a8f632b2 Pulling fs layer 0B
+ 881fc932939e Already exists 0B
+ 881fc932939e Extracting 1B
+ 881fc932939e Extracting 1B
+ cc382d912eb7 Download complete 0B
+ 881fc932939e Pull complete 0B
+ 6cedc56424d1 Download complete 0B
+ 47714f1b82c2 Download complete 0B
+ 7a36a4ed4172 Download complete 0B
+ 6cedc56424d1 Extracting 1B
+ 98e9a0326760 Download complete 0B
+ b9f6a8f632b2 Downloading 6.104kB
+ 6cedc56424d1 Extracting 1B
+ 576cb8ef4643 Downloading 3.146MB
+ b9f6a8f632b2 Download complete 0B
+ 59b353deb50e Download complete 0B
+ 6cedc56424d1 Extracting 1B
+ 576cb8ef4643 Downloading 16.78MB
+ 8e5860b895ab Download complete 0B
+ 6cedc56424d1 Extracting 1B
+ 02682a6b40e8 Download complete 0B
+ 576cb8ef4643 Downloading 28.31MB
+ cc382d912eb7 Pull complete 0B
+ 6cedc56424d1 Pull complete 0B
+ 7a36a4ed4172 Pull complete 0B
+ 59b353deb50e Pull complete 0B
+ 576cb8ef4643 Downloading 39.85MB
+ dada3b93fb98 Download complete 0B
+ 576cb8ef4643 Downloading 51.38MB
+ 576cb8ef4643 Downloading 62.91MB
+ 576cb8ef4643 Downloading 74.45MB
+ 576cb8ef4643 Downloading 86.75MB
+ 576cb8ef4643 Downloading 98.57MB
+ 576cb8ef4643 Downloading 110.1MB
+ 576cb8ef4643 Download complete 0B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 1B
+ 576cb8ef4643 Extracting 2B
+ 576cb8ef4643 Extracting 2B
+ 576cb8ef4643 Extracting 2B
+ 576cb8ef4643 Extracting 2B
+ 576cb8ef4643 Extracting 2B
+ 576cb8ef4643 Extracting 2B
+ 576cb8ef4643 Extracting 2B
+ 576cb8ef4643 Extracting 2B
+ 576cb8ef4643 Extracting 2B
+ 576cb8ef4643 Extracting 2B
+ 576cb8ef4643 Extracting 3B
+ 576cb8ef4643 Extracting 3B
+ 576cb8ef4643 Extracting 3B
+ 576cb8ef4643 Extracting 3B
+ 47714f1b82c2 Pull complete 0B
+ 98e9a0326760 Pull complete 0B
+ b9f6a8f632b2 Pull complete 0B
+ 8e5860b895ab Pull complete 0B
+ 576cb8ef4643 Pull complete 0B
+ Image postgres:16-alpine Pulled 
+ Image qa-crier-crier Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 510B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.75kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/golang:1.26.11-alpine
+#3 ...
+
+#4 [internal] load metadata for docker.io/library/alpine:3.21
+#4 DONE 0.6s
+
+#3 [internal] load metadata for docker.io/library/golang:1.26.11-alpine
+#3 DONE 0.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [build 1/7] FROM docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+#6 resolve docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-1 1/3] FROM docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#7 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 299.06kB 0.2s done
+#8 DONE 0.2s
+
+#9 [build 3/7] WORKDIR /src
+#9 CACHED
+
+#10 [build 4/7] COPY go.mod go.sum ./
+#10 CACHED
+
+#11 [build 5/7] RUN go mod download
+#11 CACHED
+
+#12 [build 2/7] RUN apk add --no-cache git ca-certificates
+#12 CACHED
+
+#13 [build 6/7] COPY . .
+#13 CACHED
+
+#14 [build 7/7] RUN set -eux;     git config --global --add safe.directory /src;     V="$(git describe --tags --always --dirty 2>/dev/null || echo dev)";     C="$(git rev-parse HEAD 2>/dev/null || echo unknown)";     T="$(date -u +%Y-%m-%dT%H:%M:%SZ)";     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/crier-dev/crier/internal/buildinfo.Version=${V} -X github.com/crier-dev/crier/internal/buildinfo.Commit=${C} -X github.com/crier-dev/crier/internal/buildinfo.BuildTime=${T}" -o /bin/crier ./cmd/server
+#14 CACHED
+
+#15 [stage-1 2/3] RUN apk add --no-cache ca-certificates tzdata
+#15 CACHED
+
+#16 [stage-1 3/3] COPY --from=build /bin/crier /usr/local/bin/crier
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:faaeb84e4190dcfc0eac889c7adec62303c1aa4a485397a6f6592decddf7ffaa done
+#17 exporting config sha256:65836d3e800332b612523547c76c7e66c49bd66b24a07b1b4a23623fab3e8da3 done
+#17 exporting attestation manifest sha256:02e854e9daf98107c44b1ec6d9ca4441cd8c525720009e61322fbb2652d1e696 done
+#17 exporting manifest list sha256:fc5183eb8d532e1015eea950e56ecfb4e21653fbd1f83639a5f3aaf39234b2ce done
+#17 naming to docker.io/library/qa-crier-crier:latest done
+#17 unpacking to docker.io/library/qa-crier-crier:latest done
+#17 DONE 0.0s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image qa-crier-crier Built 
+ Network qa-crier_default Creating 
+ Volume qa-crier_pgdata Creating 
+ Volume qa-crier_pgdata Created 
+ Network qa-crier_default Created 
+ Container qa-crier-postgres-1 Creating 
+ Container qa-crier-postgres-1 Created 
+ Container qa-crier-crier-1 Creating 
+ Container qa-crier-crier-1 Created 
+ Container qa-crier-postgres-1 Starting 
+ Container qa-crier-postgres-1 Started 
+ Container qa-crier-postgres-1 Waiting 
+ Container qa-crier-postgres-1 Healthy 
+ Container qa-crier-crier-1 Starting 
+ Container qa-crier-crier-1 Started 
