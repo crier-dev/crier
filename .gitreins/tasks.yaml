@@ -5103,3 +5103,24 @@ tasks:
   status: complete
   created_at: '2026-12-04T01:19:59.629172+00:00'
   completed_at: '2026-12-04T01:44:02.619585+00:00'
+- id: QA-CRIER-074
+  title: Declare the agent-ecosystem echo-sink Python dependency so clean-machine
+    battery passes
+  criteria:
+  - 'PROOF: node --test examples/agent-ecosystem/battery/execution.test.mjs passes
+    in a clean venv containing only declared CI requirements and echo_sink.py imports
+    no undeclared package. FAILIF: ModuleNotFoundError: No module named ''requests''
+    reproduces on the fixed tree or any runtime dependency remains undeclared.'
+  status: complete
+  created_at: '2026-12-05T02:58:26.441471+00:00'
+  completed_at: '2026-12-05T03:31:41.718830+00:00'
+- id: QA-CRIER-075
+  title: Arm container lifecycle cells for disposable remote QA agents and prove the
+    override
+  criteria:
+  - 'PROOF: bash .coding-hermes/evidence/QA-CRIER-075/selftest.sh exits 0 and shows
+    armed flags plus the no-override SKIPPED reason. FAILIF: the override still produces
+    the controller-host SKIPPED reason or the selftest does not exercise both paths.'
+  status: complete
+  created_at: '2026-12-05T02:58:32.016644+00:00'
+  completed_at: '2026-12-05T04:00:51.472195+00:00'
