@@ -1,9 +1,10 @@
 # echo sink — the simplest agent in the mesh: receives webhook deliveries,
 # replies ECHO:<text> (blocking), counts deliveries for the battery.
 import json, os, threading, time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
-import requests
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 PORT = int(os.environ.get("PORT", "9002"))
@@ -16,6 +17,36 @@ REGISTRATION_TEMPLATE = json.loads(
 # Registration state, served on /ready: an unregistered sink must never look
 # ready (INT-CI-007 — the battery used to see "ready" and then eat 404s).
 REG = {"registered": False, "last_status": None, "last_body": ""}
+
+
+class _Resp:
+    """The slice of the requests.Response surface the sink actually uses."""
+
+    def __init__(self, status, text):
+        self.status_code = status
+        self.text = text
+
+    @property
+    def ok(self):
+        return self.status_code < 400
+
+
+def _request(method, url, payload=None, timeout=3):
+    """Stdlib-only HTTP call (QA-CRIER-074 — no third-party 'requests').
+
+    urllib raises HTTPError for any non-2xx status; that error carries the
+    response, so it is returned, not raised — matching requests' behavior of
+    returning a response object for every status code. Transport failures
+    (connection refused, timeout) still raise, as they did with requests.
+    """
+    data = json.dumps(payload).encode() if payload is not None else None
+    headers = {"Content-Type": "application/json"} if payload is not None else {}
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return _Resp(r.status, r.read().decode(errors="replace"))
+    except urllib.error.HTTPError as e:
+        return _Resp(e.code, e.read().decode(errors="replace"))
 
 
 def register():
@@ -38,7 +69,7 @@ def register():
     body["webhook"]["url"] = f"http://sink:{PORT}/hook"
 
     def attempt():
-        r = requests.post(f"{CRIER}/agents", json=body, timeout=3)
+        r = _request("POST", f"{CRIER}/agents", body, timeout=3)
         with LOCK:
             REG["last_status"] = r.status_code
             REG["last_body"] = r.text[:300]
@@ -50,13 +81,13 @@ def register():
             # the next fail on the SAME sha (INT-CI-039). Replace the row so
             # the contract crier delivers through is always this payload.
             try:
-                drop = requests.delete(f"{CRIER}/agents/{body['id']}", timeout=3)
+                drop = _request("DELETE", f"{CRIER}/agents/{body['id']}", timeout=3)
                 if drop.status_code not in (204, 404):
                     print(f"sink stale registration could not be replaced: "
                           f"HTTP {drop.status_code} — {drop.text[:200]}", flush=True)
             except Exception as e:
                 print(f"sink stale registration replace error: {type(e).__name__}: {e}", flush=True)
-            r = requests.post(f"{CRIER}/agents", json=body, timeout=3)
+            r = _request("POST", f"{CRIER}/agents", body, timeout=3)
             with LOCK:
                 REG["last_status"] = r.status_code
                 REG["last_body"] = r.text[:300]
@@ -140,13 +171,13 @@ class H(BaseHTTPRequestHandler):
             # masquerade as readiness (INT-CI-007). The process stays alive.
             ok = False
             try:
-                ok = requests.get(f"{CRIER}/agents/sink", timeout=3).ok
+                ok = _request("GET", f"{CRIER}/agents/sink", timeout=3).ok
             except Exception:
                 pass
             if not ok:
                 register()
                 try:
-                    ok = requests.get(f"{CRIER}/agents/sink", timeout=3).ok
+                    ok = _request("GET", f"{CRIER}/agents/sink", timeout=3).ok
                 except Exception:
                     ok = False
             with LOCK:
