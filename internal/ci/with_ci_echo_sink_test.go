@@ -51,13 +51,17 @@ func TestBunkerWorkflowRunsMatrixBehindEchoSinkWrapper(t *testing.T) {
 	if !strings.Contains(*battery, "scripts/with-ci-echo-sink.sh") {
 		t.Errorf("matrix battery step no longer runs behind the sink preflight wrapper (INT-CI-052):\n%s", *battery)
 	}
-	// All original matrix arguments must survive the wrapping.
+	// All original matrix arguments must survive the wrapping — except the
+	// --sink value: the workflow caller expands "$SINK_URL" before the wrapper
+	// starts, so pre-expansion there is expected and the wrapper itself must
+	// rewrite the --sink argument (asserted in
+	// TestEchoSinkWrapperRewritesSinkArgvAndParentDeathBindsSink below).
+	// Requiring `--sink "$SINK_URL"` here would lock in the broken seam.
 	for _, arg := range []string{
 		`--host "$BUNKER_HOST"`,
 		"--port 30011",
 		`--agent "$BUNKER_AGENT"`,
 		`--server "$BUNKER_SERVER"`,
-		`--sink "$SINK_URL"`,
 	} {
 		if !strings.Contains(*battery, arg) {
 			t.Errorf("matrix battery step lost argument %q after wrapping:\n%s", arg, *battery)
@@ -88,5 +92,36 @@ func TestEchoSinkWrapperKeepsMachineReadableRefusalToken(t *testing.T) {
 	}
 	if !strings.Contains(string(selftest), "sink unavailable") {
 		t.Error("scripts/with-ci-echo-sink-selftest.sh no longer asserts the 'sink unavailable' refusal token")
+	}
+}
+
+// INT-CI-052 R2: the loopback rewrite must reach the matrix through ARGV, not
+// only the environment. The workflow caller expands "$SINK_URL" before the
+// wrapper starts, so an env-only export never reaches scripts/bunker-matrix.sh
+// (it reads --sink from argv) — the wrapper must rebuild its argv with every
+// --sink value replaced by the loopback URL. The wrapper must also bind the
+// sink it starts to the wrapper's lifetime via CRIER_CI_SINK_PDEATHSIG, so a
+// SIGKILL'd wrapper cannot orphan the sink and leave the port occupied.
+func TestEchoSinkWrapperRewritesSinkArgvAndParentDeathBindsSink(t *testing.T) {
+	wrapper, err := os.ReadFile(repoPath("scripts", "with-ci-echo-sink.sh"))
+	if err != nil {
+		t.Fatalf("read wrapper: %v", err)
+	}
+	src := string(wrapper)
+	for _, marker := range []string{
+		`--sink=*)`,                    // rewrites the --sink=<url> argv form
+		`argv+=("--sink" "$SINK_URL")`, // rewrites the --sink <url> argv form
+		"CRIER_CI_SINK_PDEATHSIG=1",    // parent-death-binds the started sink
+	} {
+		if !strings.Contains(src, marker) {
+			t.Errorf("scripts/with-ci-echo-sink.sh lost the marker %q (argv rewrite / parent-death binding)", marker)
+		}
+	}
+	sink, err := os.ReadFile(repoPath("deploy", "crier-ci-sink.py"))
+	if err != nil {
+		t.Fatalf("read tracked sink: %v", err)
+	}
+	if !strings.Contains(string(sink), "PR_SET_PDEATHSIG") {
+		t.Error("deploy/crier-ci-sink.py no longer honors CRIER_CI_SINK_PDEATHSIG via prctl(PR_SET_PDEATHSIG)")
 	}
 }

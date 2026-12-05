@@ -460,7 +460,7 @@ self-hosted bunker runner for deploy/battery jobs and `ubuntu-latest` for the im
 | Job | Runner | Needs | Triggers | What it does |
 |---|---|---|---|---|
 | `docker-image` | ubuntu-latest | — | **push only** | `docker build -t ghcr.io/crier-dev/crier:${{ github.sha }} -t ...:latest .`; login GHCR with `secrets.GITHUB_TOKEN`; push both tags |
-| `bunker-matrix` | [self-hosted, bunker] | `docker-image` | dispatch \| schedule \| push **and** docker-image success | `bash scripts/with-ci-echo-sink.sh -- bash scripts/bunker-matrix.sh --host localhost --port 30011 --agent crier-lab --sink "$SINK_URL"` (the wrapper health-checks the sink and starts a runner-local echo sink if needed); env `DEEPSEEK_API_KEY` + `EVIDENCE=/tmp/bunker-matrix-ci.jsonl` |
+| `bunker-matrix` | [self-hosted, bunker] | `docker-image` | dispatch \| schedule \| push **and** docker-image success | `bash scripts/with-ci-echo-sink.sh -- bash scripts/bunker-matrix.sh --host localhost --port 30011 --agent crier-lab --sink "$SINK_URL"` (the wrapper health-checks the sink and starts a runner-local echo sink if needed, rewriting both `SINK_URL` **and** the matrix's `--sink` argument to `http://127.0.0.1:<port>`); env `DEEPSEEK_API_KEY` + `EVIDENCE=/tmp/bunker-matrix-ci.jsonl` |
 | `ecosystem-battery` | [self-hosted, bunker] | — | **dispatch \| schedule only — never push** | `cd examples/agent-ecosystem && docker compose up -d --build && docker compose --profile battery run --rm battery` with ports `28767/29002/29101/29102`; the profiled `run` builds the battery image on demand (the profiled service is deliberately not built by `up`) and runs it once without recreating crier; evidence captured after (below) |
 
 Both deploy jobs are gated (`if: always() && ...`) so a failed image build does not leave
@@ -477,9 +477,16 @@ intermediate commit is waste, the nightly + manual triggers cover it.
   `scripts/with-ci-echo-sink.sh` (INT-CI-052): if the sink answers `/health` it is reused;
   otherwise the wrapper starts a runner-local copy of the tracked `deploy/crier-ci-sink.py`
   on `0.0.0.0:<port>` for the duration of the run, rewrites `SINK_URL` to
-  `http://127.0.0.1:<port>` for the wrapped matrix, and kills the sink afterwards — a
+  `http://127.0.0.1:<port>` for the wrapped matrix — both in the environment **and** in the
+  matrix's `--sink` argv argument (the workflow caller expands `"$SINK_URL"` before the
+  wrapper starts, so an env-only rewrite never reaches the matrix, which reads `--sink`
+  from argv) — and kills the sink afterwards — a
   non-local `SINK_URL` (e.g. an owner-hosted sink on a peer this runner cannot reach) is
-  not an error, and no owner-hosted sink remains. Genuine refusals (unset `SINK_URL`,
+  not an error, and no owner-hosted sink remains. The wrapper owns the sink across
+  signals: the matrix runs as a background child so INT/TERM kill both child and sink
+  (exit 130/143), and the sink is started with `CRIER_CI_SINK_PDEATHSIG=1`, which makes it
+  `prctl(PR_SET_PDEATHSIG, SIGTERM)` itself so even a SIGKILL'd wrapper cannot orphan it.
+  Genuine refusals (unset `SINK_URL`,
   https URL, an occupied port with no `/health`, a sink that fails to start or answer
   `/health`) fail closed with a machine-readable `sink unavailable: ...` reason **before**
   any container deploy — do not substitute

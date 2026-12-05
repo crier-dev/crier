@@ -312,7 +312,10 @@ two named templates:
   `choices.0.message.content`. Used by the bunker-matrix **blocking cell** (§6.2) against the
   CI echo sink at `SINK_URL` (source tracked at `deploy/crier-ci-sink.py`; the optional
   systemd unit `crier-ci-sink.service` and the CI wrapper `scripts/with-ci-echo-sink.sh`
-  both run it), which answers that contract with
+  both run it — the wrapper reuses a live `SINK_URL` or starts a runner-local sink and
+  rewrites `SINK_URL` **and** the matrix's `--sink` argument to
+  `http://127.0.0.1:<port>`, surviving normal exit and signals; the started sink is
+  parent-death-bound so a SIGKILL'd wrapper cannot orphan it), which answers that contract with
   `{"choices": [{"message": {"content": "ECHO: <text>"}}]}`.
 - `hermes-http-gateway` exists in the named registry (session-aware variant of
   openai-compatible) but is **not** used by the ecosystem stack; `custom_schema` (request
@@ -604,9 +607,17 @@ bash scripts/with-ci-echo-sink.sh -- bash scripts/bunker-matrix.sh \
 The wrapper (INT-CI-052) requires `SINK_URL`, reuses a sink whose `/health`
 answers, and otherwise starts the tracked `deploy/crier-ci-sink.py`
 on `0.0.0.0:<port>` for the duration of the matrix, rewrites `SINK_URL` to
-`http://127.0.0.1:<port>` for the wrapped matrix (a non-local `SINK_URL` — e.g.
+`http://127.0.0.1:<port>` for the wrapped matrix — both in the environment
+**and** in the matrix's `--sink` argv argument (the caller expands
+`"$SINK_URL"` before the wrapper starts, so an env-only rewrite never reaches
+the matrix, which reads `--sink` from argv; a non-local `SINK_URL` — e.g.
 an owner-hosted sink on a peer this runner cannot reach — is not an error, and
-no owner-hosted sink remains), then cleans the sink up afterwards.
+no owner-hosted sink remains) — then cleans the sink up afterwards. The
+wrapper owns the sink across signals: the matrix runs as a background child so
+INT/TERM kill both the child and the sink (exit 130/143), and the sink is
+started with `CRIER_CI_SINK_PDEATHSIG=1`, which makes it
+`prctl(PR_SET_PDEATHSIG, SIGTERM)` itself so even a SIGKILL'd wrapper cannot
+orphan it and leave the port occupied.
 Genuine refusals (unset `SINK_URL`, https URL, an occupied port with no
 `/health`, a sink that fails to start or answer `/health`) print a
 machine-readable `sink unavailable: ...` reason and exit nonzero **before** any

@@ -20,14 +20,24 @@
 #      https URLs (fallback is local-http only), an occupied port whose
 #      /health does not answer (a foreign process we refuse to touch), and
 #      a sink that fails to start or answer /health.
+#   5. The loopback rewrite is not env-only (INT-CI-052 R2): the workflow
+#      caller expands "$SINK_URL" BEFORE this wrapper starts, and the wrapped
+#      matrix reads --sink from argv — so the wrapper also rebuilds its argv
+#      with every --sink value replaced by the loopback URL.
+#   6. The wrapper owns the started sink across signals: the wrapped command
+#      runs as a background child so INT/TERM traps are delivered promptly
+#      (bash otherwise defers them until the child returns), and the sink is
+#      started with CRIER_CI_SINK_PDEATHSIG=1 so a SIGKILL'd wrapper cannot
+#      orphan it (no shell trap can catch SIGKILL).
 #
 # Usage:
 #   SINK_URL=http://localhost:19012 scripts/with-ci-echo-sink.sh -- <cmd> [args...]
 #   SINK_URL=http://localhost:19012 scripts/with-ci-echo-sink.sh <cmd> [args...]
 #
 # The wrapped command's exit status is preserved; the locally started sink
-# (if any) is cleaned up on EXIT/INT/TERM. Requires only bash, curl, python3
-# and coreutils; no network beyond the health probe and the wrapped command.
+# (if any) is cleaned up on EXIT/INT/TERM and dies with the wrapper even on
+# SIGKILL. Requires only bash, curl, python3 and coreutils; no network beyond
+# the health probe and the wrapped command.
 set -u
 
 usage() {
@@ -52,23 +62,61 @@ fi
 # --- trap wiring: always clean up the local sink, preserve the exit status ---
 sink_pid=""
 SINK_LOG=""
+child_pid=""
+
+# kill_and_reap PID: TERM, bounded wait (~2s), escalate to SIGKILL, reap.
+kill_and_reap() {
+    local pid="$1" i
+    [ -n "$pid" ] || return 0
+    if ! kill -0 "$pid" 2>/dev/null; then
+        wait "$pid" 2>/dev/null
+        return 0
+    fi
+    kill -TERM "$pid" 2>/dev/null
+    for i in $(seq 1 20); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+    done
+    kill -KILL "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null
+}
+
+# EXIT: kill only the started sink (never the wrapped command's own tree on a
+# normal exit), remove the sink log, preserve the exit status.
 cleanup() {
     rc=$?
     if [ -n "$sink_pid" ]; then
-        kill "$sink_pid" 2>/dev/null
-        wait "$sink_pid" 2>/dev/null
+        kill_and_reap "$sink_pid"
+    fi
+    if [ -n "$SINK_LOG" ]; then
+        rm -f "$SINK_LOG"
     fi
     exit "$rc"
 }
+
+# INT/TERM: kill the wrapped child (escalating past a TERM-ignoring child)
+# and the started sink, then exit 130/143.
+on_signal() {
+    sig="$1"
+    if [ -n "$child_pid" ]; then
+        kill_and_reap "$child_pid"
+    fi
+    if [ -n "$sink_pid" ]; then
+        kill_and_reap "$sink_pid"
+    fi
+    exit "$sig"
+}
 trap cleanup EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
+trap 'on_signal 130' INT
+trap 'on_signal 143' TERM
 
 # --- 1. reuse a live sink; own nothing, kill nothing ---
 health_url="${SINK_URL%/}/health"
 if curl -sf --max-time 3 "$health_url" >/dev/null 2>&1; then
     echo "with-ci-echo-sink: sink alive at $health_url — reusing it" >&2
-    "$@"
+    "$@" &
+    child_pid=$!
+    wait "$child_pid"
     status=$?
     exit "$status"
 fi
@@ -156,8 +204,43 @@ SINK_URL="http://127.0.0.1:$port"
 export SINK_URL
 health_url="${SINK_URL%/}/health"
 
+# --- 5b. rewrite --sink ARGUMENTS, not just the environment (INT-CI-052 R2) ---
+# The workflow caller expands "$SINK_URL" before the wrapper starts, so the
+# export above never reaches scripts/bunker-matrix.sh (it reads --sink from
+# argv). Rebuild the argument list with every --sink value replaced by the
+# loopback URL; every other argument passes through byte-for-byte.
+args=("$@")
+argv=()
+n=${#args[@]}
+i=0
+while [ "$i" -lt "$n" ]; do
+    a="${args[$i]}"
+    case "$a" in
+        --sink)
+            if [ "$((i + 1))" -lt "$n" ]; then
+                argv+=("--sink" "$SINK_URL")
+                i=$((i + 2))
+            else
+                argv+=("--sink")
+                i=$((i + 1))
+            fi
+            ;;
+        --sink=*)
+            argv+=("--sink=$SINK_URL")
+            i=$((i + 1))
+            ;;
+        *)
+            argv+=("$a")
+            i=$((i + 1))
+            ;;
+    esac
+done
+
 SINK_LOG="${TMPDIR:-/tmp}/with-ci-echo-sink.$$.log"
-python3 "$tracked_sink" "$port" >"$SINK_LOG" 2>&1 &
+# CRIER_CI_SINK_PDEATHSIG=1 is exported to the SINK ONLY (prefix assignment on
+# a single command, never the shell environment): it asks deploy/crier-ci-sink.py
+# to prctl(PR_SET_PDEATHSIG, SIGTERM) so a SIGKILL'd wrapper cannot orphan it.
+CRIER_CI_SINK_PDEATHSIG=1 python3 "$tracked_sink" "$port" >"$SINK_LOG" 2>&1 &
 sink_pid=$!
 
 healthy=""
@@ -176,7 +259,13 @@ if [ -z "$healthy" ]; then
 fi
 echo "with-ci-echo-sink: started sink pid $sink_pid on 0.0.0.0:$port (log: $SINK_LOG)" >&2
 
-# --- 6. run the wrapped command; the EXIT trap cleans up the sink ---
-"$@"
+# --- 6. run the wrapped command as a background child ---
+# Foreground execution made bash defer the INT/TERM traps until the child
+# returned, so a signaled wrapper leaked the sink. With the child in the
+# background, `wait` is interrupted by the signal and the traps fire
+# immediately; a normal completion keeps the child's exit status.
+"${argv[@]}" &
+child_pid=$!
+wait "$child_pid"
 status=$?
 exit "$status"
