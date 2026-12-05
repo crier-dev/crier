@@ -2910,3 +2910,4 @@
 {"id": 1795243011265241143, "timestamp": "2026-12-05T03:21:42+00:00", "event_type": "task_created", "task_id": "QA-CRIER-45-R2", "actor": "foreman", "detail": "{\"id\":\"QA-CRIER-45-R2\",\"status\":\"pending\"}"}
 {"id": 1795243011265241144, "timestamp": "2026-12-05T03:21:42+00:00", "event_type": "task_created", "task_id": "QA-CRIER-59-R2", "actor": "foreman", "detail": "{\"id\":\"QA-CRIER-59-R2\",\"status\":\"pending\"}"}
 {"id":1795243011265241145,"timestamp":"2026-12-05T03:31:31+00:00","event_type":"task_completed","task_id":"QA-CRIER-074","actor":"foreman","detail":"{\"status\":\"complete\",\"evidence_run_id\":\"77632de5\"}"}
+{"id":1795243011265241146,"timestamp":"2026-12-05T03:41:57+00:00","event_type":"task_created","task_id":"INT-CI-052","actor":"foreman","detail":"{\"id\":\"INT-CI-052\",\"status\":\"pending\"}"}
