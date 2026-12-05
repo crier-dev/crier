@@ -10,14 +10,16 @@
 #      BEFORE any deployment runs).
 #   2. If ${SINK_URL%/}/health answers (curl -sf --max-time 3), the sink is
 #      already live — reuse it, own nothing, kill nothing.
-#   3. Otherwise, only when the host in SINK_URL is local to this runner
-#      (localhost, 127.0.0.1, ::1, or an address on a local interface) start
-#      the tracked deploy/crier-ci-sink.py on 0.0.0.0:<port> for the duration
-#      of the wrapped command, then always kill that one child.
-#   4. Anything else fails closed with a "sink unavailable: ..." reason:
-#      https URLs (fallback is local-http only), an occupied port whose /health
-#      does not answer (a foreign process we refuse to touch), and a
-#      non-local unreachable host (owner-hosted sink down).
+#   3. Otherwise — whether the dead SINK_URL host is local or not (e.g. an
+#      owner-hosted sink on a peer this runner does not own, run 47502269937)
+#      — start the tracked deploy/crier-ci-sink.py on 0.0.0.0:<port> for the
+#      duration of the wrapped command and rewrite SINK_URL to
+#      http://127.0.0.1:<port> for the child, so it never depends on a
+#      peer/tailscale address. Afterwards always kill that one child.
+#   4. Genuine refusals fail closed with a "sink unavailable: ..." reason:
+#      https URLs (fallback is local-http only), an occupied port whose
+#      /health does not answer (a foreign process we refuse to touch), and
+#      a sink that fails to start or answer /health.
 #
 # Usage:
 #   SINK_URL=http://localhost:19012 scripts/with-ci-echo-sink.sh -- <cmd> [args...]
@@ -100,7 +102,7 @@ case "$port" in
         ;;
 esac
 
-# --- 3. local-host admission ---
+# --- 3. runner-local substitution (INT-CI-052 R1) ---
 is_local_host() {
     case "$1" in
         localhost|127.0.0.1|::1) return 0 ;;
@@ -114,8 +116,11 @@ is_local_host() {
     return 1
 }
 
+# A dead SINK_URL on a host this runner does not own (owner-hosted sink on a
+# peer, run 47502269937) is NOT an error: we substitute a runner-local sink on
+# the same port. Never require the peer to be reachable or local to start it.
 if ! is_local_host "$host"; then
-    fail_sink "owner-hosted $host:$port unreachable; start that sink or point SINK_URL at the runner"
+    echo "with-ci-echo-sink: $host:$port is not runner-local — substituting a runner-local sink on 127.0.0.1:$port" >&2
 fi
 
 # --- 4. occupied-port refusal (never kill a foreign process) ---
@@ -136,10 +141,20 @@ if port_has_listener; then
     fail_sink "port $port is occupied but health did not answer; refusing to reuse a foreign process"
 fi
 
-# --- 5. start the tracked sink and wait for /health (up to ~10s) ---
+# --- 5. rewrite SINK_URL to loopback, start the tracked sink, wait for /health ---
+# The child must never depend on the configured (dead or peer) URL: after the
+# sink is up on 0.0.0.0:<port>, SINK_URL points at 127.0.0.1:<port> and the
+# health probes below target the same loopback URL.
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 tracked_sink="$script_dir/../deploy/crier-ci-sink.py"
 [ -r "$tracked_sink" ] || fail_sink "tracked sink source missing at $tracked_sink"
+
+if is_local_host "$host"; then
+    echo "with-ci-echo-sink: substituting runner-local sink URL http://127.0.0.1:$port for the wrapped command" >&2
+fi
+SINK_URL="http://127.0.0.1:$port"
+export SINK_URL
+health_url="${SINK_URL%/}/health"
 
 SINK_LOG="${TMPDIR:-/tmp}/with-ci-echo-sink.$$.log"
 python3 "$tracked_sink" "$port" >"$SINK_LOG" 2>&1 &

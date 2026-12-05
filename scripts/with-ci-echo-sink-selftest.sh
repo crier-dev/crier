@@ -2,7 +2,8 @@
 # Selftest for scripts/with-ci-echo-sink.sh (INT-CI-052 AC5).
 #
 # Self-contained: needs only python3 + curl + bash. No external network — the
-# non-local arm uses a TEST-NET-1 address (192.0.2.1) which can never route.
+# substitution arm uses a TEST-NET-1 address (192.0.2.1) which can never
+# route, so the wrapper must substitute a runner-local sink for it.
 # No pkill/pgrep anywhere: every process is tracked by explicit pid and port.
 set -u
 
@@ -115,19 +116,32 @@ wait "$pid_d" 2>/dev/null
 pass "d: occupied port without /health => rc=$rc + occupied reason, foreign pid $pid_d untouched"
 
 # ---------------------------------------------------------------------------
-# (e) non-local unreachable host (TEST-NET-1) => nonzero + owner-hosted reason,
-#     no local sink started
+# (e) non-local unreachable host (TEST-NET-1) => runner-local substitution:
+#     wrapper starts the tracked sink on the same port, rewrites SINK_URL to
+#     loopback for the wrapped command, health answers, started pid gone
+#     after exit (INT-CI-052 R1: substitution, not refusal)
 # ---------------------------------------------------------------------------
 port_e="$(free_port)"
-out="$(SINK_URL="http://192.0.2.1:$port_e" bash "$WRAPPER" true 2>&1)"
+stderr_e="/tmp/with-ci-selftest-e.err"
+SINK_URL="http://192.0.2.1:$port_e" bash "$WRAPPER" \
+    sh -c 'echo WRAPPED_SAW:$SINK_URL; curl -sf "$SINK_URL/health"' \
+    >/tmp/with-ci-selftest-e.out 2>"$stderr_e"
 rc=$?
-if [ "$rc" -eq 0 ]; then fail "e: unreachable TEST-NET host must exit nonzero (rc=$rc)"; fi
-case "$out" in
-    *"owner-hosted"*) ;;
-    *) fail "e: output lacks owner-hosted reason: $out" ;;
+[ "$rc" -eq 0 ] || fail "e: wrapper rc=$rc (want 0); stderr: $(cat "$stderr_e")"
+case "$(cat "$stderr_e")" in
+    *"is not runner-local — substituting a runner-local sink on 127.0.0.1:$port_e"*) ;;
+    *) fail "e: output lacks runner-local substitution line: $(cat "$stderr_e")" ;;
 esac
-if echo "$out" | grep -q "started sink pid"; then fail "e: wrapper started a local sink for a non-local host"; fi
-pass "e: non-local unreachable host => rc=$rc + owner-hosted reason, no local start"
+grep -q "WRAPPED_SAW:http://127.0.0.1:$port_e" /tmp/with-ci-selftest-e.out \
+    || fail "e: wrapped command did not see loopback SINK_URL (out: $(cat /tmp/with-ci-selftest-e.out))"
+grep -q '"status":"ok"' /tmp/with-ci-selftest-e.out \
+    || fail "e: wrapped command did not get health body (out: $(cat /tmp/with-ci-selftest-e.out))"
+pid_e="$(sed -n 's/.*started sink pid \([0-9][0-9]*\).*/\1/p' "$stderr_e" | head -n1)"
+[ -n "$pid_e" ] || fail "e: could not read started sink pid from stderr: $(cat "$stderr_e")"
+if kill -0 "$pid_e" 2>/dev/null; then fail "e: started sink pid $pid_e still alive after exit"; fi
+sleep 0.5
+if health_once "$port_e"; then fail "e: port $port_e still answering after exit"; fi
+pass "e: TEST-NET host substituted to runner-local sink (pid $pid_e), wrapped cmd saw loopback URL, health answered, pid gone after exit"
 
 echo "with-ci-echo-sink-selftest: all arms passed"
 exit 0

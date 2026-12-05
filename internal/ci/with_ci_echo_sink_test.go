@@ -76,6 +76,12 @@ func TestEchoSinkWrapperKeepsMachineReadableRefusalToken(t *testing.T) {
 	if !strings.Contains(string(wrapper), "sink unavailable:") {
 		t.Error("scripts/with-ci-echo-sink.sh no longer emits the machine-readable 'sink unavailable:' refusal token")
 	}
+	// INT-CI-052 R1 (run 47502269937): a dead non-local SINK_URL must be
+	// substituted with a runner-local sink on loopback, not refused. Pin the
+	// substitution marker so a future edit cannot silently drop the redirect.
+	if !strings.Contains(string(wrapper), "is not runner-local — substituting a runner-local sink") {
+		t.Error("scripts/with-ci-echo-sink.sh no longer substitutes a runner-local sink for a non-local SINK_URL")
+	}
 	selftest, err := os.ReadFile(repoPath("scripts", "with-ci-echo-sink-selftest.sh"))
 	if err != nil {
 		t.Fatalf("read selftest: %v", err)

@@ -524,7 +524,7 @@ the relay with a different env file:
 | `guard-on` | `CR_REQUIRE_AGENT_SIG=false` + `DEEPSEEK_API_KEY` + `CR_GUARD_DEFAULT_POLICY={"id":"default","providers":[{"provider":"deepseek","model":"deepseek-v4-flash","base_url":"https://api.deepseek.com/v1","api_key_ref":"env:DEEPSEEK_API_KEY"}]}` | `guard-on clean` → 201; `guard-on injection` → 403 `GUARD_BLOCKED` |
 | `guard-off` | `CR_REQUIRE_AGENT_SIG=false` + `CR_GUARD_ENABLED=false` | `guard-off clean` → 201; `guard-off injection delivered` → **201** (guard bypassed) |
 | `fail-closed` | `CR_REQUIRE_AGENT_SIG=false` + per-agent policy `{"id":"dead","fail_closed":true,"providers":[{"provider":"custom","model":"m","base_url":"http://127.0.0.1:9","api_key_ref":"env:DEEPSEEK_API_KEY"}]}` (dead provider) | `fail-closed clean blocked` → 403; `fail-closed injection blocked` → 403 (any message blocked on provider failure) |
-| `blocking` | plain relay + `PATCH /agents/blocking` webhook `{"url":"$SINK/hooks/blocking","delivery_mode":"blocking","schema_template":"openai-compatible"}` | `blocking round-trip reply` → 200, body contains `ECHO` (needs `--sink`; CI runs the matrix behind `scripts/with-ci-echo-sink.sh`, which reuses a live sink or starts a runner-local `deploy/crier-ci-sink.py`, and fails closed with `sink unavailable: ...` before any deploy if the sink cannot be provided) |
+| `blocking` | plain relay + `PATCH /agents/blocking` webhook `{"url":"$SINK/hooks/blocking","delivery_mode":"blocking","schema_template":"openai-compatible"}` | `blocking round-trip reply` → 200, body contains `ECHO` (needs `--sink`; CI runs the matrix behind `scripts/with-ci-echo-sink.sh`, which reuses a live `SINK_URL` or starts a runner-local `deploy/crier-ci-sink.py` and overrides `SINK_URL` to `http://127.0.0.1:<port>`, and fails closed with `sink unavailable: ...` before any deploy if the sink cannot be provided) |
 
 Each cell registers its agent (`guard-on`/`guard-off`/`fail-closed`/`blocking`) with a fresh
 random 64-hex key via the matrix's `register()` helper. Matrix evidence uses
@@ -602,11 +602,15 @@ bash scripts/with-ci-echo-sink.sh -- bash scripts/bunker-matrix.sh \
 ```
 
 The wrapper (INT-CI-052) requires `SINK_URL`, reuses a sink whose `/health`
-answers, and — for local hosts only — starts the tracked `deploy/crier-ci-sink.py`
-on `0.0.0.0:<port>` for the duration of the matrix, cleaning it up afterwards.
-Any refusal (unset `SINK_URL`, https URL, occupied port with no `/health`,
-non-local unreachable host) prints a machine-readable
-`sink unavailable: ...` reason and exits nonzero **before** any deployment.
+answers, and otherwise starts the tracked `deploy/crier-ci-sink.py`
+on `0.0.0.0:<port>` for the duration of the matrix, rewrites `SINK_URL` to
+`http://127.0.0.1:<port>` for the wrapped matrix (a non-local `SINK_URL` — e.g.
+an owner-hosted sink on a peer this runner cannot reach — is not an error, and
+no owner-hosted sink remains), then cleans the sink up afterwards.
+Genuine refusals (unset `SINK_URL`, https URL, an occupied port with no
+`/health`, a sink that fails to start or answer `/health`) print a
+machine-readable `sink unavailable: ...` reason and exit nonzero **before** any
+deployment.
 
 The underlying deploy helper remains directly usable:
 

@@ -476,9 +476,13 @@ intermediate commit is waste, the nightly + manual triggers cover it.
   `openai-compatible` contract at `SINK_URL`. The workflow runs the matrix behind
   `scripts/with-ci-echo-sink.sh` (INT-CI-052): if the sink answers `/health` it is reused;
   otherwise the wrapper starts a runner-local copy of the tracked `deploy/crier-ci-sink.py`
-  for the duration of the run and kills it afterwards. A `SINK_URL` that is unset, https, an
-  occupied port with no `/health`, or a non-local unreachable host fails closed with a
-  machine-readable `sink unavailable: ...` reason **before** any container deploy — do not substitute
+  on `0.0.0.0:<port>` for the duration of the run, rewrites `SINK_URL` to
+  `http://127.0.0.1:<port>` for the wrapped matrix, and kills the sink afterwards — a
+  non-local `SINK_URL` (e.g. an owner-hosted sink on a peer this runner cannot reach) is
+  not an error, and no owner-hosted sink remains. Genuine refusals (unset `SINK_URL`,
+  https URL, an occupied port with no `/health`, a sink that fails to start or answer
+  `/health`) fail closed with a machine-readable `sink unavailable: ...` reason **before**
+  any container deploy — do not substitute
   `examples/agent-ecosystem/sink/echo_sink.py`, it replies `{"reply": ...}` which the matrix's
   `choices.0.message.content` extraction cannot read. The ecosystem battery uses
   `28767/29002/29101/29102` — deliberately outside both the local and bunker-agent ranges.
