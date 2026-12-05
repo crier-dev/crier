@@ -314,7 +314,10 @@ two named templates:
   systemd unit `crier-ci-sink.service` and the CI wrapper `scripts/with-ci-echo-sink.sh`
   both run it — the wrapper reuses a live `SINK_URL` or starts a runner-local sink and
   rewrites `SINK_URL` **and** the matrix's `--sink` argument to
-  `http://127.0.0.1:<port>`, surviving normal exit and signals; the started sink is
+  `http://<advertise-host>:<port>` (`CI_SINK_ADVERTISE_HOST`, defaulting to
+  `127.0.0.1`; CI sets it to the runner's tailnet/LAN address because the matrix client
+  runs inside a container on the remote bunker host and cannot reach the runner's
+  loopback), surviving normal exit and signals; the started sink is
   parent-death-bound so a SIGKILL'd wrapper cannot orphan it), which answers that contract with
   `{"choices": [{"message": {"content": "ECHO: <text>"}}]}`.
 - `hermes-http-gateway` exists in the named registry (session-aware variant of
@@ -527,7 +530,7 @@ the relay with a different env file:
 | `guard-on` | `CR_REQUIRE_AGENT_SIG=false` + `DEEPSEEK_API_KEY` + `CR_GUARD_DEFAULT_POLICY={"id":"default","providers":[{"provider":"deepseek","model":"deepseek-v4-flash","base_url":"https://api.deepseek.com/v1","api_key_ref":"env:DEEPSEEK_API_KEY"}]}` | `guard-on clean` → 201; `guard-on injection` → 403 `GUARD_BLOCKED` |
 | `guard-off` | `CR_REQUIRE_AGENT_SIG=false` + `CR_GUARD_ENABLED=false` | `guard-off clean` → 201; `guard-off injection delivered` → **201** (guard bypassed) |
 | `fail-closed` | `CR_REQUIRE_AGENT_SIG=false` + per-agent policy `{"id":"dead","fail_closed":true,"providers":[{"provider":"custom","model":"m","base_url":"http://127.0.0.1:9","api_key_ref":"env:DEEPSEEK_API_KEY"}]}` (dead provider) | `fail-closed clean blocked` → 403; `fail-closed injection blocked` → 403 (any message blocked on provider failure) |
-| `blocking` | plain relay + `PATCH /agents/blocking` webhook `{"url":"$SINK/hooks/blocking","delivery_mode":"blocking","schema_template":"openai-compatible"}` | `blocking round-trip reply` → 200, body contains `ECHO` (needs `--sink`; CI runs the matrix behind `scripts/with-ci-echo-sink.sh`, which reuses a live `SINK_URL` or starts a runner-local `deploy/crier-ci-sink.py` and overrides `SINK_URL` to `http://127.0.0.1:<port>`, and fails closed with `sink unavailable: ...` before any deploy if the sink cannot be provided) |
+| `blocking` | plain relay + `PATCH /agents/blocking` webhook `{"url":"$SINK/hooks/blocking","delivery_mode":"blocking","schema_template":"openai-compatible"}` | `blocking round-trip reply` → 200, body contains `ECHO` (needs `--sink`; CI runs the matrix behind `scripts/with-ci-echo-sink.sh`, which reuses a live `SINK_URL` or starts a runner-local `deploy/crier-ci-sink.py` and overrides `SINK_URL` to `http://<advertise-host>:<port>` (`CI_SINK_ADVERTISE_HOST`, default `127.0.0.1`; CI sets it to the runner's tailnet/LAN address so the remote bunker container can reach the sink), and fails closed with `sink unavailable: ...` before any deploy if the sink cannot be provided) |
 
 Each cell registers its agent (`guard-on`/`guard-off`/`fail-closed`/`blocking`) with a fresh
 random 64-hex key via the matrix's `register()` helper. Matrix evidence uses
@@ -607,12 +610,17 @@ bash scripts/with-ci-echo-sink.sh -- bash scripts/bunker-matrix.sh \
 The wrapper (INT-CI-052) requires `SINK_URL`, reuses a sink whose `/health`
 answers, and otherwise starts the tracked `deploy/crier-ci-sink.py`
 on `0.0.0.0:<port>` for the duration of the matrix, rewrites `SINK_URL` to
-`http://127.0.0.1:<port>` for the wrapped matrix — both in the environment
+`http://<advertise-host>:<port>` for the wrapped matrix — both in the environment
 **and** in the matrix's `--sink` argv argument (the caller expands
 `"$SINK_URL"` before the wrapper starts, so an env-only rewrite never reaches
 the matrix, which reads `--sink` from argv; a non-local `SINK_URL` — e.g.
 an owner-hosted sink on a peer this runner cannot reach — is not an error, and
-no owner-hosted sink remains) — then cleans the sink up afterwards. The
+no owner-hosted sink remains). The advertise host is `CI_SINK_ADVERTISE_HOST`
+(INT-CI-052 R4), defaulting to `127.0.0.1` for local runs; CI resolves the
+runner's tailnet/LAN address (`tailscale ip -4`, falling back to `hostname -I`)
+and sets it, because the matrix client runs inside a container on the remote
+bunker host, where the runner's loopback is unreachable — loopback must never be
+assumed reachable from a remote container — then cleans the sink up afterwards. The
 wrapper owns the sink across signals: the matrix runs as a background child so
 INT/TERM kill both the child and the sink (exit 130/143), and the sink is
 started with `CRIER_CI_SINK_PDEATHSIG=1`, which makes it

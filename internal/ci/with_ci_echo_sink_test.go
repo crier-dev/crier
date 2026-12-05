@@ -69,6 +69,29 @@ func TestBunkerWorkflowRunsMatrixBehindEchoSinkWrapper(t *testing.T) {
 	}
 }
 
+// INT-CI-052 R4 (run 47505542532): the substituted sink runs on the CI runner,
+// but the matrix client runs INSIDE the crier container on the remote bunker
+// host — for that container, the runner's 127.0.0.1 is unreachable. The
+// workflow must therefore resolve a runner-reachable advertise host
+// (CI_SINK_ADVERTISE_HOST) and set the step-level SINK_URL from it.
+func TestBunkerWorkflowAdvertisesRunnerReachableSinkHost(t *testing.T) {
+	raw, err := os.ReadFile(repoPath(".github", "workflows", "bunker-e2e.yml"))
+	if err != nil {
+		t.Fatalf("read bunker workflow: %v", err)
+	}
+	src := string(raw)
+	for _, marker := range []string{
+		"CI_SINK_ADVERTISE_HOST",
+		"tailscale ip -4",
+		"hostname -I",
+		"SINK_URL: http://${{ steps.sinkhost.outputs.host }}:19012",
+	} {
+		if !strings.Contains(src, marker) {
+			t.Errorf("bunker-e2e.yml lost the runner-reachable sink marker %q", marker)
+		}
+	}
+}
+
 // The preflight's fail-closed vocabulary is part of the contract: the wrapper
 // and its selftest must keep printing the machine-readable
 // "sink unavailable: ..." token on every refusal path.
@@ -85,6 +108,17 @@ func TestEchoSinkWrapperKeepsMachineReadableRefusalToken(t *testing.T) {
 	// substitution marker so a future edit cannot silently drop the redirect.
 	if !strings.Contains(string(wrapper), "is not runner-local — substituting a runner-local sink") {
 		t.Error("scripts/with-ci-echo-sink.sh no longer substitutes a runner-local sink for a non-local SINK_URL")
+	}
+	// INT-CI-052 R4: the fallback must rewrite to the advertise host
+	// (CI_SINK_ADVERTISE_HOST, default loopback), not a hardcoded 127.0.0.1 —
+	// a remote bunker container cannot reach the runner's loopback.
+	for _, marker := range []string{
+		"CI_SINK_ADVERTISE_HOST",
+		`http://${advertise_host}:$port`,
+	} {
+		if !strings.Contains(string(wrapper), marker) {
+			t.Errorf("scripts/with-ci-echo-sink.sh lost the advertise-host marker %q", marker)
+		}
 	}
 	selftest, err := os.ReadFile(repoPath("scripts", "with-ci-echo-sink-selftest.sh"))
 	if err != nil {

@@ -253,5 +253,49 @@ sleep 0.5
 if health_once "$port_g"; then fail "g: port $port_g still answering after the SIGKILLed wrapper died"; fi
 pass "g: SIGKILL => wrapper killed; sink pid $pid_g reaped via parent-death binding, port silent"
 
+# ---------------------------------------------------------------------------
+# (h) CI_SINK_ADVERTISE_HOST set (INT-CI-052 R4) => the fallback rewrites
+#     SINK_URL and --sink argv to http://<advertise-host>:<port> (a real local
+#     address, the way CI advertises the sink for a remote bunker container),
+#     /health answers over that advertised URL, and the started sink pid is
+#     gone after a normal exit. The sink still binds 0.0.0.0.
+# ---------------------------------------------------------------------------
+port_h="$(free_port)"
+advertise_h="$(hostname -I 2>/dev/null | awk '{print $1}')"
+[ -n "$advertise_h" ] || fail "h: could not resolve a local advertise host via hostname -I"
+probe_h="/tmp/with-ci-selftest-h-probe.sh"
+cat >"$probe_h" <<'EOF'
+#!/usr/bin/env bash
+# Stand-in for scripts/bunker-matrix.sh: parse --sink from ARGV and print the
+# value it will actually dial (the way CI's remote container would).
+sink=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --sink) sink="$2"; shift 2 ;;
+        --sink=*) sink="${1#--sink=}"; shift ;;
+        *) shift ;;
+    esac
+done
+echo "PROBE_SAW_ARGV:$sink"
+curl -sf "$sink/health"
+EOF
+stderr_h="/tmp/with-ci-selftest-h.err"
+want_h="http://${advertise_h}:${port_h}"
+CI_SINK_ADVERTISE_HOST="$advertise_h" SINK_URL="http://192.0.2.1:$port_h" bash "$WRAPPER" -- \
+    bash "$probe_h" --sink "http://192.0.2.1:$port_h" \
+    >/tmp/with-ci-selftest-h.out 2>"$stderr_h"
+rc=$?
+[ "$rc" -eq 0 ] || fail "h: wrapper rc=$rc (want 0); stderr: $(cat "$stderr_h")"
+grep -q "PROBE_SAW_ARGV:$want_h" /tmp/with-ci-selftest-h.out \
+    || fail "h: probe did not see the advertised URL $want_h from argv (out: $(cat /tmp/with-ci-selftest-h.out))"
+grep -q '"status":"ok"' /tmp/with-ci-selftest-h.out \
+    || fail "h: health did not answer over the advertised URL $want_h (out: $(cat /tmp/with-ci-selftest-h.out))"
+pid_h="$(started_sink_pid "$stderr_h")"
+[ -n "$pid_h" ] || fail "h: could not read started sink pid from stderr: $(cat "$stderr_h")"
+if kill -0 "$pid_h" 2>/dev/null; then fail "h: started sink pid $pid_h still alive after exit"; fi
+sleep 0.5
+if health_once "$port_h"; then fail "h: port $port_h still answering after exit"; fi
+pass "h: CI_SINK_ADVERTISE_HOST=$advertise_h => probe parsed --sink from argv and saw $want_h, health answered, pid gone after exit"
+
 echo "with-ci-echo-sink-selftest: all arms passed"
 exit 0

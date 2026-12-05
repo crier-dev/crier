@@ -14,17 +14,24 @@
 #      owner-hosted sink on a peer this runner does not own, run 47502269937)
 #      — start the tracked deploy/crier-ci-sink.py on 0.0.0.0:<port> for the
 #      duration of the wrapped command and rewrite SINK_URL to
-#      http://127.0.0.1:<port> for the child, so it never depends on a
+#      http://<advertise-host>:<port> for the child, so it never depends on a
 #      peer/tailscale address. Afterwards always kill that one child.
 #   4. Genuine refusals fail closed with a "sink unavailable: ..." reason:
 #      https URLs (fallback is local-http only), an occupied port whose
 #      /health does not answer (a foreign process we refuse to touch), and
 #      a sink that fails to start or answer /health.
-#   5. The loopback rewrite is not env-only (INT-CI-052 R2): the workflow
+#   5. The substitution is not env-only (INT-CI-052 R2): the workflow
 #      caller expands "$SINK_URL" BEFORE this wrapper starts, and the wrapped
 #      matrix reads --sink from argv — so the wrapper also rebuilds its argv
-#      with every --sink value replaced by the loopback URL.
-#   6. The wrapper owns the started sink across signals: the wrapped command
+#      with every --sink value replaced by the advertise URL.
+#   6. The advertise host is CI_SINK_ADVERTISE_HOST (INT-CI-052 R4), which
+#      defaults to 127.0.0.1 for local runs and selftests. When the wrapped
+#      client runs INSIDE a remote container (the bunker matrix deploys to a
+#      container on the bunker host — run 47505542532), 127.0.0.1 is that
+#      container's loopback and the sink is unreachable: the caller must set
+#      CI_SINK_ADVERTISE_HOST to a runner (tailnet/LAN) address the remote
+#      container can reach. The sink still binds 0.0.0.0:<port>.
+#   7. The wrapper owns the started sink across signals: the wrapped command
 #      runs as a background child so INT/TERM traps are delivered promptly
 #      (bash otherwise defers them until the child returns), and the sink is
 #      started with CRIER_CI_SINK_PDEATHSIG=1 so a SIGKILL'd wrapper cannot
@@ -53,6 +60,12 @@ fail_sink() {
 
 SINK_URL="${SINK_URL:-}"
 [ -n "$SINK_URL" ] || fail_sink "SINK_URL is not set"
+
+# INT-CI-052 R4: the address the substituted sink is advertised at. Defaults to
+# loopback (local runs, selftests); CI sets it to a runner tailnet/LAN address
+# when the wrapped client runs inside a remote container that cannot reach the
+# runner's 127.0.0.1. The sink itself always binds 0.0.0.0:<port>.
+advertise_host="${CI_SINK_ADVERTISE_HOST:-127.0.0.1}"
 
 if [ "${1:-}" = "--" ]; then
     shift
@@ -168,7 +181,7 @@ is_local_host() {
 # peer, run 47502269937) is NOT an error: we substitute a runner-local sink on
 # the same port. Never require the peer to be reachable or local to start it.
 if ! is_local_host "$host"; then
-    echo "with-ci-echo-sink: $host:$port is not runner-local — substituting a runner-local sink on 127.0.0.1:$port" >&2
+    echo "with-ci-echo-sink: $host:$port is not runner-local — substituting a runner-local sink on ${advertise_host}:$port" >&2
 fi
 
 # --- 4. occupied-port refusal (never kill a foreign process) ---
@@ -189,18 +202,21 @@ if port_has_listener; then
     fail_sink "port $port is occupied but health did not answer; refusing to reuse a foreign process"
 fi
 
-# --- 5. rewrite SINK_URL to loopback, start the tracked sink, wait for /health ---
+# --- 5. rewrite SINK_URL to the advertise host, start the tracked sink, wait for /health ---
 # The child must never depend on the configured (dead or peer) URL: after the
-# sink is up on 0.0.0.0:<port>, SINK_URL points at 127.0.0.1:<port> and the
-# health probes below target the same loopback URL.
+# sink is up on 0.0.0.0:<port>, SINK_URL points at
+# http://<advertise-host>:<port> and the health probes below target the same
+# URL. advertise_host defaults to loopback; when the wrapped client runs inside
+# a remote container (bunker matrix), CI sets it to a runner address the
+# container can reach (127.0.0.1 inside the container is the container itself).
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 tracked_sink="$script_dir/../deploy/crier-ci-sink.py"
 [ -r "$tracked_sink" ] || fail_sink "tracked sink source missing at $tracked_sink"
 
 if is_local_host "$host"; then
-    echo "with-ci-echo-sink: substituting runner-local sink URL http://127.0.0.1:$port for the wrapped command" >&2
+    echo "with-ci-echo-sink: substituting runner-local sink URL http://${advertise_host}:$port for the wrapped command" >&2
 fi
-SINK_URL="http://127.0.0.1:$port"
+SINK_URL="http://${advertise_host}:$port"
 export SINK_URL
 health_url="${SINK_URL%/}/health"
 

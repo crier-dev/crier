@@ -83,6 +83,25 @@ jobs:
           fi
           bash scripts/bunker-isolation-gate.sh verify \
             --agent "$BUNKER_AGENT" --server "$BUNKER_SERVER" --mode "$BUNKER_NETWORK_MODE"
+      # INT-CI-052 R4: the echo sink the matrix falls back to runs on the CI
+      # runner, but the matrix client (crier container) runs on the remote
+      # bunker host — for it, the runner's 127.0.0.1 is unreachable (run
+      # 47505542532 failed exactly that way). Resolve an address the bunker
+      # container can reach (tailnet IP first, LAN address as fallback) and
+      # advertise the sink on it.
+      - name: Resolve runner-reachable sink host
+        id: sinkhost
+        run: |
+          host="$(tailscale ip -4 2>/dev/null | head -n1 || true)"
+          if [ -z "$host" ]; then
+            host="$(hostname -I 2>/dev/null | awk '{print $1}')"
+          fi
+          if [ -z "$host" ]; then
+            echo "::error::could not resolve a runner address for the echo sink"
+            exit 1
+          fi
+          echo "host=$host" >> "$GITHUB_OUTPUT"
+          echo "echo sink advertise host: $host"
       - name: Deploy container to bunker + run config-matrix battery
         # INT-CI-052: the blocking cell's sink is no longer allowed to be a
         # silent external dependency. The wrapper fails closed with a
@@ -90,6 +109,12 @@ jobs:
         # when SINK_URL is unset or its sink is unreachable and non-local, and
         # otherwise starts/health-checks a runner-local copy of the tracked
         # deploy/crier-ci-sink.py for the duration of the matrix run.
+        # Step-level SINK_URL overrides the job-level secret fallback with the
+        # resolved runner address so the remote container can reach the sink
+        # (127.0.0.1 would be the bunker container's own loopback).
+        env:
+          CI_SINK_ADVERTISE_HOST: ${{ steps.sinkhost.outputs.host }}
+          SINK_URL: http://${{ steps.sinkhost.outputs.host }}:19012
         run: |
           bash scripts/with-ci-echo-sink.sh -- \
             bash scripts/bunker-matrix.sh --host "$BUNKER_HOST" --port 30011 \
