@@ -84,8 +84,15 @@ jobs:
           bash scripts/bunker-isolation-gate.sh verify \
             --agent "$BUNKER_AGENT" --server "$BUNKER_SERVER" --mode "$BUNKER_NETWORK_MODE"
       - name: Deploy container to bunker + run config-matrix battery
+        # INT-CI-052: the blocking cell's sink is no longer allowed to be a
+        # silent external dependency. The wrapper fails closed with a
+        # machine-readable "sink unavailable: ..." reason before any deploy
+        # when SINK_URL is unset or its sink is unreachable and non-local, and
+        # otherwise starts/health-checks a runner-local copy of the tracked
+        # deploy/crier-ci-sink.py for the duration of the matrix run.
         run: |
-          bash scripts/bunker-matrix.sh --host "$BUNKER_HOST" --port 30011 \
+          bash scripts/with-ci-echo-sink.sh -- \
+            bash scripts/bunker-matrix.sh --host "$BUNKER_HOST" --port 30011 \
             --agent "$BUNKER_AGENT" --server "$BUNKER_SERVER" --sink "$SINK_URL"
       - name: Attach evidence
         if: always()

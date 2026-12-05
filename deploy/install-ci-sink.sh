@@ -8,7 +8,11 @@
 # this directory, so the restart policy has a reviewable home.
 #
 # Copies deploy/crier-ci-sink.service and the deploy/crier-ci-sink.service.d/
-# drop-in into ~/.config/systemd/user/, then reloads the user manager.
+# drop-in into ~/.config/systemd/user/, and installs the tracked sink source
+# deploy/crier-ci-sink.py to the unit's ExecStart target
+# (/home/kara/bin/crier-ci-sink.py) — INT-CI-052: the sink source is now
+# version-controlled, so the unit can no longer restart-loop on a script that
+# only exists on one machine. Then reloads the user manager.
 # Idempotent: re-running refreshes the copies and changes nothing that is
 # already correct.
 #
@@ -17,10 +21,6 @@
 # restart. Use `systemctl --user restart crier-ci-sink.service` only with an
 # owner decision in hand.
 #
-# The ExecStart target (/home/kara/bin/crier-ci-sink.py) still lives outside
-# this repository — see .coding-hermes/evidence/OPS-CRIER-004.md for that
-# residual.
-#
 # Docs: docs/operations.md §7.
 set -euo pipefail
 
@@ -28,13 +28,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 SINK="/home/kara/bin/crier-ci-sink.py"
 
-# Fail closed before installing a unit whose ExecStart cannot run: the unit would
-# restart-loop on a missing script, which is the exact shape this row fixes.
-if [ ! -r "$SINK" ]; then
-    echo "install-ci-sink: sink script missing at $SINK" >&2
-    exit 1
-fi
-
+install -Dm 0755 "$SCRIPT_DIR/crier-ci-sink.py" "$SINK"
 install -Dm 0644 "$SCRIPT_DIR/crier-ci-sink.service" "$UNIT_DIR/crier-ci-sink.service"
 install -Dm 0644 "$SCRIPT_DIR/crier-ci-sink.service.d/10-start-limit.conf" \
     "$UNIT_DIR/crier-ci-sink.service.d/10-start-limit.conf"

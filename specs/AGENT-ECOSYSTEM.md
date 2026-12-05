@@ -310,8 +310,9 @@ two named templates:
   (`{"model": "{{agent.model|default:deepseek-v4-flash}}", "messages": [{"role": "user",
   "content": "{{payload.text}}"}], "stream": false}`) and the reply is extracted from
   `choices.0.message.content`. Used by the bunker-matrix **blocking cell** (§6.2) against the
-  CI echo sink at `http://localhost:19012` (`~/bin/crier-ci-sink.py`,
-  systemd unit `crier-ci-sink.service`), which answers that contract with
+  CI echo sink at `SINK_URL` (source tracked at `deploy/crier-ci-sink.py`; the optional
+  systemd unit `crier-ci-sink.service` and the CI wrapper `scripts/with-ci-echo-sink.sh`
+  both run it), which answers that contract with
   `{"choices": [{"message": {"content": "ECHO: <text>"}}]}`.
 - `hermes-http-gateway` exists in the named registry (session-aware variant of
   openai-compatible) but is **not** used by the ecosystem stack; `custom_schema` (request
@@ -503,7 +504,7 @@ bunker runner** (`runs-on: [self-hosted, bunker]`) for the deploy/battery jobs a
 | Job | Runner | Needs | Triggers | What it does |
 |---|---|---|---|---|
 | `docker-image` | ubuntu-latest | — | **push only** (`if: github.event_name == 'push'`) | `docker build -t ghcr.io/crier-dev/crier:${{ github.sha }} -t ...:latest .`; login GHCR with `secrets.GITHUB_TOKEN`; push both tags (`permissions: packages: write`) |
-| `bunker-matrix` | [self-hosted, bunker] | `docker-image` | dispatch \| schedule \| push **and** docker-image success | `bash scripts/bunker-matrix.sh --host "$BUNKER_HOST" --port 30011 --agent "$BUNKER_AGENT" --server "$BUNKER_SERVER" --sink "$SINK_URL"`; env `DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}`, `EVIDENCE: /tmp/bunker-matrix-ci.jsonl` |
+| `bunker-matrix` | [self-hosted, bunker] | `docker-image` | dispatch \| schedule \| push **and** docker-image success | `bash scripts/with-ci-echo-sink.sh -- bash scripts/bunker-matrix.sh --host "$BUNKER_HOST" --port 30011 --agent "$BUNKER_AGENT" --server "$BUNKER_SERVER" --sink "$SINK_URL"`; env `DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}`, `EVIDENCE: /tmp/bunker-matrix-ci.jsonl` |
 | `ecosystem-battery` | [self-hosted, bunker] | — | **dispatch \| schedule only — never push** | `cd examples/agent-ecosystem && docker compose up -d --build && docker compose run --rm battery` with ports 28767/29002/29101/29102; captures evidence (below) |
 
 Both deploy jobs are gated by `if: always() && (...)` so a failed image build does not leave
@@ -523,7 +524,7 @@ the relay with a different env file:
 | `guard-on` | `CR_REQUIRE_AGENT_SIG=false` + `DEEPSEEK_API_KEY` + `CR_GUARD_DEFAULT_POLICY={"id":"default","providers":[{"provider":"deepseek","model":"deepseek-v4-flash","base_url":"https://api.deepseek.com/v1","api_key_ref":"env:DEEPSEEK_API_KEY"}]}` | `guard-on clean` → 201; `guard-on injection` → 403 `GUARD_BLOCKED` |
 | `guard-off` | `CR_REQUIRE_AGENT_SIG=false` + `CR_GUARD_ENABLED=false` | `guard-off clean` → 201; `guard-off injection delivered` → **201** (guard bypassed) |
 | `fail-closed` | `CR_REQUIRE_AGENT_SIG=false` + per-agent policy `{"id":"dead","fail_closed":true,"providers":[{"provider":"custom","model":"m","base_url":"http://127.0.0.1:9","api_key_ref":"env:DEEPSEEK_API_KEY"}]}` (dead provider) | `fail-closed clean blocked` → 403; `fail-closed injection blocked` → 403 (any message blocked on provider failure) |
-| `blocking` | plain relay + `PATCH /agents/blocking` webhook `{"url":"$SINK/hooks/blocking","delivery_mode":"blocking","schema_template":"openai-compatible"}` | `blocking round-trip reply` → 200, body contains `ECHO` (needs `--sink`; CI passes the durable echo sink `http://localhost:19012`) |
+| `blocking` | plain relay + `PATCH /agents/blocking` webhook `{"url":"$SINK/hooks/blocking","delivery_mode":"blocking","schema_template":"openai-compatible"}` | `blocking round-trip reply` → 200, body contains `ECHO` (needs `--sink`; CI runs the matrix behind `scripts/with-ci-echo-sink.sh`, which reuses a live sink or starts a runner-local `deploy/crier-ci-sink.py`, and fails closed with `sink unavailable: ...` before any deploy if the sink cannot be provided) |
 
 Each cell registers its agent (`guard-on`/`guard-off`/`fail-closed`/`blocking`) with a fresh
 random 64-hex key via the matrix's `register()` helper. Matrix evidence uses
@@ -595,10 +596,17 @@ local Docker build/save support, rootless Docker on the agent, SSH/SCP image tra
 load, and a reachable host port. The harness does not provision any of these. Copy-paste shape:
 
 ```bash
-bash scripts/bunker-matrix.sh \
+bash scripts/with-ci-echo-sink.sh -- bash scripts/bunker-matrix.sh \
   --agent "$BUNKER_AGENT" --server "$BUNKER_SERVER" \
   --host "$BUNKER_HOST" --port 30011 --sink "$SINK_URL"
 ```
+
+The wrapper (INT-CI-052) requires `SINK_URL`, reuses a sink whose `/health`
+answers, and — for local hosts only — starts the tracked `deploy/crier-ci-sink.py`
+on `0.0.0.0:<port>` for the duration of the matrix, cleaning it up afterwards.
+Any refusal (unset `SINK_URL`, https URL, occupied port with no `/health`,
+non-local unreachable host) prints a machine-readable
+`sink unavailable: ...` reason and exits nonzero **before** any deployment.
 
 The underlying deploy helper remains directly usable:
 

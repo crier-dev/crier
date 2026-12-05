@@ -1,0 +1,86 @@
+package ci_test
+
+import (
+	"os"
+	"strings"
+	"testing"
+
+	"gopkg.in/yaml.v3"
+)
+
+// INT-CI-052: the blocking cell's echo sink must not be a silent external
+// dependency again. The bunker-matrix job's battery step is required to run
+// behind scripts/with-ci-echo-sink.sh, which fails closed with a
+// machine-readable "sink unavailable: ..." reason before any deploy when
+// SINK_URL is unset or its sink is unreachable and non-local, and otherwise
+// starts/health-checks a runner-local copy of deploy/crier-ci-sink.py. This
+// contract pins the workflow to that wrapper (and to the matrix arguments it
+// wraps) so a future edit cannot silently remove the preflight.
+func TestBunkerWorkflowRunsMatrixBehindEchoSinkWrapper(t *testing.T) {
+	raw, err := os.ReadFile(repoPath(".github", "workflows", "bunker-e2e.yml"))
+	if err != nil {
+		t.Fatalf("read bunker workflow: %v", err)
+	}
+	var workflow struct {
+		Jobs map[string]struct {
+			Steps []struct {
+				Name string `yaml:"name"`
+				Run  string `yaml:"run"`
+			} `yaml:"steps"`
+		} `yaml:"jobs"`
+	}
+	if err := yaml.Unmarshal(raw, &workflow); err != nil {
+		t.Fatalf("parse bunker workflow: %v", err)
+	}
+	job, ok := workflow.Jobs["bunker-matrix"]
+	if !ok {
+		t.Fatal("bunker-e2e.yml has no bunker-matrix job")
+	}
+
+	var battery *string
+	for i, step := range job.Steps {
+		if strings.Contains(step.Run, "bunker-matrix.sh") {
+			battery = &job.Steps[i].Run
+			break
+		}
+	}
+	if battery == nil {
+		t.Fatal("bunker-matrix job has no step invoking scripts/bunker-matrix.sh")
+	}
+
+	if !strings.Contains(*battery, "scripts/with-ci-echo-sink.sh") {
+		t.Errorf("matrix battery step no longer runs behind the sink preflight wrapper (INT-CI-052):\n%s", *battery)
+	}
+	// All original matrix arguments must survive the wrapping.
+	for _, arg := range []string{
+		`--host "$BUNKER_HOST"`,
+		"--port 30011",
+		`--agent "$BUNKER_AGENT"`,
+		`--server "$BUNKER_SERVER"`,
+		`--sink "$SINK_URL"`,
+	} {
+		if !strings.Contains(*battery, arg) {
+			t.Errorf("matrix battery step lost argument %q after wrapping:\n%s", arg, *battery)
+		}
+	}
+}
+
+// The preflight's fail-closed vocabulary is part of the contract: the wrapper
+// and its selftest must keep printing the machine-readable
+// "sink unavailable: ..." token on every refusal path.
+func TestEchoSinkWrapperKeepsMachineReadableRefusalToken(t *testing.T) {
+	wrapper, err := os.ReadFile(repoPath("scripts", "with-ci-echo-sink.sh"))
+	if err != nil {
+		t.Fatalf("read wrapper: %v", err)
+	}
+	if !strings.Contains(string(wrapper), "sink unavailable:") {
+		t.Error("scripts/with-ci-echo-sink.sh no longer emits the machine-readable 'sink unavailable:' refusal token")
+	}
+	selftest, err := os.ReadFile(repoPath("scripts", "with-ci-echo-sink-selftest.sh"))
+	if err != nil {
+		t.Fatalf("read selftest: %v", err)
+	}
+	if !strings.Contains(string(selftest), "sink unavailable") {
+		t.Error("scripts/with-ci-echo-sink-selftest.sh no longer asserts the 'sink unavailable' refusal token")
+	}
+}

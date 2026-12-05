@@ -460,7 +460,7 @@ self-hosted bunker runner for deploy/battery jobs and `ubuntu-latest` for the im
 | Job | Runner | Needs | Triggers | What it does |
 |---|---|---|---|---|
 | `docker-image` | ubuntu-latest | — | **push only** | `docker build -t ghcr.io/crier-dev/crier:${{ github.sha }} -t ...:latest .`; login GHCR with `secrets.GITHUB_TOKEN`; push both tags |
-| `bunker-matrix` | [self-hosted, bunker] | `docker-image` | dispatch \| schedule \| push **and** docker-image success | `bash scripts/bunker-matrix.sh --host localhost --port 30011 --agent crier-lab --sink http://localhost:19012`; env `DEEPSEEK_API_KEY` + `EVIDENCE=/tmp/bunker-matrix-ci.jsonl` |
+| `bunker-matrix` | [self-hosted, bunker] | `docker-image` | dispatch \| schedule \| push **and** docker-image success | `bash scripts/with-ci-echo-sink.sh -- bash scripts/bunker-matrix.sh --host localhost --port 30011 --agent crier-lab --sink "$SINK_URL"` (the wrapper health-checks the sink and starts a runner-local echo sink if needed); env `DEEPSEEK_API_KEY` + `EVIDENCE=/tmp/bunker-matrix-ci.jsonl` |
 | `ecosystem-battery` | [self-hosted, bunker] | — | **dispatch \| schedule only — never push** | `cd examples/agent-ecosystem && docker compose up -d --build && docker compose --profile battery run --rm battery` with ports `28767/29002/29101/29102`; the profiled `run` builds the battery image on demand (the profiled service is deliberately not built by `up`) and runs it once without recreating crier; evidence captured after (below) |
 
 Both deploy jobs are gated (`if: always() && ...`) so a failed image build does not leave
@@ -473,10 +473,14 @@ intermediate commit is waste, the nightly + manual triggers cover it.
   (image + matrix only), `schedule` — cron `30 6 * * *` (nightly 06:30 UTC, all jobs).
 - **Ports**: the matrix relay deploys to `bunker-server:30011` (inside crier-lab's
   30000–30099 range); its blocking cell needs a live echo sink answering the
-  `openai-compatible` contract at `http://localhost:19012` (systemd unit
-  `crier-ci-sink.service` on the control node — do not substitute
+  `openai-compatible` contract at `SINK_URL`. The workflow runs the matrix behind
+  `scripts/with-ci-echo-sink.sh` (INT-CI-052): if the sink answers `/health` it is reused;
+  otherwise the wrapper starts a runner-local copy of the tracked `deploy/crier-ci-sink.py`
+  for the duration of the run and kills it afterwards. A `SINK_URL` that is unset, https, an
+  occupied port with no `/health`, or a non-local unreachable host fails closed with a
+  machine-readable `sink unavailable: ...` reason **before** any container deploy — do not substitute
   `examples/agent-ecosystem/sink/echo_sink.py`, it replies `{"reply": ...}` which the matrix's
-  `choices.0.message.content` extraction cannot read). The ecosystem battery uses
+  `choices.0.message.content` extraction cannot read. The ecosystem battery uses
   `28767/29002/29101/29102` — deliberately outside both the local and bunker-agent ranges.
 - **Concurrency**: `group: bunker-e2e`, `cancel-in-progress: true` — the matrix deploys to
   the *same* agent/port and shares `/tmp` state on the runner; parallel runs clobber each
