@@ -15,7 +15,7 @@ procedure, the gate requirements and the publish step are in
 
 ## [0.7.0] - 2026-11-17
 
-Range: `v0.6.1`..`v0.7.0` — 7 `feat`, 39 `fix`, 5 `perf`; the rest are
+Range: `v0.6.1`..`v0.7.0` — 7 `feat`, 40 `fix`, 5 `perf`; the rest are
 `chore`, `docs`, `board`, `foreman`, `test`, `dogfood`, `qa`, `audit`, `ops`,
 `ci` and release bookkeeping. No total commit count is stated on purpose: it
 changes with every commit pushed after this section is written, so re-derive
@@ -65,6 +65,8 @@ change in the range is one of the fixes or measurements below.
 
 ### Fixed
 
+- **Echo sink dependency** (`ef850aa3`). Replaces the undeclared `requests`
+  dependency with Python's standard-library `urllib`.
 - **Mesh frame reader attach (QA-CRIER-57, `42f193ca`, `615169b9`).** The frame
   reader is attached BEFORE the listener accepts immediate writes, so a client
   that writes on connect cannot have its first frame dropped; the rework
