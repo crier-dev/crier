@@ -5124,3 +5124,23 @@ tasks:
   status: complete
   created_at: '2026-12-05T02:58:32.016644+00:00'
   completed_at: '2026-12-05T04:00:51.472195+00:00'
+- id: INT-CI-052
+  title: runner-reachable CI echo sink for the remote bunker matrix
+  criteria:
+  - 'PROOF: test -f deploy/crier-ci-sink.py; test -f scripts/with-ci-echo-sink.sh;
+    bash -n scripts/with-ci-echo-sink.sh; bash scripts/with-ci-echo-sink-selftest.sh;
+    go test ./internal/ci -count=1; grep -q ''with-ci-echo-sink.sh'' .github/workflows/bunker-e2e.yml;
+    grep -q ''substituting a runner-local sink'' scripts/with-ci-echo-sink.sh; grep
+    -q ''CI_SINK_ADVERTISE_HOST'' scripts/with-ci-echo-sink.sh; grep -q ''PROBE_SAW_ARGV''
+    scripts/with-ci-echo-sink-selftest.sh; grep -q ''steps.sinkhost.outputs.host''
+    .github/workflows/bunker-e2e.yml; grep -q ''CRIER_CI_SINK_PDEATHSIG=1'' scripts/with-ci-echo-sink.sh;
+    grep -q ''PR_SET_PDEATHSIG'' deploy/crier-ci-sink.py FAILIF: the bunker matrix
+    step can run without the wrapper; the wrapper advertises the sink only on the
+    runner loopback when the matrix client runs in a remote container; the wrapper
+    rewrites SINK_URL only in the environment and the matrix --sink argv still carries
+    the dead peer URL; a sink started by the wrapper survives normal exit, SIGTERM,
+    or SIGKILL; the selftest checks only the environment rather than the --sink argv
+    seam'
+  status: complete
+  created_at: '2026-12-05T09:59:59.016558+00:00'
+  completed_at: '2026-12-05T10:20:45.920217+00:00'
