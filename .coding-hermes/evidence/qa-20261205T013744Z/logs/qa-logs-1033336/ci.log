@@ -1,0 +1,552 @@
+QA-6 hygiene: removed stale agent-workspace venv (/home/bunker-fd79f30a/qa-crier/.venv) before act replay
+time="2026-12-05T01:12:59Z" level=info msg="Using docker host 'unix:///run/bunker/fd79f30a/docker.sock', and daemon socket 'unix:///run/bunker/fd79f30a/docker.sock'"
+[bunker-e2e/Build & publish image (ghcr)           ] ⭐ Run Set up job
+[CI/Whole-board validation (fail closed)           ] ⭐ Run Set up job
+[CI/Whole-board validation (fail closed)           ] 🚀  Start image=catthehacker/ubuntu:act-latest
+[bunker-e2e/Build & publish image (ghcr)           ] 🚀  Start image=catthehacker/ubuntu:act-latest
+[CI/Build & Test                                   ] ⭐ Run Set up job
+[CI/Build & Test                                   ] 🚀  Start image=catthehacker/ubuntu:act-latest
+[pages/deploy                                      ] ⭐ Run Set up job
+[pages/deploy                                      ] 🚀  Start image=catthehacker/ubuntu:act-latest
+[bunker-e2e/Build & publish image (ghcr)           ]   🐳  docker pull image=catthehacker/ubuntu:act-latest platform= username= forcePull=true
+[CI/Whole-board validation (fail closed)           ]   🐳  docker pull image=catthehacker/ubuntu:act-latest platform= username= forcePull=true
+[pages/deploy                                      ]   🐳  docker pull image=catthehacker/ubuntu:act-latest platform= username= forcePull=true
+[CI/Build & Test                                   ]   🐳  docker pull image=catthehacker/ubuntu:act-latest platform= username= forcePull=true
+[CI/Build & Test                                   ]   🐳  docker create image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[bunker-e2e/Build & publish image (ghcr)           ]   🐳  docker create image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[CI/Whole-board validation (fail closed)           ]   🐳  docker create image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[pages/deploy                                      ]   🐳  docker create image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[CI/Build & Test                                   ]   🐳  docker run image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[pages/deploy                                      ]   🐳  docker run image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[bunker-e2e/Build & publish image (ghcr)           ]   🐳  docker run image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[CI/Whole-board validation (fail closed)           ]   🐳  docker run image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[bunker-e2e/Build & publish image (ghcr)           ]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[CI/Whole-board validation (fail closed)           ]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[CI/Build & Test                                   ]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[pages/deploy                                      ]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[pages/deploy                                      ]   ✅  Success - Set up job
+[CI/Whole-board validation (fail closed)           ]   ✅  Success - Set up job
+[CI/Build & Test                                   ]   ✅  Success - Set up job
+[bunker-e2e/Build & publish image (ghcr)           ]   ✅  Success - Set up job
+[pages/deploy                                      ]   ☁  git clone 'https://github.com/actions/configure-pages' # ref=v6
+[CI/Whole-board validation (fail closed)           ]   ☁  git clone 'https://github.com/actions/setup-go' # ref=v6
+[CI/Build & Test                                   ]   ☁  git clone 'https://github.com/actions/setup-go' # ref=v6
+[bunker-e2e/Build & publish image (ghcr)           ] ⭐ Run Main actions/checkout@v5
+[bunker-e2e/Build & publish image (ghcr)           ]   🐳  docker cp src=/home/bunker-fd79f30a/qa-crier/. dst=/home/bunker-fd79f30a/qa-crier
+[bunker-e2e/Build & publish image (ghcr)           ]   ✅  Success - Main actions/checkout@v5 [2.743059496s]
+[bunker-e2e/Build & publish image (ghcr)           ] ⭐ Run Main Build image
+[bunker-e2e/Build & publish image (ghcr)           ]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/1] user= workdir=
+[bunker-e2e/Build & publish image (ghcr)           ]   | #0 building with "default" instance using docker driver
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #1 [internal] load build definition from Dockerfile
+[bunker-e2e/Build & publish image (ghcr)           ]   | #1 transferring dockerfile: 1.75kB done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #1 DONE 0.1s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #2 [internal] load metadata for docker.io/library/alpine:3.21
+[bunker-e2e/Build & publish image (ghcr)           ]   | #2 DONE 0.0s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #3 [internal] load metadata for docker.io/library/golang:1.26.11-alpine
+[bunker-e2e/Build & publish image (ghcr)           ]   | #3 DONE 0.0s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #4 [internal] load .dockerignore
+[bunker-e2e/Build & publish image (ghcr)           ]   | #4 transferring context: 2B done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #4 DONE 0.0s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #5 [stage-1 1/3] FROM docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+[bunker-e2e/Build & publish image (ghcr)           ]   | #5 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab 0.0s done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #5 DONE 0.1s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #6 [build 1/7] FROM docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+[bunker-e2e/Build & publish image (ghcr)           ]   | #6 resolve docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab 0.0s done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #6 DONE 0.2s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 [build 2/7] RUN apk add --no-cache git ca-certificates
+[pages/deploy                                      ]   ☁  git clone 'https://github.com/actions/upload-pages-artifact' # ref=v3
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.075 ( 1/12) Installing brotli-libs (1.2.1-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.100 ( 2/12) Installing c-ares (1.34.9-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.110 ( 3/12) Installing libunistring (1.4.2-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.138 ( 4/12) Installing libidn2 (2.3.8-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.149 ( 5/12) Installing nghttp2-libs (1.70.0-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.161 ( 6/12) Installing libpsl (0.21.5-r3)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.171 ( 7/12) Installing zstd-libs (1.6.0-r1)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.208 ( 8/12) Installing libcurl (8.23.0-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.225 ( 9/12) Installing libexpat (2.11.0-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.239 (10/12) Installing pcre2 (10.49-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.262 (11/12) Installing git (2.54.1-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.400 (12/12) Installing git-init-template (2.54.1-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.408 Executing busybox-1.37.0-r31.trigger
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 1.419 OK: 20.6 MiB in 29 packages
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 ...
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #8 [stage-1 2/3] RUN apk add --no-cache ca-certificates tzdata
+[bunker-e2e/Build & publish image (ghcr)           ]   | #8 0.341 fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/APKINDEX.tar.gz
+[bunker-e2e/Build & publish image (ghcr)           ]   | #8 0.522 fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/community/x86_64/APKINDEX.tar.gz
+[bunker-e2e/Build & publish image (ghcr)           ]   | #8 1.111 (1/2) Installing ca-certificates (20261020-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #8 1.188 (2/2) Installing tzdata (2026f-r0)
+[bunker-e2e/Build & publish image (ghcr)           ]   | #8 1.252 Executing busybox-1.37.0-r14.trigger
+[bunker-e2e/Build & publish image (ghcr)           ]   | #8 1.261 Executing ca-certificates-20261020-r0.trigger
+[bunker-e2e/Build & publish image (ghcr)           ]   | #8 1.329 OK: 8 MiB in 17 packages
+[bunker-e2e/Build & publish image (ghcr)           ]   | #8 DONE 2.0s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 [build 2/7] RUN apk add --no-cache git ca-certificates
+[bunker-e2e/Build & publish image (ghcr)           ]   | #7 DONE 2.0s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #9 [internal] load build context
+[bunker-e2e/Build & publish image (ghcr)           ]   | #9 transferring context: 170.11MB 2.1s done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #9 DONE 2.2s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #10 [build 3/7] WORKDIR /src
+[bunker-e2e/Build & publish image (ghcr)           ]   | #10 DONE 0.1s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #11 [build 4/7] COPY go.mod go.sum ./
+[bunker-e2e/Build & publish image (ghcr)           ]   | #11 DONE 0.1s
+[pages/deploy                                      ] ⭐ Run Pre Upload artifact
+[pages/deploy                                      ]   ☁  git clone 'https://github.com/actions/upload-artifact' # ref=v4
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #12 [build 5/7] RUN go mod download
+[bunker-e2e/Build & publish image (ghcr)           ]   | #12 DONE 6.2s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #13 [build 6/7] COPY . .
+[bunker-e2e/Build & publish image (ghcr)           ]   | #13 DONE 1.0s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #14 [build 7/7] RUN set -eux;     git config --global --add safe.directory /src;     V="$(git describe --tags --always --dirty 2>/dev/null || echo dev)";     C="$(git rev-parse HEAD 2>/dev/null || echo unknown)";     T="$(date -u +%Y-%m-%dT%H:%M:%SZ)";     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/crier-dev/crier/internal/buildinfo.Version=${V} -X github.com/crier-dev/crier/internal/buildinfo.Commit=${C} -X github.com/crier-dev/crier/internal/buildinfo.BuildTime=${T}" -o /bin/crier ./cmd/server
+[bunker-e2e/Build & publish image (ghcr)           ]   | #14 0.182 + git config --global --add safe.directory /src
+[bunker-e2e/Build & publish image (ghcr)           ]   | #14 0.188 + git describe --tags --always --dirty
+[bunker-e2e/Build & publish image (ghcr)           ]   | #14 0.582 + V=d3e5459
+[bunker-e2e/Build & publish image (ghcr)           ]   | #14 0.582 + git rev-parse HEAD
+[bunker-e2e/Build & publish image (ghcr)           ]   | #14 0.584 + C=d3e54590ab20ad0f2b67aa25a83ca49df4acfc93
+[bunker-e2e/Build & publish image (ghcr)           ]   | #14 0.584 + date -u '+%Y-%m-%dT%H:%M:%SZ'
+[bunker-e2e/Build & publish image (ghcr)           ]   | #14 0.584 + T=2026-12-05T01:13:53Z
+[bunker-e2e/Build & publish image (ghcr)           ]   | #14 0.584 + CGO_ENABLED=0 go build -trimpath '-ldflags=-s -w -X github.com/crier-dev/crier/internal/buildinfo.Version=d3e5459 -X github.com/crier-dev/crier/internal/buildinfo.Commit=d3e54590ab20ad0f2b67aa25a83ca49df4acfc93 -X github.com/crier-dev/crier/internal/buildinfo.BuildTime=2026-12-05T01:13:53Z' -o /bin/crier ./cmd/server
+[CI/Whole-board validation (fail closed)           ]   ☁  git clone 'https://github.com/actions/checkout' # ref=v5
+[CI/Build & Test                                   ] 🧪  Matrix: map[go-version:1.26.11]
+[CI/Build & Test                                   ] ⭐ Run Main Checkout
+[CI/Build & Test                                   ]   🐳  docker cp src=/home/bunker-fd79f30a/qa-crier/. dst=/home/bunker-fd79f30a/qa-crier
+[CI/Build & Test                                   ]   ✅  Success - Main Checkout [5.811316439s]
+[CI/Build & Test                                   ] ⭐ Run Main Set up Go 1.26.11
+[CI/Build & Test                                   ]   🐳  docker cp src=/home/bunker-fd79f30a/.cache/act/actions-setup-go@v6/ dst=/var/run/act/actions/actions-setup-go@v6/
+[CI/Build & Test                                   ]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-setup-go@v6/dist/setup/index.js] user= workdir=
+[CI/Build & Test                                   ]   | Setup go version spec 1.26.11
+[CI/Build & Test                                   ]   | Attempting to download 1.26.11...
+[CI/Build & Test                                   ]   | matching 1.26.11...
+[CI/Build & Test                                   ]   | Acquiring 1.26.11 from https://github.com/actions/go-versions/releases/download/1.26.11-42945178835/go-1.26.11-linux-x64.tar.gz
+[CI/Build & Test                                   ]   | Extracting Go...
+[CI/Build & Test                                   ]   | [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /tmp/9cf0669a-ff10-4923-983e-978a999d1873 -f /tmp/78f38b4f-ef33-4931-bf9f-31d08d8d9554
+[pages/deploy                                      ]   ✅  Success - Pre Upload artifact [38.122157653s]
+[pages/deploy                                      ]   ☁  git clone 'https://github.com/actions/deploy-pages' # ref=v5
+[CI/Build & Test                                   ]   | Successfully extracted go to /tmp/9cf0669a-ff10-4923-983e-978a999d1873
+[CI/Build & Test                                   ]   | Adding to the cache ...
+[CI/Whole-board validation (fail closed)           ] ⭐ Run Main Checkout
+[CI/Whole-board validation (fail closed)           ]   🐳  docker cp src=/home/bunker-fd79f30a/qa-crier/. dst=/home/bunker-fd79f30a/qa-crier
+[CI/Whole-board validation (fail closed)           ]   ✅  Success - Main Checkout [3.206026517s]
+[CI/Whole-board validation (fail closed)           ] ⭐ Run Main Set up Go
+[CI/Whole-board validation (fail closed)           ]   🐳  docker cp src=/home/bunker-fd79f30a/.cache/act/actions-setup-go@v6/ dst=/var/run/act/actions/actions-setup-go@v6/
+[CI/Whole-board validation (fail closed)           ]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-setup-go@v6/dist/setup/index.js] user= workdir=
+[CI/Whole-board validation (fail closed)           ]   | Setup go version spec 1.26.11
+[CI/Whole-board validation (fail closed)           ]   | Attempting to download 1.26.11...
+[CI/Whole-board validation (fail closed)           ]   | matching 1.26.11...
+[CI/Whole-board validation (fail closed)           ]   | Acquiring 1.26.11 from https://github.com/actions/go-versions/releases/download/1.26.11-42945178835/go-1.26.11-linux-x64.tar.gz
+[CI/Whole-board validation (fail closed)           ]   | Extracting Go...
+[CI/Whole-board validation (fail closed)           ]   | [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /tmp/addc8bbd-8eac-4994-a0b9-9c0b1768abca -f /tmp/641c053a-d235-4c90-ac19-e79088c42602
+[CI/Whole-board validation (fail closed)           ]   | Successfully extracted go to /tmp/addc8bbd-8eac-4994-a0b9-9c0b1768abca
+[CI/Whole-board validation (fail closed)           ]   | Adding to the cache ...
+[CI/Build & Test                                   ]   | ENOENT: no such file or directory, copyfile '/tmp/9cf0669a-ff10-4923-983e-978a999d1873/src/go/printer/printer.go' -> '/opt/hostedtoolcache/go/1.26.11/x64/src/go/printer/printer.go'
+[CI/Build & Test                                   ]   | Falling back to download directly from Go
+[CI/Build & Test                                   ]   | Install from dist
+[CI/Build & Test                                   ]   | Acquiring go1.26.11 from https://go.dev/dl/go1.26.11.linux-amd64.tar.gz
+[CI/Build & Test                                   ]   | Extracting Go...
+[CI/Build & Test                                   ]   | [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /tmp/73b65c64-4ea3-486d-96fe-946e2b606438 -f /tmp/bcb8a695-5170-4d65-b922-13bfceab338a
+[pages/deploy                                      ]   ☁  git clone 'https://github.com/actions/deploy-pages' # ref=v5
+[pages/deploy                                      ]   ☁  git clone 'https://github.com/actions/deploy-pages' # ref=v5
+[pages/deploy                                      ] ⭐ Run Main actions/checkout@v5
+[pages/deploy                                      ]   🐳  docker cp src=/home/bunker-fd79f30a/qa-crier/. dst=/home/bunker-fd79f30a/qa-crier
+[CI/Build & Test                                   ]   | Successfully extracted go to /tmp/73b65c64-4ea3-486d-96fe-946e2b606438
+[CI/Build & Test                                   ]   | Adding to the cache ...
+[bunker-e2e/Build & publish image (ghcr)           ]   | #14 DONE 56.1s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #15 [stage-1 3/3] COPY --from=build /bin/crier /usr/local/bin/crier
+[bunker-e2e/Build & publish image (ghcr)           ]   | #15 DONE 0.2s
+[bunker-e2e/Build & publish image (ghcr)           ]   | 
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 exporting to image
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 exporting layers
+[pages/deploy                                      ]   ✅  Success - Main actions/checkout@v5 [3.455360402s]
+[pages/deploy                                      ] ⭐ Run Main Assemble site
+[pages/deploy                                      ]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/1] user= workdir=
+[pages/deploy                                      ]   ✅  Success - Main Assemble site [143.709713ms]
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 exporting layers 1.9s done
+[pages/deploy                                      ] ⭐ Run Main Setup Pages
+[pages/deploy                                      ]   🐳  docker cp src=/home/bunker-fd79f30a/.cache/act/actions-configure-pages@v6/ dst=/var/run/act/actions/actions-configure-pages@v6/
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 exporting manifest sha256:d8bde4cb57ec46f54c366bfd7c8e314116506fbbf560009ba218b682dd505f6f 0.0s done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 exporting config sha256:f02a4d9f37fc8bbd9b3ff3b7ed400f6004ef8e82fdadb79b747ae90853e97810 done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 exporting attestation manifest sha256:cf5bdaaa52ddf1fbc7545b674a84d7b9ff2fdcdd84a2f2a80c25837d3a06d335 0.0s done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 exporting manifest list sha256:29b1692d28f660e9fd75e89b502480aac23bcec774df8b3f5e4eabfed441b4a7 done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 naming to ghcr.io/crier-dev/crier:d3e54590ab20ad0f2b67aa25a83ca49df4acfc93 done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 unpacking to ghcr.io/crier-dev/crier:d3e54590ab20ad0f2b67aa25a83ca49df4acfc93
+[pages/deploy                                      ]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-configure-pages@v6/dist/index.js] user= workdir=
+[pages/deploy                                      ]   ❗  ::error title=Error,file=/run/act/actions/actions-configure-pages@v6/node_modules/@actions/github/lib/internal/utils.js,line=40,col=1::Get Pages site failed. Please verify that the repository has Pages enabled and configured to build using GitHub Actions, or consider exploring the `enablement` parameter for this action. Error: Parameter token or opts.auth is required
+[pages/deploy                                      ]   ❗  ::error::Error: Parameter token or opts.auth is required
+[pages/deploy                                      ]   ❌  Failure - Main Setup Pages [551.56374ms]
+[pages/deploy                                      ] exitcode '1': failure
+[pages/deploy                                      ] ⭐ Run Complete job
+[pages/deploy                                      ]   ✅  Success - Complete job
+[pages/deploy                                      ] 🏁  Job failed
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 unpacking to ghcr.io/crier-dev/crier:d3e54590ab20ad0f2b67aa25a83ca49df4acfc93 1.1s done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 naming to ghcr.io/crier-dev/crier:latest done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 unpacking to ghcr.io/crier-dev/crier:latest done
+[bunker-e2e/Build & publish image (ghcr)           ]   | #16 DONE 3.2s
+[bunker-e2e/Build & publish image (ghcr)           ]   ✅  Success - Main Build image [1m9.860366948s]
+[bunker-e2e/Build & publish image (ghcr)           ] ⭐ Run Main Login to GHCR
+[bunker-e2e/Build & publish image (ghcr)           ]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/2] user= workdir=
+[bunker-e2e/Build & publish image (ghcr)           ]   | password is empty
+[bunker-e2e/Build & publish image (ghcr)           ]   ❌  Failure - Main Login to GHCR [155.134052ms]
+[bunker-e2e/Build & publish image (ghcr)           ] exitcode '1': failure
+[bunker-e2e/Build & publish image (ghcr)           ] ⭐ Run Complete job
+[bunker-e2e/Build & publish image (ghcr)           ]   ✅  Success - Complete job
+[bunker-e2e/Build & publish image (ghcr)           ] 🏁  Job failed
+[CI/Whole-board validation (fail closed)           ]   | Successfully cached go to /opt/hostedtoolcache/go/1.26.11/x64
+[CI/Whole-board validation (fail closed)           ]   | Added go to the path
+[CI/Whole-board validation (fail closed)           ]   | Successfully set up Go version 1.26.11
+[CI/Whole-board validation (fail closed)           ]   ❓  ::debug::which go ::
+[CI/Whole-board validation (fail closed)           ]   | /bin/sh: 1: version: not found
+[CI/Whole-board validation (fail closed)           ]   ❗  ::error::Command failed:  version%0A/bin/sh: 1: version: not found%0A
+[CI/Whole-board validation (fail closed)           ]   ❌  Failure - Main Set up Go [25.250188637s]
+[CI/Whole-board validation (fail closed)           ]   ⚙  ::set-env:: GOTOOLCHAIN=local
+[CI/Whole-board validation (fail closed)           ]   ⚙  ::add-path:: /opt/hostedtoolcache/go/1.26.11/x64/bin
+[CI/Whole-board validation (fail closed)           ] exitcode '1': failure
+[CI/Whole-board validation (fail closed)           ] ⭐ Run Complete job
+[CI/Whole-board validation (fail closed)           ]   ✅  Success - Complete job
+[CI/Whole-board validation (fail closed)           ] 🏁  Job failed
+[CI/Build & Test                                   ]   | Successfully cached go to /opt/hostedtoolcache/go/1.26.11/x64
+[CI/Build & Test                                   ]   | Added go to the path
+[CI/Build & Test                                   ]   | Successfully set up Go version 1.26.11
+[CI/Build & Test                                   ]   | [command]/opt/hostedtoolcache/go/1.26.11/x64/bin/go env GOMODCACHE
+[CI/Build & Test                                   ]   | [command]/opt/hostedtoolcache/go/1.26.11/x64/bin/go env GOCACHE
+[CI/Build & Test                                   ]   | /root/go/pkg/mod
+[CI/Build & Test                                   ]   | /root/.cache/go-build
+[CI/Build & Test                                   ]   | Cache is not found
+[CI/Build & Test                                   ]   ❓ add-matcher /run/act/actions/actions-setup-go@v6/matchers.json
+[CI/Build & Test                                   ]   | go version go1.26.11 linux/amd64
+[CI/Build & Test                                   ]   | 
+[CI/Build & Test                                   ]   ❓  ::group::go env
+[CI/Build & Test                                   ]   | AR='ar'
+[CI/Build & Test                                   ]   | CC='gcc'
+[CI/Build & Test                                   ]   | CGO_CFLAGS='-O2 -g'
+[CI/Build & Test                                   ]   | CGO_CPPFLAGS=''
+[CI/Build & Test                                   ]   | CGO_CXXFLAGS='-O2 -g'
+[CI/Build & Test                                   ]   | CGO_ENABLED='1'
+[CI/Build & Test                                   ]   | CGO_FFLAGS='-O2 -g'
+[CI/Build & Test                                   ]   | CGO_LDFLAGS='-O2 -g'
+[CI/Build & Test                                   ]   | CXX='g++'
+[CI/Build & Test                                   ]   | GCCGO='gccgo'
+[CI/Build & Test                                   ]   | GO111MODULE=''
+[CI/Build & Test                                   ]   | GOAMD64='v1'
+[CI/Build & Test                                   ]   | GOARCH='amd64'
+[CI/Build & Test                                   ]   | GOAUTH='netrc'
+[CI/Build & Test                                   ]   | GOBIN=''
+[CI/Build & Test                                   ]   | GOCACHE='/root/.cache/go-build'
+[CI/Build & Test                                   ]   | GOCACHEPROG=''
+[CI/Build & Test                                   ]   | GODEBUG=''
+[CI/Build & Test                                   ]   | GOENV='/root/.config/go/env'
+[CI/Build & Test                                   ]   | GOEXE=''
+[CI/Build & Test                                   ]   | GOEXPERIMENT=''
+[CI/Build & Test                                   ]   | GOFIPS140='off'
+[CI/Build & Test                                   ]   | GOFLAGS=''
+[CI/Build & Test                                   ]   | GOGCCFLAGS='-fPIC -m64 -pthread -Wl,--no-gc-sections -fmessage-length=0 -ffile-prefix-map=/tmp/go-build412665104=/tmp/go-build -gno-record-gcc-switches'
+[CI/Build & Test                                   ]   | GOHOSTARCH='amd64'
+[CI/Build & Test                                   ]   | GOHOSTOS='linux'
+[CI/Build & Test                                   ]   | GOINSECURE=''
+[CI/Build & Test                                   ]   | GOMOD='/home/bunker-fd79f30a/qa-crier/go.mod'
+[CI/Build & Test                                   ]   | GOMODCACHE='/root/go/pkg/mod'
+[CI/Build & Test                                   ]   | GONOPROXY=''
+[CI/Build & Test                                   ]   | GONOSUMDB=''
+[CI/Build & Test                                   ]   | GOOS='linux'
+[CI/Build & Test                                   ]   | GOPATH='/root/go'
+[CI/Build & Test                                   ]   | GOPRIVATE=''
+[CI/Build & Test                                   ]   | GOPROXY='https://proxy.golang.org,direct'
+[CI/Build & Test                                   ]   | GOROOT='/opt/hostedtoolcache/go/1.26.11/x64'
+[CI/Build & Test                                   ]   | GOSUMDB='sum.golang.org'
+[CI/Build & Test                                   ]   | GOTELEMETRY='local'
+[CI/Build & Test                                   ]   | GOTELEMETRYDIR='/root/.config/go/telemetry'
+[CI/Build & Test                                   ]   | GOTMPDIR=''
+[CI/Build & Test                                   ]   | GOTOOLCHAIN='local'
+[CI/Build & Test                                   ]   | GOTOOLDIR='/opt/hostedtoolcache/go/1.26.11/x64/pkg/tool/linux_amd64'
+[CI/Build & Test                                   ]   | GOVCS=''
+[CI/Build & Test                                   ]   | GOVERSION='go1.26.11'
+[CI/Build & Test                                   ]   | GOWORK=''
+[CI/Build & Test                                   ]   | PKG_CONFIG='pkg-config'
+[CI/Build & Test                                   ]   | 
+[CI/Build & Test                                   ]   ❓  ::endgroup::
+[CI/Build & Test                                   ]   ✅  Success - Main Set up Go 1.26.11 [52.067558111s]
+[CI/Build & Test                                   ]   ⚙  ::set-env:: GOTOOLCHAIN=local
+[CI/Build & Test                                   ]   ⚙  ::set-output:: cache-hit=false
+[CI/Build & Test                                   ]   ⚙  ::set-output:: go-version=1.26.11
+[CI/Build & Test                                   ]   ⚙  ::add-path:: /opt/hostedtoolcache/go/1.26.11/x64/bin
+[CI/Build & Test                                   ]   ⚙  ::add-path:: /root/go/bin
+[CI/Build & Test                                   ] ⭐ Run Main Toolchain floor (go.mod vs running go)
+[CI/Build & Test                                   ]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/2] user= workdir=
+[CI/Build & Test                                   ]   | toolchain-check: OK — installed go1.26.11 satisfies the module floor go 1.26.11 (go.mod `go 1.26.11`, /home/bunker-fd79f30a/qa-crier/go.mod, probed with GOTOOLCHAIN=local; environment GOTOOLCHAIN=local)
+[CI/Build & Test                                   ]   | toolchain-check selftest: floor read from go.mod = go 1.26.11
+[CI/Build & Test                                   ]   | PASS  real host: verdict agrees with the INSTALLED toolchain (1.26.11 vs floor 1.26.11) (rc 0)
+[CI/Build & Test                                   ]   | PASS  simulated go1.26.5 is rejected (rc 1)
+[CI/Build & Test                                   ]   | PASS  the failure names the required version mentions '1.26.11'
+[CI/Build & Test                                   ]   | PASS  the failure names the running version mentions 'go1.26.5'
+[CI/Build & Test                                   ]   | PASS  the failure says the bootstrap must install at or above the floor mentions 'bootstrap'
+[CI/Build & Test                                   ]   | PASS  the failure quotes the GOTOOLCHAIN=local refusal mentions 'GOTOOLCHAIN=local'
+[CI/Build & Test                                   ]   | PASS  the failure is the check's own FAIL verdict mentions 'toolchain-check: FAIL'
+[CI/Build & Test                                   ]   | PASS  a toolchain that only LOOKS healthy under GOTOOLCHAIN=auto is rejected (rc 1)
+[CI/Build & Test                                   ]   | PASS  the masking rejection names the INSTALLED version mentions 'go1.26.5'
+[CI/Build & Test                                   ]   | PASS  the masking rejection names the required version mentions '1.26.11'
+[CI/Build & Test                                   ]   | PASS  a toolchain exactly at the floor passes (rc 0)
+[CI/Build & Test                                   ]   | PASS  the OK line names the floor mentions 'go 1.26.11'
+[CI/Build & Test                                   ]   | PASS  the OK verdict is a single OK line mentions 'toolchain-check: OK'
+[CI/Build & Test                                   ]   | PASS  a toolchain above the floor passes (rc 0)
+[CI/Build & Test                                   ]   | PASS  a floor above the running toolchain is rejected (rc 1)
+[CI/Build & Test                                   ]   | PASS  the rejection names the raised floor (not a constant) mentions '1.99.0'
+[CI/Build & Test                                   ]   | PASS  a missing module file is REFUSED (2), not passed (rc 2)
+[CI/Build & Test                                   ]   | PASS  an unparseable version is REFUSED (2), not passed (rc 2)
+[CI/Build & Test                                   ]   | PASS  NEUTER  the neutered copy differs from the shipped check
+[CI/Build & Test                                   ]   | PASS  NEUTER  with the verdict forced to success the old toolchain passes (rc 0)
+[CI/Build & Test                                   ]   | 
+[CI/Build & Test                                   ]   | toolchain-check selftest: PASS (every arm behaved; nothing downloaded)
+[CI/Build & Test                                   ]   ✅  Success - Main Toolchain floor (go.mod vs running go) [1.40877196s]
+[CI/Build & Test                                   ] ⭐ Run Main Agent-ecosystem registration contract
+[CI/Build & Test                                   ]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/3] user= workdir=
+[CI/Build & Test                                   ]   | go: downloading gopkg.in/yaml.v3 v3.0.1
+[CI/Build & Test                                   ]   | go: downloading go.opentelemetry.io/otel v1.47.0
+[CI/Build & Test                                   ]   | go: downloading github.com/gorilla/mux v1.8.1
+[CI/Build & Test                                   ]   | go: downloading go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.47.0
+[CI/Build & Test                                   ]   | go: downloading go.opentelemetry.io/otel/sdk v1.47.0
+[CI/Build & Test                                   ]   | go: downloading go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0
+[CI/Build & Test                                   ]   | go: downloading go.opentelemetry.io/otel/trace v1.47.0
+[CI/Build & Test                                   ]   | go: downloading github.com/go-logr/logr v1.4.4
+[CI/Build & Test                                   ]   | go: downloading go.opentelemetry.io/otel/log v1.47.0
+[CI/Build & Test                                   ]   | go: downloading go.opentelemetry.io/otel/metric v1.47.0
+[CI/Build & Test                                   ]   | go: downloading github.com/google/uuid v1.6.0
+[CI/Build & Test                                   ]   | go: downloading golang.org/x/sys v0.49.0
+[CI/Build & Test                                   ]   | go: downloading go.opentelemetry.io/proto/otlp v1.11.0
+[CI/Build & Test                                   ]   | go: downloading google.golang.org/protobuf v1.36.12
+[CI/Build & Test                                   ]   | go: downloading github.com/cespare/xxhash/v2 v2.3.0
+[CI/Build & Test                                   ]   | go: downloading github.com/go-logr/stdr v1.2.2
+[CI/Build & Test                                   ]   | go: downloading go.opentelemetry.io/auto/sdk v1.2.1
+[CI/Build & Test                                   ]   | go: downloading google.golang.org/grpc v1.85.0
+[CI/Build & Test                                   ]   | go: downloading github.com/cenkalti/backoff/v5 v5.0.3
+[CI/Build & Test                                   ]   | go: downloading github.com/grpc-ecosystem/grpc-gateway/v2 v2.30.0
+[CI/Build & Test                                   ]   | go: downloading golang.org/x/net v0.62.0
+[CI/Build & Test                                   ]   | go: downloading google.golang.org/genproto/googleapis/rpc v0.0.0-20260928230214-8a89bd6388cc
+[CI/Build & Test                                   ]   | go: downloading google.golang.org/genproto/googleapis/api v0.0.0-20260928230214-8a89bd6388cc
+[CI/Build & Test                                   ]   | go: downloading golang.org/x/text v0.43.0
+[CI/Build & Test                                   ]   | ok  	github.com/crier-dev/crier/internal/ci	0.125s
+[CI/Build & Test                                   ]   ✅  Success - Main Agent-ecosystem registration contract [25.782484923s]
+[CI/Build & Test                                   ] ⭐ Run Main Provision Agent-ecosystem Python battery dependencies
+[CI/Build & Test                                   ]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/4] user= workdir=
+[CI/Build & Test                                   ]   | Collecting pytest==9.1.1 (from -r examples/agent-ecosystem/battery/requirements-ci.txt (line 2))
+[CI/Build & Test                                   ]   |   Downloading pytest-9.1.1-py3-none-any.whl.metadata (7.6 kB)
+[CI/Build & Test                                   ]   | Collecting iniconfig>=1.0.1 (from pytest==9.1.1->-r examples/agent-ecosystem/battery/requirements-ci.txt (line 2))
+[CI/Build & Test                                   ]   |   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[CI/Build & Test                                   ]   | Collecting packaging>=22 (from pytest==9.1.1->-r examples/agent-ecosystem/battery/requirements-ci.txt (line 2))
+[CI/Build & Test                                   ]   |   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[CI/Build & Test                                   ]   | Collecting pluggy<2,>=1.5 (from pytest==9.1.1->-r examples/agent-ecosystem/battery/requirements-ci.txt (line 2))
+[CI/Build & Test                                   ]   |   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[CI/Build & Test                                   ]   | Collecting pygments>=2.7.2 (from pytest==9.1.1->-r examples/agent-ecosystem/battery/requirements-ci.txt (line 2))
+[CI/Build & Test                                   ]   |   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+[CI/Build & Test                                   ]   | Downloading pytest-9.1.1-py3-none-any.whl (386 kB)
+[CI/Build & Test                                   ]   | Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+[CI/Build & Test                                   ]   | Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[CI/Build & Test                                   ]   | Downloading packaging-26.4-py3-none-any.whl (140 kB)
+[CI/Build & Test                                   ]   | Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+[CI/Build & Test                                   ]   |    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 62.9 MB/s eta 0:00:00
+[CI/Build & Test                                   ]   | Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+[CI/Build & Test                                   ]   | 
+[CI/Build & Test                                   ]   | Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.1.1
+[CI/Build & Test                                   ]   ✅  Success - Main Provision Agent-ecosystem Python battery dependencies [4.587867567s]
+[CI/Build & Test                                   ] ⭐ Run Main Agent-ecosystem offline execution binding
+[CI/Build & Test                                   ]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/5] user= workdir=
+[CI/Build & Test                                   ]   | ......body-only control: {"nonce": "4bb57a79-dd26-45be-a3ed-bf78d52e7b68", "nonce_echo": "4bb57a79-dd26-45be-a3ed-bf78d52e7b68", "nonce_matched": true, "stdout_sha256": "f0fd045886631a83e30c51f17843cde2d0c66d43984c3611e0634fc263f9e8ae", "content_sha256": "a8a85def81fca1aead76867e65e1b59bd47e2ebe11736029aeaf8822600b5a1e", "runtime_content_bytes": 14, "runtime_nonce_observed": false, "runtime_output": "", "captured_runtime_bytes": 0, "captured_runtime_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "result": "FAIL", "outcome": "NONCE_REPLAY", "reason": "NONCE_REPLAY: nonce was not minted for this run or was already consumed"}
+[CI/Build & Test                                   ]   | fixture echo-without-run: FAIL / NOT_EXECUTED; exit 1
+[CI/Build & Test                                   ]   | fixture run-and-echo: PASS / SUPPORTED; exit 0
+[CI/Build & Test                                   ]   | fixture runtime-only: FAIL / ECHOED_WITHOUT_RUN; exit 1
+[CI/Build & Test                                   ]   | fixture digest-mismatch: FAIL / DIGEST_MISMATCH; exit 1
+[CI/Build & Test                                   ]   | fixture prompt-echo: FAIL / NOT_EXECUTED; exit 1
+[CI/Build & Test                                   ]   | fixture replay: FAIL / NONCE_REPLAY; exit 1
+[CI/Build & Test                                   ]   | ..prompt-echo control: {"nonce": "4bb57a79-dd26-45be-a3ed-bf78d52e7b68", "nonce_echo": "4bb57a79-dd26-45be-a3ed-bf78d52e7b68", "nonce_matched": true, "stdout_sha256": "71ee13d71aff6974c4162891e4c0854ece9332b8fc6fe8f9291f0894ab0879ce", "content_sha256": "638c669aa558a304309d94ef6d2778ca64c015c4f4e68265b149730fb6fca7d3", "runtime_content_bytes": 25, "runtime_nonce_observed": true, "runtime_output": "hello\nEcho these markers: [crier-battery-nonce:4bb57a79-dd26-45be-a3ed-bf78d52e7b68]\n[crier-battery-request-sha256:81a3997f0a13fabff82dffcd94ba930e06658501ba69d530ae3c4eaca879d9f4]", "captured_runtime_bytes": 180, "captured_runtime_sha256": "71ee13d71aff6974c4162891e4c0854ece9332b8fc6fe8f9291f0894ab0879ce", "expected_request_sha256": "81a3997f0a13fabff82dffcd94ba930e06658501ba69d530ae3c4eaca879d9f4", "result": "FAIL", "outcome": "NOT_EXECUTED", "reason": "NOT_EXECUTED: challenge exposed in request; out-of-band provenance required (prompt/request echo can pass)"}
+[CI/Build & Test                                   ]   | ......
+[CI/Build & Test                                   ]   | ----------------------------------------------------------------------
+[CI/Build & Test                                   ]   | Ran 14 tests in 1.088s
+[CI/Build & Test                                   ]   | 
+[CI/Build & Test                                   ]   | OK
+[CI/Build & Test                                   ]   | ✔ execution assertion rejects canned, errored, missing and invalid markers (608.726043ms)
+[CI/Build & Test                                   ]   | FAIL  actual canned consumer (HTTP 200; {"nonce": "4bb57a79-dd26-45be-a3ed-bf78d52e7b68", "nonce_echo": null, "nonce_matched": false, "stdout_sha256": "a5a4a0fed5a736c9ce83e5f8c4dbb929a9a79c4690c6bcd24649791780d83354", "content_sha256": "a5a4a0fed5a736c9ce83e5f8c4dbb929a9a79c4690c6bcd24649791780d83354", "runtime_content_bytes": 43, "runtime_nonce_observed": false, "runtime_output": "", "captured_runtime_bytes": 0, "captured_runtime_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "expected_request_sha256": "f4931d737997a22229642f85fb86c5215490cef8ae346f3a00ab6a211dc10966", "result": "FAIL", "outcome": "REFUSED", "reason": "harness did not succeed; REFUSED: missing DEEPSEEK_API_KEY"}); old reply substring accepted it
+[CI/Build & Test                                   ]   | ✔ consumer labels canned replies and never claims execution (212.385312ms)
+[CI/Build & Test                                   ]   | ✔ key without live opt-in still fails the execution assertion (158.389426ms)
+[CI/Build & Test                                   ]   | ✔ consumer marks successful CLI execution with resolved path and UTF-8 byte count (163.558116ms)
+[CI/Build & Test                                   ]   | ✔ consumer fails closed on missing executable (155.511245ms)
+[CI/Build & Test                                   ]   | ✔ consumer fails closed on nonzero CLI exit (148.883571ms)
+[CI/Build & Test                                   ]   | ✔ consumer fails closed on empty CLI stdout (160.123444ms)
+[CI/Build & Test                                   ]   | ✔ pi SDK execution carries the same marker after prompt succeeds (217.548279ms)
+[CI/Build & Test                                   ]   | ✔ pi SDK import failure is an error, not a reply (193.59174ms)
+[CI/Build & Test                                   ]   | fixture no-key: 5 pass / 6 fail / 1 skip; exit 1
+[CI/Build & Test                                   ]   | FAIL  round-trip pi-agent via crier prompt 1 (harness did not succeed; REFUSED: missing DEEPSEEK_API_KEY)
+[CI/Build & Test                                   ]   | FAIL  round-trip opencode via crier prompt 1 (harness did not succeed; REFUSED: missing DEEPSEEK_API_KEY)
+[CI/Build & Test                                   ]   | FAIL  round-trip claude-code via crier prompt 1 (harness did not succeed; REFUSED: missing ANTHROPIC_AUTH_TOKEN)
+[CI/Build & Test                                   ]   | FAIL  round-trip codex via crier prompt 1 (harness did not succeed; REFUSED: missing DEEPSEEK_API_KEY)
+[CI/Build & Test                                   ]   | FAIL  round-trip aider via crier prompt 1 (harness did not succeed; REFUSED: missing DEEPSEEK_API_KEY)
+[CI/Build & Test                                   ]   | FAIL  round-trip goose via crier prompt 1 (harness did not succeed; REFUSED: missing DEEPSEEK_API_KEY)
+[CI/Build & Test                                   ]   | fixture canned-with-key: 7 pass / 6 fail / 0 skip; exit 1
+[CI/Build & Test                                   ]   | FAIL  round-trip opencode via crier prompt 1 (live=false (canned/non-executed harness))
+[CI/Build & Test                                   ]   | fixture live-with-key: 13 pass / 0 fail / 0 skip; exit 0
+[CI/Build & Test                                   ]   | PASS  round-trip pi-agent via crier prompt 1 (SUPPORTED means the capture bytes reported by the consumer equal its reply, hashed before decode; it is not attestation against a consumer fabricating both channels. live=true exec=/fixture/opencode stdout_bytes=202)
+[CI/Build & Test                                   ]   | fixture live-without-guard-key: 11 pass / 0 fail / 1 skip; exit 0
+[CI/Build & Test                                   ]   | PASS  round-trip pi-agent via crier prompt 1 (SUPPORTED means the capture bytes reported by the consumer equal its reply, hashed before decode; it is not attestation against a consumer fabricating both channels. live=true exec=/fixture/opencode stdout_bytes=202)
+[CI/Build & Test                                   ]   | fixture stale-registration: 13 pass / 7 fail / 0 skip; exit 1
+[CI/Build & Test                                   ]   | FAIL  registration contract sink (stored webhook is not the checked-in blocking + require_response_token payload)
+[CI/Build & Test                                   ]   | PASS  round-trip pi-agent via crier prompt 1 (SUPPORTED means the capture bytes reported by the consumer equal its reply, hashed before decode; it is not attestation against a consumer fabricating both channels. live=true exec=/fixture/opencode stdout_bytes=202)
+[CI/Build & Test                                   ]   | fixture echo-without-run: 7 pass / 6 fail / 0 skip; exit 1
+[CI/Build & Test                                   ]   | fixture replayed: 7 pass / 6 fail / 0 skip; exit 1
+[CI/Build & Test                                   ]   | fixture missing: 7 pass / 6 fail / 0 skip; exit 1
+[CI/Build & Test                                   ]   | fixture same-text: 7 pass / 6 fail / 0 skip; exit 1
+[CI/Build & Test                                   ]   | fixture failed-runtime: 5 pass / 6 fail / 1 skip; exit 1
+[CI/Build & Test                                   ]   | fixture copy-failure: 5 pass / 6 fail / 1 skip; exit 1
+[CI/Build & Test                                   ]   | ✔ whole battery probes every harness independently of guard key; prints refusal reasons; copies evidence even on failure (40942.684278ms)
+[CI/Build & Test                                   ]   | ✔ opencode rejects prompt echo that never reads the environment (157.43254ms)
+[CI/Build & Test                                   ]   | ✔ opencode challenge reaches only child env and survives long questions (256.193509ms)
+[CI/Build & Test                                   ]   | ✔ claude-code rejects prompt echo that never reads the environment (156.077764ms)
+[CI/Build & Test                                   ]   | ✔ claude-code challenge reaches only child env and survives long questions (259.143794ms)
+[CI/Build & Test                                   ]   | ✔ codex rejects prompt echo that never reads the environment (145.57444ms)
+[CI/Build & Test                                   ]   | ✔ codex challenge reaches only child env and survives long questions (254.461967ms)
+[CI/Build & Test                                   ]   | ✔ aider rejects prompt echo that never reads the environment (154.390312ms)
+[CI/Build & Test                                   ]   | ✔ aider challenge reaches only child env and survives long questions (292.869703ms)
+[CI/Build & Test                                   ]   | ✔ goose rejects prompt echo that never reads the environment (174.373029ms)
+[CI/Build & Test                                   ]   | ✔ goose challenge reaches only child env and survives long questions (261.642817ms)
+[CI/Build & Test                                   ]   | ✔ consumer never copies request nonce into constant runtime output (186.87676ms)
+[CI/Build & Test                                   ]   | ✔ same canned answer with fresh runtime markers still fails the paired digest check (280.035876ms)
+[CI/Build & Test                                   ]   | ✔ replayed CLI stdout retains old nonce and fails this request (150.535822ms)
+[CI/Build & Test                                   ]   | pi-agent: REFUSED: missing DEEPSEEK_API_KEY (4.3ms)
+[CI/Build & Test                                   ]   | ✔ pi-agent refuses DEEPSEEK_API_KEY unset/empty/whitespace (null) before runtime (148.112734ms)
+[CI/Build & Test                                   ]   | pi-agent: REFUSED: missing DEEPSEEK_API_KEY (3.3ms)
+[CI/Build & Test                                   ]   | ✔ pi-agent refuses DEEPSEEK_API_KEY unset/empty/whitespace ("") before runtime (145.106754ms)
+[CI/Build & Test                                   ]   | pi-agent: REFUSED: missing DEEPSEEK_API_KEY (5.5ms)
+[CI/Build & Test                                   ]   | ✔ pi-agent refuses DEEPSEEK_API_KEY unset/empty/whitespace ("   ") before runtime (166.989079ms)
+[CI/Build & Test                                   ]   | opencode: REFUSED: missing DEEPSEEK_API_KEY (3.7ms)
+[CI/Build & Test                                   ]   | ✔ opencode refuses DEEPSEEK_API_KEY unset/empty/whitespace (null) before runtime (149.285009ms)
+[CI/Build & Test                                   ]   | opencode: REFUSED: missing DEEPSEEK_API_KEY (2.7ms)
+[CI/Build & Test                                   ]   | ✔ opencode refuses DEEPSEEK_API_KEY unset/empty/whitespace ("") before runtime (142.934005ms)
+[CI/Build & Test                                   ]   | opencode: REFUSED: missing DEEPSEEK_API_KEY (4.5ms)
+[CI/Build & Test                                   ]   | ✔ opencode refuses DEEPSEEK_API_KEY unset/empty/whitespace ("   ") before runtime (160.677158ms)
+[CI/Build & Test                                   ]   | ✔ opencode executes with its own credential, without unrelated keys (113.608368ms)
+[CI/Build & Test                                   ]   | claude-code: REFUSED: missing ANTHROPIC_AUTH_TOKEN (3.8ms)
+[CI/Build & Test                                   ]   | ✔ claude-code refuses ANTHROPIC_AUTH_TOKEN unset/empty/whitespace (null) before runtime (145.45679ms)
+[CI/Build & Test                                   ]   | claude-code: REFUSED: missing ANTHROPIC_AUTH_TOKEN (4.2ms)
+[CI/Build & Test                                   ]   | ✔ claude-code refuses ANTHROPIC_AUTH_TOKEN unset/empty/whitespace ("") before runtime (148.635644ms)
+[CI/Build & Test                                   ]   | claude-code: REFUSED: missing ANTHROPIC_AUTH_TOKEN (4.1ms)
+[CI/Build & Test                                   ]   | ✔ claude-code refuses ANTHROPIC_AUTH_TOKEN unset/empty/whitespace ("   ") before runtime (139.095195ms)
+[CI/Build & Test                                   ]   | ✔ claude-code executes with its own credential, without unrelated keys (109.683696ms)
+[CI/Build & Test                                   ]   | codex: REFUSED: missing DEEPSEEK_API_KEY (4.1ms)
+[CI/Build & Test                                   ]   | ✔ codex refuses DEEPSEEK_API_KEY unset/empty/whitespace (null) before runtime (137.915004ms)
+[CI/Build & Test                                   ]   | codex: REFUSED: missing DEEPSEEK_API_KEY (4.3ms)
+[CI/Build & Test                                   ]   | ✔ codex refuses DEEPSEEK_API_KEY unset/empty/whitespace ("") before runtime (140.838299ms)
+[CI/Build & Test                                   ]   | codex: REFUSED: missing DEEPSEEK_API_KEY (4.0ms)
+[CI/Build & Test                                   ]   | ✔ codex refuses DEEPSEEK_API_KEY unset/empty/whitespace ("   ") before runtime (150.034613ms)
+[CI/Build & Test                                   ]   | ✔ codex executes with its own credential, without unrelated keys (113.127217ms)
+[CI/Build & Test                                   ]   | aider: REFUSED: missing DEEPSEEK_API_KEY (4.3ms)
+[CI/Build & Test                                   ]   | ✔ aider refuses DEEPSEEK_API_KEY unset/empty/whitespace (null) before runtime (145.738406ms)
+[CI/Build & Test                                   ]   | aider: REFUSED: missing DEEPSEEK_API_KEY (4.5ms)
+[CI/Build & Test                                   ]   | ✔ aider refuses DEEPSEEK_API_KEY unset/empty/whitespace ("") before runtime (167.617005ms)
+[CI/Build & Test                                   ]   | aider: REFUSED: missing DEEPSEEK_API_KEY (4.1ms)
+[CI/Build & Test                                   ]   | ✔ aider refuses DEEPSEEK_API_KEY unset/empty/whitespace ("   ") before runtime (146.01749ms)
+[CI/Build & Test                                   ]   | ✔ aider executes with its own credential, without unrelated keys (110.6896ms)
+[CI/Build & Test                                   ]   | goose: REFUSED: missing DEEPSEEK_API_KEY (6.1ms)
+[CI/Build & Test                                   ]   | ✔ goose refuses DEEPSEEK_API_KEY unset/empty/whitespace (null) before runtime (163.788415ms)
+[CI/Build & Test                                   ]   | goose: REFUSED: missing DEEPSEEK_API_KEY (5.2ms)
+[CI/Build & Test                                   ]   | ✔ goose refuses DEEPSEEK_API_KEY unset/empty/whitespace ("") before runtime (151.704292ms)
+[CI/Build & Test                                   ]   | goose: REFUSED: missing DEEPSEEK_API_KEY (5.4ms)
+[CI/Build & Test                                   ]   | ✔ goose refuses DEEPSEEK_API_KEY unset/empty/whitespace ("   ") before runtime (131.820568ms)
+[CI/Build & Test                                   ]   | ✔ goose executes with its own credential, without unrelated keys (101.697578ms)
+[CI/Build & Test                                   ]   | ✔ checker carries consumer refusal/error text even on HTTP failures (342.283856ms)
+[CI/Build & Test                                   ]   | ✔ compose forwards only each harness credential, with optional empty defaults (331.289662ms)
+[CI/Build & Test                                   ]   | opencode: opencode: exit code 3; stderr: boom-347; stdout: partial-out (11.3ms)
+[CI/Build & Test                                   ]   | ✔ opencode reports exit 3 and stderr before delivery deadline (146.906876ms)
+[CI/Build & Test                                   ]   | opencode: opencode: runtime timeout after 250ms; stderr: (empty); stdout: (empty) (259.7ms)
+[CI/Build & Test                                   ]   | ✔ opencode kills a silent runtime and descendants at its own budget (357.052316ms)
+[CI/Build & Test                                   ]   | ✔ opencode returns OK only for successful nonempty stdout (105.897074ms)
+[CI/Build & Test                                   ]   | claude-code: claude-code: exit code 3; stderr: boom-347; stdout: partial-out (9.6ms)
+[CI/Build & Test                                   ]   | ✔ claude-code reports exit 3 and stderr before delivery deadline (141.354897ms)
+[CI/Build & Test                                   ]   | claude-code: claude-code: runtime timeout after 250ms; stderr: (empty); stdout: (empty) (260.4ms)
+[CI/Build & Test                                   ]   | ✔ claude-code kills a silent runtime and descendants at its own budget (357.821016ms)
+[CI/Build & Test                                   ]   | ✔ claude-code returns OK only for successful nonempty stdout (134.621364ms)
+[CI/Build & Test                                   ]   | codex: codex: exit code 3; stderr: boom-347; stdout: partial-out (11.7ms)
+[CI/Build & Test                                   ]   | ✔ codex reports exit 3 and stderr before delivery deadline (166.174313ms)
+[CI/Build & Test                                   ]   | codex: codex: runtime timeout after 250ms; stderr: (empty); stdout: (empty) (259.7ms)
+[CI/Build & Test                                   ]   | ✔ codex kills a silent runtime and descendants at its own budget (358.338514ms)
+[CI/Build & Test                                   ]   | ✔ codex returns OK only for successful nonempty stdout (111.335641ms)
+[CI/Build & Test                                   ]   | aider: aider: exit code 3; stderr: boom-347; stdout: partial-out (10.2ms)
+[CI/Build & Test                                   ]   | ✔ aider reports exit 3 and stderr before delivery deadline (158.810301ms)
+[CI/Build & Test                                   ]   | aider: aider: runtime timeout after 250ms; stderr: (empty); stdout: (empty) (258.9ms)
+[CI/Build & Test                                   ]   | ✔ aider kills a silent runtime and descendants at its own budget (362.256594ms)
+[CI/Build & Test                                   ]   | ✔ aider returns OK only for successful nonempty stdout (110.085008ms)
+[CI/Build & Test                                   ]   | goose: goose: exit code 3; configured openai/gpt-4o-mini requires OPENAI_API_KEY; DeepSeek is not wired for Goose; stderr: boom-347; stdout: partial-out (13.1ms)
+[CI/Build & Test                                   ]   | ✔ goose reports exit 3 and stderr before delivery deadline (151.104897ms)
+[CI/Build & Test                                   ]   | goose: goose: runtime timeout after 250ms; configured openai/gpt-4o-mini requires OPENAI_API_KEY; DeepSeek is not wired for Goose; stderr: (empty); stdout: (empty) (261.0ms)
+[CI/Build & Test                                   ]   | ✔ goose kills a silent runtime and descendants at its own budget (358.479778ms)
+[CI/Build & Test                                   ]   | ✔ goose returns OK only for successful nonempty stdout (117.632805ms)
+[CI/Build & Test                                   ]   | ✔ empty successful runtime reports exit 0, not OK (114.508754ms)
+[CI/Build & Test                                   ]   | ✔ diagnostics retain only the first 2 KiB of each stream (139.945596ms)
+[CI/Build & Test                                   ]   | ✔ pi SDK import error is bounded and self-explaining (175.927321ms)
+[CI/Build & Test                                   ]   | ✔ pi SDK wedged import is bounded and self-explaining (354.18245ms)
+[CI/Build & Test                                   ]   | ✔ invalid runtime budget 0 fails before spawning (110.341039ms)
+[CI/Build & Test                                   ]   | ✔ invalid runtime budget NaN fails before spawning (97.69385ms)
+[CI/Build & Test                                   ]   | ✔ invalid runtime budget 30000 fails before spawning (104.87557ms)
+[CI/Build & Test                                   ]   | ✔ invalid runtime budget -1 fails before spawning (108.735601ms)
+[CI/Build & Test                                   ]   | ✔ checker refuses FAILED even with forged successful execution markers (43.971417ms)
+[CI/Build & Test                                   ]   | ✔ pi nonthrowing SDK error returns FAILED with reason (180.628405ms)
+[CI/Build & Test                                   ]   | ✔ pi empty SDK answer returns FAILED with reason (201.265468ms)
+[CI/Build & Test                                   ]   | ✔ pi wedged prompt returns FAILED with reason (360.790336ms)
+[CI/Build & Test                                   ]   | ✔ Pi incompatible SDK model catalog explains its precise blocker (184.0159ms)
+[CI/Build & Test                                   ]   | ✔ Goose failures name the OpenAI versus DeepSeek wiring blocker (107.232967ms)
+[CI/Build & Test                                   ]   | actual consumer + fake runtime: SUPPORTED; out-of-band challenge; verifier request digest matched
+[CI/Build & Test                                   ]   | ✔ verifier probe captures actual runtime pipes (280.840561ms)
+[CI/Build & Test                                   ]   | actual consumer + fake runtime: NOT_EXECUTED; out-of-band challenge; verifier request digest matched
+[CI/Build & Test                                   ]   | ✔ verifier probe rejects actual prompt echo (265.509276ms)
+[CI/Build & Test                                   ]   | ✔ runtime stderr is independently observed but cannot replace the required body echo (149.892396ms)
+[CI/Build & Test                                   ]   | ✔ stdout-only observer excludes stderr and binds exact UTF-8 pipe bytes (146.570314ms)
+[CI/Build & Test                                   ]   | consumer echo: ok=9f2a1c4e5b6d7e8f90a1b2c3d4e5f607 plain=null error-reply=9f2a1c4e5b6d7e8f90a1b2c3d4e5f607
+[CI/Build & Test                                   ]   | ✔ consumer echoes the delivery's response token verbatim, and only when sent (140.176258ms)
+[CI/Build & Test                                   ]   | ✔ concurrent deliveries each echo their own token (no shared last-token state) (115.082498ms)
+[CI/Build & Test                                   ]   | ✖ echo sink echoes the delivery token on every reply shape (58.813152ms)
+[CI/Build & Test                                   ]   | stale 409 replaced: posts=2 deletes=1 require_response_token=true
+[CI/Build & Test                                   ]   | ✔ consumer replaces a stale registration instead of accepting its 409 (115.37501ms)
+[CI/Build & Test                                   ]   | ✔ observer selector is additive and rejects unknown modes (131.677497ms)
+[CI/Build & Test                                   ]   | ✔ out-of-band observers correlate independent challenges and reject ambiguous ids (315.830687ms)
+[CI/Build & Test                                   ]   | ℹ tests 87
+[CI/Build & Test                                   ]   | ℹ suites 0
+[CI/Build & Test                                   ]   | ℹ pass 86
+[CI/Build & Test                                   ]   | ℹ fail 1
+[CI/Build & Test                                   ]   | ℹ cancelled 0
+[CI/Build & Test                                   ]   | ℹ skipped 0
+[CI/Build & Test                                   ]   | ℹ todo 0
+[CI/Build & Test                                   ]   | ℹ duration_ms 56862.265035
+[CI/Build & Test                                   ]   | 
+[CI/Build & Test                                   ]   | ✖ failing tests:
+[CI/Build & Test                                   ]   | 
+[CI/Build & Test                                   ]   | test at examples/agent-ecosystem/battery/execution.test.mjs:719:1
+[CI/Build & Test                                   ]   | ✖ echo sink echoes the delivery token on every reply shape (58.813152ms)
+[CI/Build & Test                                   ]   |   AssertionError [ERR_ASSERTION]: Traceback (most recent call last):
+[CI/Build & Test                                   ]   |     File "/tmp/crier-sink-Bv6JmJ/echo_sink.py", line 6, in <module>
+[CI/Build & Test                                   ]   |       import requests
+[CI/Build & Test                                   ]   |   ModuleNotFoundError: No module named 'requests'
+[CI/Build & Test                                   ]   |   
+[CI/Build & Test                                   ]   |       at TestContext.<anonymous> (file:///home/bunker-fd79f30a/qa-crier/examples/agent-ecosystem/battery/execution.test.mjs:748:10)
+[CI/Build & Test                                   ]   |       at async Test.run (node:internal/test_runner/test:1439:7)
+[CI/Build & Test                                   ]   |       at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+[CI/Build & Test                                   ]   |     generatedMessage: false,
+[CI/Build & Test                                   ]   |     code: 'ERR_ASSERTION',
+[CI/Build & Test                                   ]   |     actual: false,
+[CI/Build & Test                                   ]   |     expected: true,
+[CI/Build & Test                                   ]   |     operator: '==',
+[CI/Build & Test                                   ]   |     diff: 'simple'
+[CI/Build & Test                                   ]   |   }
+[CI/Build & Test                                   ]   ❌  Failure - Main Agent-ecosystem offline execution binding [58.290063897s]
+[CI/Build & Test                                   ] exitcode '1': failure
+[CI/Build & Test                                   ] ⭐ Run Complete job
+[CI/Build & Test                                   ]   ✅  Success - Complete job
+[CI/Build & Test                                   ] 🏁  Job failed
+Error: Job 'Build & publish image (ghcr)' failed
