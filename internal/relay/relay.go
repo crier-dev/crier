@@ -54,8 +54,9 @@ type Relay struct {
 	namespaces *namespace.Registry
 
 	// pongWait is the subscriber silence bound for the WS subscribe loop
-	// (QA-CRIER-35): armed as the read deadline at subscribe, extended by
-	// every pong. 0 means defaultPongWait. SetPongWait scales it for tests.
+	// (QA-CRIER-35): reset by every pong, enforced by the ping pump's
+	// watchdog, which forces a read timeout when the bound expires. 0 means
+	// defaultPongWait. SetPongWait scales it for tests.
 	pongWait time.Duration
 
 	// reaps is a bounded ledger of the most recent subscription reaps, each

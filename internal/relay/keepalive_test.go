@@ -454,6 +454,59 @@ func (timeoutError) Error() string   { return "i/o timeout" }
 func (timeoutError) Timeout() bool   { return true }
 func (timeoutError) Temporary() bool { return true }
 
+// TestKeepaliveSilenceGraceBounded pins the watchdog's deterministic decision:
+// a connection that has never ponged gets no grace (its first expiry reaps),
+// while a connection that has ponged gets exactly ONE extra window; two
+// consecutive expiries with no new pong terminate. The grace is re-armed only
+// by a newly processed pong, so a peer that pongs once and then goes silent is
+// still reaped. Remove the grace branch and the ponged cases fail here.
+func TestKeepaliveSilenceGraceBounded(t *testing.T) {
+	const pongWait = 100 * time.Millisecond
+
+	t.Run("never ponged gets no grace", func(t *testing.T) {
+		var g silenceGrace
+		if !g.shouldReap(0, pongWait, pongWait) {
+			t.Fatal("a connection with no processed pong must reap on its first silence expiry, not be kept alive")
+		}
+	})
+
+	t.Run("one grace then reap", func(t *testing.T) {
+		var g silenceGrace
+		if g.shouldReap(1, pongWait, pongWait) {
+			t.Fatal("first expiry after a processed pong must grant one grace window")
+		}
+		if !g.shouldReap(1, pongWait+time.Millisecond, pongWait) {
+			t.Fatal("second consecutive expiry must reap: the grace is bounded to one window per pong")
+		}
+	})
+
+	t.Run("new pong rearms grace", func(t *testing.T) {
+		var g silenceGrace
+		if g.shouldReap(1, pongWait, pongWait) {
+			t.Fatal("first expiry after a processed pong must grant one grace window")
+		}
+		if g.shouldReap(2, pongWait, pongWait) {
+			t.Fatal("a newly processed pong must re-arm the grace")
+		}
+		if !g.shouldReap(2, pongWait+time.Millisecond, pongWait) {
+			t.Fatal("the re-armed grace must still be bounded to one window")
+		}
+	})
+
+	t.Run("inside bound resets grace state", func(t *testing.T) {
+		var g silenceGrace
+		if g.shouldReap(1, pongWait/2, pongWait) {
+			t.Fatal("a pong inside the bound must not reap")
+		}
+		if g.shouldReap(1, pongWait, pongWait) {
+			t.Fatal("the first expiry after an in-bound pong must grant one grace window")
+		}
+		if !g.shouldReap(1, pongWait+time.Millisecond, pongWait) {
+			t.Fatal("the grace granted after an in-bound pong must still be bounded")
+		}
+	})
+}
+
 // TestKeepaliveReapClassification pins the reaper's verdict: the reason a
 // subscriber was cut must be named from the error that ended the read pump, not
 // guessed from a count. It is the verdict the control cell quotes, so a

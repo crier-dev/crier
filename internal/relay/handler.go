@@ -36,10 +36,18 @@ var upgrader = websocket.Upgrader{
 }
 
 // pongWait bounds how long a relay subscriber may stay silent (QA-CRIER-35):
-// the read deadline is armed at subscribe and extended by every pong (and any
-// other inbound frame). A half-open subscriber — laptop asleep, NAT entry
-// dropped, no TCP FIN ever sent — otherwise never unblocks ReadMessage, and
-// its subscription, goroutine and 64-slot event buffer leak forever.
+// the silence clock is started at subscribe and reset by every pong the read
+// pump processes, while a liveness watchdog forces the read pump out when the
+// clock runs out. A half-open subscriber — laptop asleep, NAT entry dropped, no
+// TCP FIN ever sent — otherwise never unblocks ReadMessage, and its
+// subscription, goroutine and 64-slot event buffer leak forever.
+//
+// The watchdog, not a kernel read deadline, owns the bound (QA-CRIER-43). A
+// read deadline that expires while the read pump is descheduled permanently
+// poisons a gorilla connection: the pongs sitting in the socket buffer can
+// never be read afterwards, so a peer that answered every ping was reaped
+// under host load. A watchdog can grant one short grace window and let the
+// resumed pump drain those pongs before it forces the timeout.
 // Default 60s, mirroring the mesh keepalive cadence (30s ping, deadline = 2×).
 // SetPongWait scales both for tests.
 const defaultPongWait = 60 * time.Second
@@ -361,26 +369,26 @@ func (r *Relay) HandleSubscribe(w http.ResponseWriter, req *http.Request) {
 		"namespace", namespace.Display(nsName),
 		"agent_id", subscriber, "request_id", rid)
 
-	// Liveness bound (QA-CRIER-35): the deadline is armed here and extended by
-	// every pong the client answers with. A half-open subscriber — laptop
-	// asleep, NAT mapping dropped, no TCP FIN ever sent — never unblocks
-	// ReadMessage on its own, so without this its subscription (goroutine +
-	// 64-slot event channel) would stay in r.subs forever and subscriber
-	// counts would drift. Mirrors the mesh socket's bounded-read posture
-	// (internal/mesh auth/keepalive): a peer that says nothing is eventually
-	// refused, not parked forever.
+	// Liveness bound (QA-CRIER-35): the read pump blocks with NO kernel read
+	// deadline, so a pong that arrives while the pump is descheduled is still
+	// readable the moment it runs. The ping pump below owns a separate silence
+	// clock (reset inside the pong handler), grants one short grace window to a
+	// connection that has already answered, and only then forces the read pump
+	// out. Without a bound a half-open subscriber (goroutine + 64-slot event
+	// channel) would stay in r.subs forever and subscriber counts would drift.
+	// Mirrors the mesh socket's bounded-read posture (internal/mesh
+	// auth/keepalive): a peer that says nothing is eventually refused, not
+	// parked forever.
 	pongWait := r.PongWait()
 	pingPeriod := pongWait / 2
-	liveness := &keepaliveCounters{}
 	subscribedAt := time.Now()
-	if err := conn.SetReadDeadline(time.Now().Add(pongWait)); err != nil {
-		slog.Warn("relay: set subscribe read deadline", "topic", topic,
-			"agent_id", subscriber, "error", err, "request_id", rid)
-		return
-	}
+	liveness := newKeepaliveCounters(subscribedAt)
 	conn.SetPongHandler(func(string) error {
-		liveness.pongsSeen.Add(1)
-		return conn.SetReadDeadline(time.Now().Add(pongWait))
+		// Record the pong and its arrival in the reaper's clock domain. The
+		// pong handler must not arm a kernel deadline: a gorilla read timeout
+		// is permanent, so the pump would never get to read the next pong.
+		liveness.observePong(time.Now())
+		return nil
 	})
 
 	// Detect client disconnect via read pump.
@@ -431,15 +439,26 @@ func (r *Relay) HandleSubscribe(w http.ResponseWriter, req *http.Request) {
 		}
 	}()
 
-	// Ping pump (QA-CRIER-35): one ping per pingPeriod on its own goroutine —
-	// it must not share the read pump's loop, or the ticker would only be
-	// consulted between reads and a silent client would never be pinged at
-	// all. WriteControl is the one write gorilla documents as safe to call
-	// concurrently with the event frames written below; a failing ping ends
-	// the pump and the read deadline reaps the subscription on schedule.
+	// Ping pump and silence watchdog (QA-CRIER-35, QA-CRIER-43): one ping per
+	// pingPeriod on its own goroutine — it must not share the read pump's loop,
+	// or the ticker would only be consulted between reads and a silent client
+	// would never be pinged at all. The same tick drives the silence bound in
+	// the reaper's clock domain rather than through a kernel read deadline: a
+	// descheduled read pump resumes normally and drains pongs that arrived
+	// while it was away, and only then can the watchdog force the timeout.
+	// WriteControl is the one write gorilla documents as safe to call
+	// concurrently with the event frames written below.
+	//
+	// The watchdog grants exactly one extra pingPeriod to a connection that
+	// has already ponged, so host scheduling jitter cannot reap a peer that is
+	// answering; a connection that has never ponged gets no grace and is
+	// reaped at the first silence deadline (TestSubscribeSilentSubscriberReaped).
+	// A peer that pongs once and then stops still spends its one grace and is
+	// reaped on the next tick.
 	go func() {
 		ticker := time.NewTicker(pingPeriod)
 		defer ticker.Stop()
+		var grace silenceGrace
 		for {
 			select {
 			case <-done:
@@ -447,9 +466,15 @@ func (r *Relay) HandleSubscribe(w http.ResponseWriter, req *http.Request) {
 			case <-ticker.C:
 				if err := conn.WriteControl(websocket.PingMessage, nil,
 					time.Now().Add(10*time.Second)); err != nil {
+					forceReadTimeout(conn)
 					return
 				}
 				liveness.pingsSent.Add(1)
+				pongs := liveness.pongsSeen.Load()
+				if grace.shouldReap(pongs, liveness.silentFor(time.Now()), pongWait) {
+					forceReadTimeout(conn)
+					return
+				}
 			}
 		}
 	}()
