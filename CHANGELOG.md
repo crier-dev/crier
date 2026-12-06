@@ -15,7 +15,7 @@ procedure, the gate requirements and the publish step are in
 
 ## [0.7.0] - 2026-11-17
 
-Range: `v0.6.1`..`v0.7.0` — 7 `feat`, 40 `fix`, 5 `perf`; the rest are
+Range: `v0.6.1`..`v0.7.0` — 7 `feat`, 45 `fix`, 5 `perf`; the rest are
 `chore`, `docs`, `board`, `foreman`, `test`, `dogfood`, `qa`, `audit`, `ops`,
 `ci` and release bookkeeping. No total commit count is stated on purpose: it
 changes with every commit pushed after this section is written, so re-derive
@@ -65,6 +65,18 @@ change in the range is one of the fixes or measurements below.
 
 ### Fixed
 
+- **Relay subscriber liveness under load** (`0060f887`, QA-CRIER-43-R2).
+  A bounded grace gives the read pump time to process a buffered pong before
+  reaping a previously responsive subscriber; silent peers are still reaped.
+- **Chaos-resource harness classification** (`5b38b027`, QA-CRIER-59-R2).
+  The external QA harness classifies cgo `pthread_create` EAGAIN and SIGABRT
+  under the address-space cap as an unverified cap artifact, not a product
+  failure; uncapped failures of cap-exempt packages still fail the cell.
+- **Bunker config-matrix echo sink** (`af852995`, `7582e740`, `053bbfc4`,
+  `17777a54`, INT-CI-052). CI starts or reuses a health-checked runner-local
+  sink, rewrites the matrix sink argument to a runner-reachable address, and
+  owns its child processes across signals. This unblocked the blocking
+  round-trip cell; run `47507044994` passed all seven cells at `17777a54`.
 - **Echo sink dependency** (`ef850aa3`). Replaces the undeclared `requests`
   dependency with Python's standard-library `urllib`.
 - **Mesh frame reader attach (QA-CRIER-57, `42f193ca`, `615169b9`).** The frame
@@ -172,8 +184,12 @@ change in the range is one of the fixes or measurements below.
 
 ### Known issues
 
-- The bunker-e2e runner `bunker-las-02` is offline, so that gate is currently unproven even though the hosted CI workflow is green.
-- The supervised listener on `127.0.0.1:8767` remains stale at `0.5.0-28-g83d28c13`; deployment restart is tracked separately by RELEASE-022.
+- The bunker config-matrix passed on `17777a54` (run `47507044994`), but
+  release readiness still requires a terminal result on the final cut SHA;
+  INT-CI-048 remains pending verification-only closeout.
+- The listener on `127.0.0.1:8767` was last reported on 2026-12-05 at
+  `0.6.1-500-gb3077a6b`, behind the candidate; deployment drift is tracked
+  separately by RELEASE-022.
 
 ## [0.6.1] - 2026-11-11
 
