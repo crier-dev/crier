@@ -5144,3 +5144,16 @@ tasks:
   status: complete
   created_at: '2026-12-05T09:59:59.016558+00:00'
   completed_at: '2026-12-05T10:20:45.920217+00:00'
+- id: crier-release-035
+  title: Refresh v0.7.0 release notes for post-RELEASE-034 fixes
+  criteria:
+  - 'PROOF: bash scripts/check-release-pin.sh v0.7.0 exits 0 and bash scripts/check-openapi-version.sh
+    v0.7.0 exits 0 on the merged tree; CHANGELOG.md [0.7.0] material-type counts match
+    the re-derived census of git log v0.6.1..HEAD --no-merges and the section cites
+    the post-RELEASE-034 fixes (0060f887 relay pong grace, 5b38b027 cgo thread-cap
+    classification, af852995/7582e740/053bbfc4/17777a54 bunker CI sink) or correctly
+    classifies them. FAILIF: either check script exits non-zero on the merged tree,
+    or the CHANGELOG census numbers disagree with the re-derived git census, or a
+    tag was created or a release published.'
+  status: in_progress
+  created_at: '2026-12-06T12:23:46.581182+00:00'
