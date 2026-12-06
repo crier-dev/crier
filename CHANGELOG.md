@@ -184,9 +184,10 @@ change in the range is one of the fixes or measurements below.
 
 ### Known issues
 
-- The bunker config-matrix passed on `17777a54` (run `47507044994`), but
-  release readiness still requires a terminal result on the final cut SHA;
-  INT-CI-048 remains pending verification-only closeout.
+- The bunker config-matrix passed on `17777a54` (run `47507044994`) and the
+  INT-CI-048 verification-only closeout landed on 2026-12-06 (run
+  `47610297283` at `d07381a3`); release readiness still requires a terminal
+  result on the final cut SHA.
 - The listener on `127.0.0.1:8767` was last reported on 2026-12-05 at
   `0.6.1-500-gb3077a6b`, behind the candidate; deployment drift is tracked
   separately by RELEASE-022.
