@@ -5144,16 +5144,33 @@ tasks:
   status: complete
   created_at: '2026-12-05T09:59:59.016558+00:00'
   completed_at: '2026-12-05T10:20:45.920217+00:00'
-- id: crier-release-035
+- id: INT-CI-048
+  title: Bunker config-matrix E2E green evidence close (INT-CI-048)
+  criteria:
+  - 'PROOF: gh run list --repo crier-dev/crier --workflow=bunker-e2e.yml --limit 10
+    --json databaseId,status,conclusion,headSha selects the newest run with a terminal
+    conclusion whose headSha descends from 1c5416a6 (git merge-base --is-ancestor
+    exits 0), and gh api repos/crier-dev/crier/actions/runs/47610297283/jobs shows
+    the ''Bunker config-matrix E2E'' job with 9 steps all success including ''Deploy
+    container to bunker + run config-matrix battery'' and ''Attach evidence'' (measured
+    live 2026-12-06 on run 47610297283 at d07381a3; the Agent-ecosystem battery is
+    skipped with 0 steps and is NOT claimed passed). FAILIF: every candidate run returns
+    an empty jobs list (runner starvation), or the payload carries no config-matrix
+    job, or a failed step is named as residual.'
+  status: complete
+  created_at: '2026-12-06T12:31:30.705704+00:00'
+  completed_at: '2026-12-06T12:34:06.364769+00:00'
+- id: RELEASE-035
   title: Refresh v0.7.0 release notes for post-RELEASE-034 fixes
   criteria:
   - 'PROOF: bash scripts/check-release-pin.sh v0.7.0 exits 0 and bash scripts/check-openapi-version.sh
-    v0.7.0 exits 0 on the merged tree; CHANGELOG.md [0.7.0] material-type counts match
-    the re-derived census of git log v0.6.1..HEAD --no-merges and the section cites
-    the post-RELEASE-034 fixes (0060f887 relay pong grace, 5b38b027 cgo thread-cap
-    classification, af852995/7582e740/053bbfc4/17777a54 bunker CI sink) or correctly
-    classifies them. FAILIF: either check script exits non-zero on the merged tree,
-    or the CHANGELOG census numbers disagree with the re-derived git census, or a
-    tag was created or a release published.'
-  status: in_progress
-  created_at: '2026-12-06T12:23:46.581182+00:00'
+    v0.7.0 exits 0 on the merged tree at HEAD; CHANGELOG.md [0.7.0] material-type
+    counts match the re-derived census of git log v0.6.1..HEAD --no-merges (7 feat
+    / 45 fix / 5 perf) and the section carries the post-RELEASE-034 fixes (relay pong
+    grace 0060f887, cgo thread-cap classification 5b38b027, bunker CI sink af852995/7582e740/053bbfc4/17777a54)
+    plus current Known Issues. FAILIF: either check script exits non-zero at HEAD,
+    or the census numbers in CHANGELOG disagree with the re-derived census, or a tag
+    was created or a release published.'
+  status: complete
+  created_at: '2026-12-06T12:39:56.408885+00:00'
+  completed_at: '2026-12-06T12:42:50.353340+00:00'
