@@ -1,0 +1,50 @@
+{
+  "tick_id": "crier-foreman-2026-12-06-21-13-23",
+  "project": "crier",
+  "workdir": "/home/kara/crier",
+  "canonical_head_at_selection": "f22110762f601796ba53e4e6f48745edfd046ecc",
+  "origin_parity_at_selection": "0/0",
+  "wave_size": 0,
+  "workers": [],
+  "selection": {
+    "block": "INT-CI-053",
+    "block_label_source": "block_drive.py /home/kara/crier --top 10 (verbatim block label)",
+    "block_rank": "DRIVE INT-CI-053 pending=1 ready=1 blocked=0 done=53/54 (98%) prio=P1",
+    "candidates": ["INT-CI-053"],
+    "wave_size_reason": "block has exactly 1 ready row and it is owner-gated (external provider funding); 0 dispatchable implementation rows",
+    "slots_computed": 4,
+    "slots_formula": "max(1, min(6, nproc(16) - ceil(loadavg1(11.92)))) = 4"
+  },
+  "owner_gate": {
+    "class": "external provider credential funding (same class as INT-CI-043 / INT-CI-046)",
+    "evidence": {
+      "failing_run": 47669756334,
+      "failing_job": 146145884936,
+      "head_sha": "65ff0e8fc179b4bdd27384668e8f61d4b49accc0",
+      "battery": "7 pass / 2 fail / 4 skip",
+      "fails": [
+        "round-trip pi-agent prompt 1: 402 insufficient_balance_error request_id eca6d83a-e0d4-4ed0-bde5-4b8fa8e5c7fa",
+        "round-trip pi-agent prompt 2: 402 insufficient_balance_error request_id 5ad0bc9a-17d7-43cc-a763-313978c716a5",
+        "round-trip opencode prompt 1 (deepseek-flash): Insufficient Balance request_id 3677b28d-0900-455c-a60a-cd415fb1ac83",
+        "round-trip opencode prompt 2: Insufficient Balance request_id adcdb173-303a-4fac-bb9f-ae214c1a05ba"
+      ],
+      "relay_cells": "all PASS (health 200, sink echo 200, guard 201/403, async 202 + count 2->3)",
+      "last_green_scheduled_run": {"id": 47538714480, "created_at": "2026-12-05T15:52:32Z", "head_sha": "35c037c7ea6bbc9247ab67fffa03eda5e1bb737a"},
+      "drain_window": "between 2026-12-05T15:52Z (green schedule) and 2026-12-06T15:54Z (red schedule)",
+      "credential": "DEEPSEEK_API_KEY GitHub Actions secret injected by .github/workflows/bunker-e2e.yml into examples/agent-ecosystem compose (pi-agent, opencode, codex arms)",
+      "non_evidence_green_push_run": {
+        "id": 47702340391,
+        "note": "push run at current tip f2211076 concluded success 2026-12-06T21:11Z but Agent-ecosystem battery job SKIPPED with steps=[] — not evidence for the row AC (arms must actually execute)"
+      }
+    },
+    "why_owner_gated": "the secret's provider wallet can only be refilled or repointed by the owner; no funded alternative credential exists in repo-controlled surfaces; row AC forbids weakening or skipping the arms",
+    "precedent": "INT-CI-043 closed 2026-11-25 verification-only after owner refill; prepaid DeepSeek balance does not expire — drain is consumption-driven and recurrence was predicted in INT-CI-043's close note"
+  },
+  "canonical_residue_preserved": [],
+  "resume_contract": {
+    "next_action": "OWNER: refill the DeepSeek wallet behind DEEPSEEK_API_KEY (or authorize repoint of the CI compose agent lanes at another funded provider + secret)",
+    "auto_verify": "next scheduled bunker-e2e run (~daily 15:54Z) is the acceptance probe; on a green scheduled run with both arms live=true, close INT-CI-053 verification-only in the INT-CI-043/046 shape (run id + per-arm pass lines + relay cells + named funding action)",
+    "gitreins": "no lifecycle task created this tick (owner-gated external action; synthetic task is lifecycle theater per crier foreman-ops)",
+    "row_state_after_tick": "blocked, P1, with named unblock condition"
+  }
+}
