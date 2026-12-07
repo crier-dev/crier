@@ -1,0 +1,46 @@
+crier-ops tick evidence — crier-ops-2026-12-07-22-18-14 (fire 1, fresh slug)
+row: OPS-CRIER-005 (P4, pending) — monitoring tripwire, probe-and-note only
+measured_at: 2026-12-07T22:23:22Z (host clock, date -u)
+
+== re-entry gate (published state, origin/main=e4630da3ceb580f7da85ad9a82450279a5f2f188) ==
+$ git -C /home/kara/crier fetch origin ; git rev-parse HEAD ; git rev-parse origin/main
+  fetch rc=0
+  HEAD    = e4630da3ceb580f7da85ad9a82450279a5f2f188
+  origin/main = e4630da3ceb580f7da85ad9a82450279a5f2f188   (clean porcelain, branch main)
+$ git show origin/main:.coding-hermes/board/events.jsonl | grep -c 'crier-ops-2026-12-07-22-18-14'
+  0  (grep rc=1)  -> fresh fire, not a re-entry
+$ git show origin/main:.coding-hermes/board/tasks.jsonl | grep -c 'crier-ops-2026-12-07-22-18-14'
+  0  (grep rc=1)
+$ predecessor slug crier-ops-2026-12-07-21-25-54 in published events: 1 (grep rc=0)
+$ newest published wave manifest: .coding-hermes/waves/crier-foreman-2026-12-07-21-24-40.json
+  workers=[] ; rows=[{id OPS-CRIER-005, action probe-and-note, pending->pending}] -> row not picked by any worker wave
+
+== literal acceptance arm (row AC, rc quoted) ==
+$ ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups cat /proc/keys | grep -c expd
+  324        rc=0
+$ ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups cat /proc/keys | wc -l
+  332        rc=0   (pool total; this fire's 3 read-only ssh sessions added ~8 fresh non-expired rings, disclosed)
+
+== precondition arms (quota premise) ==
+$ ssh bunker-mvp sysctl kernel.keys.maxkeys kernel.keys.maxbytes
+  kernel.keys.maxkeys = 20000
+  kernel.keys.maxbytes = 8000000      rc=0
+$ ssh bunker-mvp cat /etc/sysctl.d/99-crier-keys.conf
+  kernel.keys.maxkeys=20000
+  kernel.keys.maxbytes=8000000        rc=0   (persistence readback matches live values; RELEASE-036 intact)
+
+== trajectory (expired uid-1466 _ses rings, same probe) ==
+  218 @ 2026-12-07T20:46Z (ops)
+  240 @ 2026-12-07T21:01Z (foreman, create)
+  279 @ 2026-12-07T21:26Z (foreman 21-24-40 + ops fire 21-25-54, double-sourced)
+  294 @ 2026-12-07T21:54Z (foreman 21-41-28)
+  309 @ 2026-12-07T22:10Z (foreman 22-08-12)
+  324 @ 2026-12-07T22:23Z (THIS fire, crier-ops-2026-12-07-22-18-14)
+  rate ~1.6/min over the window (bursty CI + ssh driver mix)
+
+== verdict ==
+  324 / 20000 = 1.6 percent of the persisted cap; threshold is 10000.
+  BELOW threshold -> row stays pending with one-line check appended (per AC).
+  No keyrings deleted (owner-gated on shared bunker-mvp, per AC).
+  No service restarted; probes read-only; WAVE_BUDGET 4 unused — no worker-scale row exists
+  (tripwire is probe-and-note; precedent = foreman direct probes, wave_size 0).
