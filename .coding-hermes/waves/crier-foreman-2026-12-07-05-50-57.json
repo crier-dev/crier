@@ -1,0 +1,24 @@
+{
+  "tick": "crier-foreman-2026-12-07-05-50-57",
+  "block": "DF-CRIER-531",
+  "mode": "single-row-wave",
+  "wave_size": 1,
+  "wave_budget": 12,
+  "slots": 1,
+  "sizing": "nproc=16, loadavg=46.66, slots=max(1,min(6,16-ceil(46.66)))=1 (owner ruling 2026-10-19: load is never an idle reason); the whole board has exactly one ready row (DF-CRIER-531), so wave_size=1",
+  "rows": [
+    {
+      "id": "DF-CRIER-531",
+      "worktree": "/home/kara/worktrees/crier-DF-CRIER-531",
+      "branch": "wt/DF-CRIER-531",
+      "base": "origin/main",
+      "base_sha": "10b7d249",
+      "worker_model": "morph-kimik31",
+      "worker_provider": "morph",
+      "brief": "/home/kara/.hermes/cache/scratch/brief-DF-CRIER-531.md",
+      "title": "[dogfood:P2] skills/crier-usage/SKILL.md does not cover the CI echo-sink wrapper a CI integrator needs",
+      "status": "dispatched"
+    }
+  ],
+  "manifest_provenance": "written before dispatch (this commit/push order per ops skill)"
+}
