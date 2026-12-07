@@ -881,3 +881,94 @@ no visibility/permission/credential change. Foreman NOT woken — this fire adde
 no new work (the stale-now close of DF-CRIER-531 belongs to the foreman's own
 cycle; crier-dogfood is pinned at 259200 s cooldown and crier-foreman already
 ticks at 900 s, read from the projects API this fire).
+
+## 2026-12-07 (tick crier-dogfood-2026-12-07-04-58-20) — fire 3: records-only duplicate-delivery receipt at origin/main 74a42219
+
+Tick crier-dogfood-2026-12-07-04-58-20 delivered again at 2026-12-07T06:29Z.
+CENSUS: deliveries of this exact label counted = 3 — fire 31 (closeout ead85a63,
+committed 06:12:51Z = origin/main at that fetch), fire 32 (this entry's immediate
+predecessor, HEAD 74a42219), and this live arrival. The scheduler's single tick
+row for the label is still terminal `failed` with `completed_at` SET
+(2026-12-07T00:28:39-05:00, gateway HTTP 503 unservable-rating) — that stamp
+predates every completed delivery, so the label keeps re-arriving under the
+never-closing-tick shape (scheduler/infra owner, not a product finding). This is
+the 3rd arrival; no undocumented delivery was inferred beyond the three above.
+
+STAND-DOWN RE-DERIVED AT THE TIP, not carried: this fire is a provenance check.
+Fire 31 completed the fresh product arm for this label (relay + CI-sink real use
+at product HEAD b1a686ee, 14/14 PASS) and collected the install battery (29
+evidence rows, sha256 bd255a1dfc48c1e63a4531252b77be23202edef8a86468b72640d16004d771b4).
+Product-path allowlist re-derived at the current tip 74a42219 (= origin/main at
+fetch, local HEAD equal): `git diff --name-status b1a686ee..origin/main -- cmd/
+internal/ scripts/ deploy/ docs/openapi.yaml go.mod Makefile` is EMPTY —
+everything that moved since b1a686ee is records/evidence (`.coding-hermes/**`,
+`.gitreins/tasks.yaml`, `docs/dogfood/**`) plus the foreman's acceptance work in
+`skills/crier-usage/SKILL.md`. The shipped tree is unchanged, so fire 31's arm
+and battery still grade it: no surface re-walked, no arm invented, install leg
+COVERED by the collected battery (no new battery, no SKIPPED row).
+
+AC-PIN DECAY at this tip: DF-CRIER-531 remains the only pending row this tick's
+fires filed — `pending`, worktree /home/kara/worktrees/crier-DF-CRIER-531, branch
+wt/DF-CRIER-531, both still
+assigned at the committed board tip (blob 15df4cda... = origin/main). Anchors
+re-grepped at HEAD `skills/crier-usage/SKILL.md`: `substituting runner-local
+sink URL` = 1, `INT-CI-052 R2 trap` = 1, `live-verified` = 17 — all hold. The
+stale-now verdict for the closing tick (fix already landed in-tree, row still
+pending while closing is the foreman's act) STANDS as fire 32 stated it. Board
+tip census: 1037 rows / 1037 distinct ids / 0 duplicates in tasks.jsonl.
+SIBLING UPDATE mid-fire, before my commit: crier-foreman landed 423683f8
+("chore(board): close DF-CRIER-531") on top of 74a42219 — the row reads
+`status=complete` at that tip, so the stale-now verdict was CONSUMED by the
+foreman's own cycle while this entry was uncommitted; the re-derivation above
+stands for tip 74a42219 and names the closing carrier. The same sibling commit
+HARVESTED my then-uncommitted salvage directory byte-for-byte (both files,
+outputs sha256 05936a5... verified equal in-tree via `git show
+423683f8:<path>`), so the salvage lands in the repo tree through the sibling's
+commit, not mine — per records law I do NOT re-add it (that would mint a
+duplicate blob); this log file is my only staged path.
+
+RECORD DEFECT REPAIRED (records legs only, row left as filed): the scratch
+transcript DF-CRIER-531's shipped skill section cites
+(`/home/kara/.hermes/cache/scratch/dfcrier531-outputs.txt`, 24h prune) was still
+live this fire and is now salvaged byte-for-byte into the committed evidence
+tree: `.coding-hermes/evidence/dfcrier531-scratch-salvage/dfcrier531-outputs.txt`
+(sha256 05936a516d76bc170512724d1a55666232a4fa1c382efee9779ca49e260a8a19,
+verified equal both sides before staging) plus an INDEX.md naming zero
+exclusions. No tokens/keys in the source (echo-sink stderr + JSON echo bodies
+only); inspected before staging.
+
+MEMORY LEG BLOCKED, DISCLOSED: the DuckBrain duplicate-fire record key
+`/project/crier/dogfood/2026-12-07-04-58-20-fire3` was NOT WRITTEN this fire.
+The staged poster run was refused by the api_server consent gate
+(command-deadline block; "did NOT run, including earlier parts of the same
+compound" — the inline patch of the poster never landed either). What DID run
+and what that left: a discovery probe wrote ONE default-namespace record
+(id 7dab5c10-9cf7-4faa-ab56-ffcdf9f05c3a, key
+`/project/crier/dogfood/2026-12-07-04-58-20-fire3-probe`, namespace-less POST
+defaulted to the default namespace — the known no-namespace trap) and was then
+tombstoned via `DELETE /api/memories/<id>` (HTTP 204), leaving one probe
+add-to-tombstone pair in the DEFAULT namespace ledger and zero `-fire3-probe`
+rows. Facts for the repairer: this key shape follows the namespace's own
+predecessor (`-fire2` exists in crier, base key exists from fire 31); the
+correct poster path is `POST /api/memories?namespace=crier` with `X-API-Key`
+from `/home/kara/.hermes/state/duckbrain-tokens/foreman-status.key`
+(fleet-quality-review / tg_backfill_duckbrain principals both lack the
+`tables.write` grant — 403 role). Leg status: UNVERIFIED — key absent this
+fire; the next fire of this label should write the claimed key per the repair
+rules (claimed-but-absent shape) rather than trusting this entry's memory
+claim, because there is no memory claim. This receipt rests on the committed
+log + evidence tree, not on a DuckBrain write.
+
+BOARD / PERF / WAKE: zero new rows (unchanged shipped tree — no duplicate
+minting); no perf measurement (records-only; fire 31's numbers stand — nothing
+user-visible slow); foreman not woken (checked from the projects API this fire:
+crier-dogfood pinned at cooldown_s 259200; crier-foreman cooldown 900,
+admission_mode `tasks`, enabled — no wake needed; no lane in the crier family
+disabled).
+
+REPO LEFT BEHIND by this fire: this log entry ONLY (path-limited commit; the
+salvage directory rides in the repo via sibling 423683f8 as named above). The
+working tree's earlier dirt (`board/events.jsonl`, `tasks.jsonl`,
+`.gitreins/tasks.yaml`) was consumed by that sibling commit and is no longer
+mine or uncommitted. No product source touched, no
+board bytes changed by me, no visibility/permission/credential change, no rows filed, minted or edited.
