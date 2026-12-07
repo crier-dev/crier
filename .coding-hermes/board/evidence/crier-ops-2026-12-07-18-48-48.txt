@@ -1,0 +1,23 @@
+Crier ops service liveness sweep
+Tick: crier-ops-2026-12-07-18-48-48
+Measured at: 2026-12-07T18:53:26Z (approximate; commands preceded timestamp)
+Measured published head: 22d99fee6736
+Row: NEVER-DONE (standing audit); INT-010 is a foreman coordinator contract, not an ops-owned row.
+
+$ systemctl --user show crier-fleet.service -p ActiveState -p SubState -p MainPID -p NRestarts -p ActiveEnterTimestamp
+ActiveState=active
+SubState=running
+ActiveEnterTimestamp=Mon 2026-12-07 05:13:31 -05
+MainPID=3199916
+NRestarts=0
+exit 0
+
+$ curl -sS --max-time 5 http://127.0.0.1:8767/version
+{"version":"0.6.1-633-g22d99fee","commit":"22d99fee","build_time":"2026-12-07T10:13:13Z","modified":false}
+exit 0
+
+$ ss -ltnp 'sport = :8767'
+LISTEN 0 4096 *:8767 *:* users:(("crier",pid=3199916,fd=9))
+exit 0
+
+The observed listener belongs to the service MainPID; /version returns the measured published commit and modified=false. This is liveness and build-identity evidence only, not a round-trip, backup, alert, or full operational health test. No service restarted or product data changed. INT-010 deployed real-flow exercise remains owned by the foreman and was not run.
