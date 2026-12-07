@@ -1,0 +1,29 @@
+{
+  "tick_id": "crier-foreman-2026-12-07-21-24-40",
+  "project": "crier",
+  "workdir": "/home/kara/crier",
+  "base_head": "8ccea1026267841e5935ad99a98181933ac78004",
+  "block": "OPS-CRIER-005",
+  "wave_size": 0,
+  "wave_budget": 12,
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=9.66, ceil=10, slots=max(1,min(6,16-10))=6",
+  "mode": "foreman-direct live-host tripwire probe; zero-worker manifest (block's single ready row is a monitoring tripwire, not worker-scale repo code; the only other ready row board-wide INT-010 is a [loop:] process row, never dispatched)",
+  "workers": [],
+  "rows": [
+    {
+      "id": "OPS-CRIER-005",
+      "status_before": "pending",
+      "status_after": "pending",
+      "action": "probe-and-note",
+      "probe": "ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups cat /proc/keys | grep -c expd",
+      "result": "279 expired rings at 2026-12-07T21:26Z; below the 10000 alarm threshold (1.4 percent of the persisted 20000 quota); one-line check note appended; row intentionally stays pending per its AC"
+    }
+  ],
+  "sha_roles": {
+    "source_sha": "8ccea1026267841e5935ad99a98181933ac78004",
+    "commit": "none:probe-only tick, no product commit"
+  },
+  "resumed_from": "no in-flight wave; last foreman tick crier-foreman-2026-12-07-20-53-28 closed RELEASE-036 and filed OPS-CRIER-005",
+  "session": "6a42d9c8-2289-488c-9da1-64ada019c477"
+}

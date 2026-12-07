@@ -1,0 +1,33 @@
+# crier-ops tick crier-ops-2026-12-07-21-25-54 — row OPS-CRIER-005 first acceptance check
+Measured (UTC): 2026-12-07T21:28-21:33Z, ~24-28 min after the 21:01Z create-time measurement (242/247 rings, 240 expired).
+Host: bunker-mvp, agent ci-e2e-01, rootless dockerd uid 1466. All probes read-only; no keyrings deleted, no services restarted.
+
+## ARM 1 — row acceptance (literal AC command), rc=0
+$ ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups cat /proc/keys | grep -c expd
+279
+
+## ARM 2 — pool total, rc=0
+$ ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups cat /proc/keys | wc -l
+287
+
+## ARM 3 — quota precondition (threshold basis: half of persisted 20000), rc=0
+$ ssh bunker-mvp sysctl kernel.keys.maxkeys kernel.keys.maxbytes
+kernel.keys.maxkeys = 20000
+kernel.keys.maxbytes = 8000000
+$ ssh bunker-mvp cat /etc/sysctl.d/99-crier-keys.conf
+kernel.keys.maxkeys=20000
+kernel.keys.maxbytes=8000000
+(persistence file readback matches the live values; RELEASE-036 fix intact at this fire)
+
+## Verdict
+279 expired < 10000 threshold (1.4 percent of the 20000 cap) -> row STAYS PENDING with one line per check, per the AC.
+Expired trajectory: 216@20:46Z, 226@20:49Z, 242@20:53Z (ops fire 2) -> 240@21:01Z (create) -> 279@21:28Z (this fire).
+Rate 240->279 in ~27 min (~1.4/min). Disclosed measurement cost: the 3 probe ssh sessions of this fire added
+~8 fresh (non-expired) rings between arm 1 and arm 2 reads (total 279 expired fixed across the two reads, total rings
+287); expired rings age in from the pre-TTL pool, consistent with the agent's 720h TTL: uid-1466 pool created since
+2026-11-07 is just now crossing TTL in order of creation, so near-linear early growth is expected before the pool
+stabilizes at (steady-state leak rate) x 720h. At the observed early rate vs the 10000 threshold: rechecks continue;
+alarm arm (file alarm row) not triggered this fire.
+Projection note (inference, not measurement): if a steady ~1.4/min leak persisted unchanged, the 10000 threshold would
+be crossed in under 5 days, but the driver mix (CI battery sessions + agent ops ssh) is bursty; next fires record the
+per-check delta so the trend is attributable.
