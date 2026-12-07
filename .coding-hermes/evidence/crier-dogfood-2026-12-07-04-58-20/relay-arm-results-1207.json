@@ -1,0 +1,169 @@
+{
+  "git_head": "b1a686ee",
+  "port": 18772,
+  "steps": [
+    {
+      "step": "boot",
+      "ok": true,
+      "detail": "cold boot to /health 200 in 246.2 ms"
+    },
+    {
+      "step": "register-publisher",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "body": "{\"id\":\"publisher\",\"public_key\":\"d848e163ec52220298f2bdd0a4352cffc48cde79380ce41f24400240e13e52dd\",\"capabilities\":[],\"sta"
+      }
+    },
+    {
+      "step": "register-subscriber",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "body": "{\"id\":\"subscriber\",\"public_key\":\"2de244eda6e3eda76138be208792b7ad777e606b82b6231d97768b44ced0ecb1\",\"capabilities\":[],\"st"
+      }
+    },
+    {
+      "step": "unsigned-publish-refused",
+      "ok": true,
+      "detail": {
+        "status": 401,
+        "body": "{\"error\":\"X-Agent-ID header required for rate-limited publish\"}\n"
+      }
+    },
+    {
+      "step": "publish-empty-topic-202",
+      "ok": true,
+      "detail": {
+        "status": 202,
+        "body": ""
+      }
+    },
+    {
+      "step": "empty-topic-not-created",
+      "ok": true,
+      "detail": {
+        "topics_body": "{'topics': []}",
+        "match": []
+      }
+    },
+    {
+      "step": "subscribe-then-publish-delivered",
+      "ok": true,
+      "detail": {
+        "frames": 3,
+        "literal_topic_frames": 3,
+        "events_ok": 3,
+        "connected": true,
+        "error": "TimeoutError('timed out in 20.0s')"
+      }
+    },
+    {
+      "step": "publish-202-latency",
+      "ok": true,
+      "detail": "publish POST returns in [10.852, 7.175, 14.697] ms (warm, 3 tries)"
+    },
+    {
+      "step": "wildcard-delivers-literal-topic",
+      "ok": true,
+      "detail": {
+        "publish": 202,
+        "frames": [
+          {
+            "topic": "dogfood-alerts.fire",
+            "event": {
+              "m": "wild"
+            }
+          }
+        ],
+        "error": ""
+      }
+    },
+    {
+      "step": "inbox-deliver-cold",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "cold_ms": 4.048
+      }
+    },
+    {
+      "step": "inbox-deliver-warm",
+      "ok": true,
+      "detail": "{'median': 2.1064999999999996, 'min': 1.695, 'max': 5.222, 'samples': [1.908, 2.003, 1.695, 3.237, 2.022, 2.967, 3.156, 2.191, 5.222, 1.95]}"
+    },
+    {
+      "step": "retrieve-roundtrip",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "count": 11,
+        "queue_depth": 11,
+        "first_payload": "{'hello': 'publisher', 'x': 'first'}"
+      }
+    },
+    {
+      "step": "ack-drains",
+      "ok": true,
+      "detail": {
+        "status": 204,
+        "body": ""
+      }
+    },
+    {
+      "step": "teardown-listen-quiet",
+      "ok": true,
+      "detail": "no LISTEN on 18772 after teardown (False)"
+    }
+  ],
+  "boot_ms": 246.2,
+  "publish-empty-topic": {
+    "status": 202
+  },
+  "ws_frames": [
+    {
+      "topic": "dogfood-main",
+      "event": {
+        "m": "hello",
+        "n": 0
+      }
+    },
+    {
+      "topic": "dogfood-main",
+      "event": {
+        "m": "hello",
+        "n": 1
+      }
+    },
+    {
+      "topic": "dogfood-main",
+      "event": {
+        "m": "hello",
+        "n": 2
+      }
+    }
+  ],
+  "publish_post_ms": [
+    10.852,
+    7.175,
+    14.697
+  ],
+  "deliver_cold_ms": 4.048,
+  "deliver_warm_ms": {
+    "median": 2.1064999999999996,
+    "min": 1.695,
+    "max": 5.222,
+    "samples": [
+      1.908,
+      2.003,
+      1.695,
+      3.237,
+      2.022,
+      2.967,
+      3.156,
+      2.191,
+      5.222,
+      1.95
+    ]
+  }
+}

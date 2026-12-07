@@ -1,0 +1,69 @@
+[
+  {
+    "step": "w1-rc",
+    "returncode": 0
+  },
+  {
+    "step": "w1-stderr",
+    "lines": [
+      "with-ci-echo-sink: no live sink at http://127.0.0.1:19019/health \u2014 falling back",
+      "with-ci-echo-sink: substituting runner-local sink URL http://127.0.0.1:19019 for the wrapped command",
+      "with-ci-echo-sink: started sink pid 1524745 on 0.0.0.0:19019 (log: /mnt/ssd/tmp/with-ci-echo-sink.1524733.log)"
+    ]
+  },
+  {
+    "step": "w1-stdout",
+    "lines": [
+      "http://127.0.0.1:19019",
+      "ARG:extra-arg",
+      "ARG:--sink",
+      "ARG:http://127.0.0.1:19019",
+      "{\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"ECHO: hello sink\"}}]}"
+    ]
+  },
+  {
+    "step": "w1-url-rewrite",
+    "ok": false,
+    "new_url": null
+  },
+  {
+    "step": "w1-argv-rewrite",
+    "ok": false,
+    "arg_line": "ARG:extra-arg"
+  },
+  {
+    "step": "w1-echo-reply",
+    "ok": true,
+    "body": "{\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"ECHO: hello sink\"}}]}"
+  },
+  {
+    "step": "w1-fail-closed-if-fail",
+    "ok": true
+  },
+  {
+    "step": "w1-pdeathsig-no-listener",
+    "ok": true,
+    "port": 19019
+  },
+  {
+    "step": "w2-standalone-up",
+    "ok": true
+  },
+  {
+    "step": "w2-rc",
+    "returncode": 0
+  },
+  {
+    "step": "w2-reuse-unchanged-url",
+    "ok": true,
+    "stdout": "http://127.0.0.1:19021",
+    "stderr": [
+      "with-ci-echo-sink: sink alive at http://127.0.0.1:19021/health \u2014 reusing it"
+    ]
+  },
+  {
+    "step": "teardown-quiescent",
+    "ok": true,
+    "port": 19021
+  }
+]

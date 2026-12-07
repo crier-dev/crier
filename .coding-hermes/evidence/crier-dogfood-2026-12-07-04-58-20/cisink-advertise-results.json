@@ -1,0 +1,15 @@
+{
+  "rc": 0,
+  "stdout": [
+    "SINK=http://localhost:19023",
+    "ARG:--sink",
+    "ARG:http://localhost:19023",
+    "{\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"ECHO: advertise check\"}}]}"
+  ],
+  "stderr": [
+    "with-ci-echo-sink: no live sink at http://127.0.0.1:19023/health \u2014 falling back",
+    "with-ci-echo-sink: substituting runner-local sink URL http://localhost:19023 for the wrapped command",
+    "with-ci-echo-sink: started sink pid 1529169 on 0.0.0.0:19023 (log: /mnt/ssd/tmp/with-ci-echo-sink.1529160.log)"
+  ],
+  "port_quiet_after": true
+}

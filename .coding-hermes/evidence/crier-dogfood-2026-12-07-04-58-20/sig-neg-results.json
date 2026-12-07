@@ -1,0 +1,25 @@
+[
+  {
+    "step": "register",
+    "status": 201
+  },
+  {
+    "step": "agentid-no-sig",
+    "status": 202,
+    "body": ""
+  },
+  {
+    "step": "bad-sig",
+    "status": 401,
+    "body": "{\"error\":\"signature verification failed\"}\n"
+  },
+  {
+    "step": "stale-ts",
+    "status": 401,
+    "body": "{\"error\":\"request timestamp outside allowed window (\u00b130s)\"}\n"
+  },
+  {
+    "step": "teardown",
+    "listener": false
+  }
+]
