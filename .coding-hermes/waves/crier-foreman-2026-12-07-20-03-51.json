@@ -1,0 +1,24 @@
+{
+  "tick": "crier-foreman-2026-12-07-20-03-51",
+  "actor": "foreman",
+  "block": "RELEASE-036",
+  "wave_id": "crier-foreman-2026-12-07-20-03-51",
+  "wave_size": 0,
+  "wave_budget": 12,
+  "workers": [],
+  "posture": "foreman-direct infra remediation off-repo (bunker agent env + hosted CI verdict); no repo product diff, so no coding worker was eligible for this block",
+  "rows": [
+    {
+      "id": "RELEASE-036",
+      "status_before": "pending",
+      "status_after": "pending (session-key gate restored + matrix green 7/0/0 on fresh run 47914644327; overall-success arm pending on INT-CI-053 DeepSeek refill)"
+    }
+  ],
+  "evidence": {
+    "head_sha": "3ea99e79921071cb8066072d00957f81ab073fa6",
+    "dispatch_run": 47914644327,
+    "matrix_verdict": "7 pass / 0 fail / 0 skipped (guard-on, guard-off, fail-closed clean+injection blocked 403, blocking webhook round-trip)",
+    "battery": "7 pass / 2 fail / 4 skip - both fail arms are Insufficient Balance 402 LLM round-trips = INT-CI-053 owner gate",
+    "host_fix": "bunker-mvp kernel.keys.maxkeys 200->20000, maxbytes 20000->8000000 (runtime-only; persist /etc/sysctl.d as follow-up)"
+  }
+}
