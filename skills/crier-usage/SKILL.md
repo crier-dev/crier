@@ -5,9 +5,10 @@ description: >-
   registry, durable lease-based inboxes, webhook push delivery, federation,
   mesh, MCP server) for real — entry points, run commands, the signed-request
   scheme, the ack contract, webhook delivery modes + HMAC, fed-link caveats,
-  and common pitfalls. Load this when working in the crier repo or
-  integrating with a running crier server.
-version: 1.9.0
+  the CI echo-sink wrapper (scripts/with-ci-echo-sink.sh), and common
+  pitfalls. Load this when working in the crier repo or integrating with a
+  running crier server.
+version: 1.10.0
 ---
 
 # Crier Usage — field guide for agents
@@ -821,3 +822,74 @@ Perf on this path, for sizing: cold boot to `/health` 200 = 43–71 ms (n=5+2);
 deliver / retrieve / ack p50 ≈ 11.6 / 11.8 / 11.6 ms per HTTP call including
 `curl` spawn; long-poll wake after a mid-park deliver ≈ 4–133 ms. Nothing a
 consumer would feel.
+
+## CI echo-sink wrapper — `scripts/with-ci-echo-sink.sh` (INT-CI-052, live-verified 2026-12-07 @ 10b7d249)
+
+Any consumer that needs the webhook echo sink at `SINK_URL` (the blocking cell
+of the bunker-matrix battery — `docs/AGENT-ECOSYSTEM.md` §5.2) should run
+behind this wrapper. It makes the sink dependency explicit and self-healing:
+fail closed if `SINK_URL` is unset, reuse a live sink, or start the tracked
+`deploy/crier-ci-sink.py` runner-locally for the duration of the wrapped
+command and rewrite `SINK_URL` to it. Needs only bash, curl, python3 and
+coreutils; the wrapped command's exit status is preserved (INT/TERM exits
+130/143 after cleaning up).
+
+```bash
+SINK_URL=http://127.0.0.1:19599 scripts/with-ci-echo-sink.sh -- \
+  curl -sS -X POST http://127.0.0.1:19599/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"ping"}]}'
+```
+
+Observed on a live run at HEAD `10b7d249` (raw transcript:
+`/home/kara/.hermes/cache/scratch/dfcrier531-outputs.txt`), both fires identical:
+
+- stderr — `with-ci-echo-sink: no live sink at http://127.0.0.1:19599/health —
+  falling back`, then `with-ci-echo-sink: substituting runner-local sink URL
+  http://127.0.0.1:19599 for the wrapped command`, then `with-ci-echo-sink:
+  started sink pid <pid> on 0.0.0.0:19599 (log: …)`.
+- stdout — `{"choices": [{"message": {"role": "assistant", "content": "ECHO:
+  ping"}}]}`, `rc=0`: the sink answers every POST with `ECHO: <content>` (it
+  reads the last `messages[].content`, so an OpenAI-shaped envelope
+  round-trips; also accepts a `payload.text` body) and answers GET `/health`
+  (and `/stats`) 200.
+- After the wrapper exits the port is quiet — `curl -sf --max-time 2
+  http://127.0.0.1:19599/health` fails and `ss -tlnH 'sport = :19599'` shows
+  no listener (verified after both runs).
+
+Behaviors the wrapper enforces — mirror them, don't work around them:
+
+- **Fail closed before anything runs.** With `SINK_URL` unset the wrapper
+  refuses immediately: `env -u SINK_URL scripts/with-ci-echo-sink.sh -- true`
+  prints `sink unavailable: SINK_URL is not set` on stderr and exits 1
+  (verified). Other refusals use the same machine-readable `sink unavailable:
+  …` token: an `https://` SINK_URL (the local fallback is http-only), a port
+  already occupied by a process whose `/health` does not answer (a foreign
+  process is never killed), and a sink that fails to start or answer
+  `/health` within 10s.
+- **Healthy-sink reuse path.** If `${SINK_URL%/}/health` answers within 3s
+  (`curl -sf --max-time 3`), the wrapper reuses that sink — it owns nothing
+  and kills nothing — printing `with-ci-echo-sink: sink alive at …/health —
+  reusing it`.
+- **The rewrite is argv + env (INT-CI-052 R2 trap).** Start-up rewrites
+  `SINK_URL` in the child's environment AND rebuilds the argument list with
+  every `--sink <url>` / `--sink=<url>` value replaced by the substituted URL
+  (all other args pass through byte-for-byte). The reason: a workflow caller
+  expands `"$SINK_URL"` BEFORE the wrapper starts, so the env rewrite never
+  reaches a consumer that reads the URL from argv — if your script takes the
+  sink as `--sink`, you still end up pointed at the live sink.
+- **`CI_SINK_ADVERTISE_HOST` (INT-CI-052 R4 trap).** The substituted URL is
+  advertised as `http://<advertise-host>:<port>` where the host defaults to
+  `127.0.0.1` (correct for local runs). But when the wrapped client runs
+  INSIDE a remote container, 127.0.0.1 is that container's own loopback and
+  the runner-local sink is unreachable — set `CI_SINK_ADVERTISE_HOST` to a
+  runner address the container can reach (the CI workflow resolves its
+  tailnet IP, falling back to `hostname -I`). The sink itself always binds
+  `0.0.0.0:<port>`.
+- **Teardown is guaranteed even on SIGKILL.** The wrapper kills the sink it
+  started on EXIT/INT/TERM (bounded TERM→KILL escalation, sink log removed);
+  the sink is additionally started with `CRIER_CI_SINK_PDEATHSIG=1`, which
+  makes it `prctl(PR_SET_PDEATHSIG, SIGTERM)` itself, so even a SIGKILL'd
+  wrapper cannot orphan the sink and leak the port for the next run. A dead
+  `SINK_URL` on a non-local or peer host is NOT an error — the same port is
+  served runner-locally and the owner-hosted sink is left alone.
