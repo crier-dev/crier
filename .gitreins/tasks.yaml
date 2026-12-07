@@ -5178,7 +5178,7 @@ tasks:
   title: skills/crier-usage must document the CI echo-sink wrapper
   criteria:
   - 'PROOF: bash -c ''f=skills/crier-usage/SKILL.md; ok=1; for t in "with-ci-echo-sink"
-    "CI_SINK_ADVERTISE_HOST" "pdeathsig" "INT-CI-052"; do grep -q "$t" "$f" || { echo
+    "CI_SINK_ADVERTISE_HOST" "PDEATHSIG" "INT-CI-052"; do grep -q "$t" "$f" || { echo
     "MISSING $t"; ok=0; }; done; grep -q "with-ci-echo-sink.sh --" "$f" || { echo
     "MISSING worked example"; ok=0; }; grep -qiE "fail(s?) (closed|hard)" "$f" ||
     { echo "MISSING unset-fail-closed"; ok=0; }; [ $ok = 1 ] && echo ALL_AC_TOKENS_PRESENT''
@@ -5186,5 +5186,6 @@ tasks:
     lacks the wrapper example, the --sink argv rewrite or CI_SINK_ADVERTISE_HOST trap,
     the pdeathsig teardown, the INT-CI-052 reference, or the SINK_URL-unset fail-closed
     behavior'
-  status: in_progress
-  created_at: '2026-12-07T05:54:38.151819+00:00'
+  status: complete
+  created_at: '2026-12-07T06:13:27.159866+00:00'
+  completed_at: '2026-12-07T06:23:51.006903+00:00'

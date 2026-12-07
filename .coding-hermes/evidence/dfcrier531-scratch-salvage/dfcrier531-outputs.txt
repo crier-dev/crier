@@ -1,0 +1,24 @@
+=== LIVE RUN 1: wrapped consumer ===
+$ SINK_URL=http://127.0.0.1:19599 scripts/with-ci-echo-sink.sh -- curl -sS -X POST http://127.0.0.1:19599/v1/chat/completions -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"ping"}]}'
+with-ci-echo-sink: no live sink at http://127.0.0.1:19599/health — falling back
+with-ci-echo-sink: substituting runner-local sink URL http://127.0.0.1:19599 for the wrapped command
+with-ci-echo-sink: started sink pid 2278235 on 0.0.0.0:19599 (log: /mnt/ssd/tmp/with-ci-echo-sink.2278200.log)
+{"choices": [{"message": {"role": "assistant", "content": "ECHO: ping"}}]}rc=0
+=== POST-EXIT PORT QUIET ===
+* Failed to connect to 127.0.0.1 port 19599 after 0 ms: Could not connect to server
+* closing connection #0
+
+=== LIVE RUN 2: unset SINK_URL refusal ===
+$ env -u SINK_URL scripts/with-ci-echo-sink.sh -- true; echo rc=$?
+sink unavailable: SINK_URL is not set
+rc=1
+
+=== LIVE RUN 3 (re-run of run 1) ===
+$ SINK_URL=http://127.0.0.1:19599 scripts/with-ci-echo-sink.sh -- curl -sS -X POST http://127.0.0.1:19599/v1/chat/completions -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"ping"}]}'
+with-ci-echo-sink: no live sink at http://127.0.0.1:19599/health — falling back
+with-ci-echo-sink: substituting runner-local sink URL http://127.0.0.1:19599 for the wrapped command
+with-ci-echo-sink: started sink pid 2287475 on 0.0.0.0:19599 (log: /mnt/ssd/tmp/with-ci-echo-sink.2287431.log)
+{"choices": [{"message": {"role": "assistant", "content": "ECHO: ping"}}]}
+rc=0
+--- post-run-3 port check ---
+NO-LISTENER
