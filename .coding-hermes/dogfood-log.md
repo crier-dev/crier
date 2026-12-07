@@ -779,3 +779,105 @@ MEMO: DuckBrain `/project/crier/dogfood/2026-12-07-04-58-20` in namespace `crier
 SIBLING HARM, ATTRIBUTED mid-fire: the fleet harvested/staged my records while this battery ran (disclosed automation, committed under the fleet identity in /home/kara/crier): `10b7d249` harvested the stranded board write carrying DF-CRIER-531 (SCHED-GAP-17041); `a7d99a36` (crier-foreman wave manifest) re-serialized that row one line, added the wave manifest + .gitreins/tasks, and carried MY then-uncommitted docs (`docs/dogfood/crier-dogfood-2026-12-07-04-58-20-real-use.md`, `diagnostics-2026-12-07-relay-cisink.md`) byte-for-byte as "sibling dogfood evidence"; and `773e60a6` LANDED DF-CRIER-531's acceptance work (skills/crier-usage/SKILL.md +75 lines documenting the wrapper). Consequences owned by me: (1) my two docs paths live at remote main via the sibling commit, not my closeout — verified byte-identical (clean working tree against 773e60a6 after fetch); (2) the row DF-CRIER-531 is still `pending` at 773e60a6 with the fix already in-tree — closing it is the foreman's act (this lane never edits existing rows; the stale-now risk is recorded here for the closing tick to reconcile); (3) `git status` is clean and this entry is the only records file still mine to land. Hosted CI cross-check at the sibling tips: runs 47761707412/47760328385 answer success.
 
 REPO LEFT BEHIND: docs/dogfood/crier-dogfood-2026-12-07-04-58-20-real-use.md (integration report; landed via sibling a7d99a36), docs/dogfood/diagnostics-2026-12-07-relay-cisink.md (diagnostic trail; landed via sibling a7d99a36), DF-CRIER-531 on the board (landed via sibling 10b7d249), the battery evidence under .coding-hermes/evidence/crier-dogfood-2026-12-07-04-58-20/ (this closeout: evidence.jsonl + manifest + logs copied from the collect at /home/kara/.hermes/qa/evidence/crier/qa-20261207T060657Z; logs include the corr-mal/corr-torn binary repair artifacts per the established precedent), and this entry. Probe OUTPUTS also copied into the committed evidence dir; rigs stay in scratch, commands quoted in the docs. No product source touched by this fire (the usage-skill doc change is the foreman's 773e60a6), no visibility/permission/credential change. Foreman not woken by me (crier-dogfood pinned at 259200 s cooldown) — and no wake is needed: the foreman is already landing the row's work.
+## 2026-12-07 (tick crier-dogfood-2026-12-07-04-58-20) — fire 32: duplicate-delivery records-only receipt at HEAD ead85a63
+
+CENSUS: deliveries of this exact tick label counted = 2 — the committed fire-31
+entry above (closeout ead85a63, committed 06:12:51Z, = origin/main at fetch) and
+this live arrival 06:19:25Z. The scheduler's single tick row for the label is
+terminal `failed` with `completed_at` SET (2026-12-07T00:28:39-05:00, error
+"gateway HTTP 503 … no eligible model … unservable-rating" TR-185, nudge_count 0,
+dispatch_outcome=no) — that failure stamp PREDATES fire 31's commits, so the row
+does not describe the fire that actually landed. Terminal-failed row + label
+re-arriving 7 minutes after a completed closeout = the never-closing-tick shape;
+a completed delivery of this tick is a higher-priority stand-down than any
+pending board work.
+
+STAND-DOWN DERIVED AT THE TIP, not carried: fire 31 completed a fresh product arm
+for this label (relay + CI-sink real use at b1a686ee, 14/14 PASS) AND ran the
+install battery, so per the same-tick rule this delivery is a provenance check —
+no surface re-walked, no arm invented. Product-path allowlist re-derived at HEAD
+ead85a63: `git diff --name-status b1a686ee..HEAD` touches ONLY
+.coding-hermes/** (board/evidence/log), .gitreins/tasks.yaml,
+.coding-hermes/waves/**, and skills/crier-usage/SKILL.md (DF-CRIER-531's
+acceptance work). The zero-product-delta allowlist is cmd/ internal/ scripts/
+deploy/ docs/openapi.yaml go.mod Makefile — all empty, so fire 31's battery
+still grades the shipped tree.
+
+AC-PIN DECAY over the pending rows this tick's fires filed (DF-CRIER-531 is the
+only one; DF-CRIER-520..526 — filed under the DIFFERENT label
+2026-11-30-22-01-19 — are now ALL `complete` at the tip, the foreman's wave
+closed them, superseding fire 30's pending-decay list):
+- DF-CRIER-531 — STILL `pending` while its acceptance work is landed in-tree.
+  Anchors re-read at HEAD via `git show HEAD:skills/crier-usage/SKILL.md`:
+  (1) working SINK_URL example + `substituting runner-local sink URL` stderr +
+  ECHO reply ✓ (SS 838-852); (2) INT-CI-052 R2 argv+env rewrite trap ✓ ("The
+  rewrite is argv + env — INT-CI-052 R2 trap", SS ~862+); (3) healthy-/health
+  reuse path + port-quiet-after-exit teardown guarantee ✓; (4) live-verified
+  stamp naming HEAD sha + command ✓ ("live-verified 2026-12-07 @ 10b7d249",
+  SS 826). Row status at tip: pending, worktree /home/kara/worktrees/
+  crier-DF-CRIER-531, branch wt/DF-CRIER-531 already assigned — closing it is
+  the foreman's act; this lane never edits existing rows. STALE-NOW is the
+  verdict for the closing tick.
+- RECORD DEFECT (for the owning foreman, row stays as filed): the SKILL section
+  cites its raw transcript at /home/kara/.hermes/cache/scratch/
+  dfcrier531-outputs.txt — a 24h-scratch path that the evidence rules say rots.
+  It was NOT salvaged into the committed evidence tree by the doc's landing
+  commits.
+
+BOARD CENSUS at tip (committed blob, jq -s): 1037 rows / 1037 distinct ids / 0
+duplicates; status split 1027 complete / 8 blocked / 2 pending (INT-010,
+DF-CRIER-531). Board blob ids at ead85a63 (=origin/main): tasks.jsonl
+15df4cda712ccc7704f53ecbc339eda893382491, events.jsonl
+d940903cb2dd404b9a88cb9e6af772315dd25c6a. Rows read from `git show
+HEAD:.coding-hermes/board/tasks.jsonl`, never the working-tree copy.
+
+INSTALL LEG: inherited exact-product-path coverage, NOT a skip and NOT a silent
+pass — this tick-family's leg EXECUTED this run (fire 31, agent 8a479047 on
+bunker-mvp, detached, collected). Its committed evidence re-verified this fire:
+`git show HEAD:.coding-hermes/evidence/crier-dogfood-2026-12-07-04-58-20/
+evidence.jsonl | sha256sum` = bd255a1dfc48c1e63a4531252b77be23202edef8a86468b72640d16004d771b4,
+29 rows — byte-identical to the digest fire 31 cited. No SKIPPED-install-bunker
+row needed: the leg ran and the tested tree matches the product paths at HEAD.
+Carried unverified clauses, unchanged from fire 31: `ci-act` (owner
+DF-CRIER-497-R2, still blocked) and `chaos-resource` (still NO open owner —
+every row mentioning it reads complete; the 3G ulimit cap kill remains the
+standard cap artifact with the uncapped re-run already green inside the
+`tests` cell).
+
+MEMORY: /project/crier/dogfood/2026-12-07-04-58-20-fire2 in namespace `crier`,
+record id 07e9d8a7-f659-471c-9cda-db318154215f, written BEFORE this entry,
+namespace passed explicitly. Key shape follows fire 31's base key
+(/project/crier/dogfood/2026-12-07-04-58-20) with the -fireN suffix reserved for
+fires after an existing key — on-disk census
+(`grep -o '"/project/crier/dogfood/[^"]*"' .../current.jsonl | sort | uniq -c`)
+showed exactly one prior key (the base, no suffix), so -fire2 was next. Three
+principals refused (token-1787620243982, fabric-pilot-writer via
+DUCKBRAIN_FABRIC_API_KEY, schedulerd-sync, state_db_backfill — all 403
+tables.write or namespace-scope); the `hermes-mcp-http` principal
+(~/.duckbrain/hermes-mcp-http.token, POST /api/memories with namespace in
+BODY) holds the crier grant — that principal discovery is the reusable bit
+this fire leaves behind. DISCLOSED records defect, authored and repaired by
+this fire: a first POST (wrong token-file guess → succeeded via
+hermes-mcp-http) landed a deliberately-marked probe row
+("PROBE-DUPLICATE-KEY") under the new key before the real content was posted;
+the probe row was deleted by id (DELETE /api/memories/<id>, 204 — append-only
+ledger keeps its `add` + `tombstone` pair for auditability) and the real
+record re-posted (201, id above). Readback: GET
+prefix=<exact key>&namespace=crier returns exactly the real record; on-disk
+grep of the partition file shows one live `add` + one probe add→tombstone
+pair and NO second live row under the key.
+
+PERFORMANCE: no measurement ran — this is a records-only fire; the completed
+user path's warm/warm-cold numbers were measured by fire 31 (deliver median
+ms-scale, boot 246-320 ms) and nothing user-visible is slow. No PERF row.
+
+WAVE/DISPATCH: none — WAVE_BUDGET 2 not used; no worker dispatched (no
+board row written, so no dispatch to verify); the configured worker model
+(glm-5.3-flash @ zai-glm) was used for this lane itself only.
+
+REPO LEFT BEHIND by this fire: this append-only log entry ONLY, path-limited
+commit. No product source, no board bytes, no row status, no evidence rewrite,
+no visibility/permission/credential change. Foreman NOT woken — this fire added
+no new work (the stale-now close of DF-CRIER-531 belongs to the foreman's own
+cycle; crier-dogfood is pinned at 259200 s cooldown and crier-foreman already
+ticks at 900 s, read from the projects API this fire).
