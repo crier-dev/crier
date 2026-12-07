@@ -1,0 +1,29 @@
+{
+  "tick_id": "crier-foreman-2026-12-07-23-45-12",
+  "project": "crier",
+  "workdir": "/home/kara/crier",
+  "base_head": "6e7355eceb7343ef7d535d4659e92540feabf268",
+  "block": "OPS-CRIER-005",
+  "wave_size": 0,
+  "wave_budget": 12,
+  "slots": 3,
+  "slots_calc": "nproc=16, load1=12.79, ceil=13, slots=max(1,min(6,16-13))=3",
+  "mode": "foreman-direct live-host tripwire probe; zero-worker manifest (block's single ready row is a monitoring tripwire, not worker-scale repo code; the only other pending row board-wide INT-010 has a phantom depends_on edge to nonexistent INT-007/008/009 rows and is a [loop:] process row, never dispatched)",
+  "workers": [],
+  "rows": [
+    {
+      "id": "OPS-CRIER-005",
+      "status_before": "pending",
+      "status_after": "pending",
+      "action": "probe-and-note",
+      "probe": "ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups cat /proc/keys | grep -c expd",
+      "result": "369 expired rings at 2026-12-07T23:50Z; below the 10000 alarm threshold (1.8 percent of the persisted 20000 quota); quota re-verified live (sysctl kernel.keys.maxkeys=20000 kernel.keys.maxbytes=8000000) and /etc/sysctl.d/99-crier-keys.conf readback matches (RELEASE-036 persistence intact); one-line check note appended; row intentionally stays pending per its AC"
+    }
+  ],
+  "sha_roles": {
+    "source_sha": "6e7355eceb7343ef7d535d4659e92540feabf268",
+    "commit": "none:probe-only tick, no product commit"
+  },
+  "resumed_from": "no in-flight wave; last foreman tick crier-foreman-2026-12-07-23-16-11 ran the same tripwire check (354 expired); block continues as probe-and-note monitoring",
+  "session": "33e3985c-c920-4e10-b62a-6204fd5bb3ad"
+}
