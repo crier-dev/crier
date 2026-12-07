@@ -5189,3 +5189,20 @@ tasks:
   status: complete
   created_at: '2026-12-07T06:13:27.159866+00:00'
   completed_at: '2026-12-07T06:23:51.006903+00:00'
+- id: RELEASE-036
+  title: Restore bunker release gate after container session-key quota failure
+  criteria:
+  - 'PROOF: ssh bunker-mvp sysctl kernel.keys.maxkeys kernel.keys.maxbytes prints
+    kernel.keys.maxkeys = 20000 and kernel.keys.maxbytes = 8000000 -- FAILIF: either
+    knob reads below 2000 (quota headroom gone, EDQUOT class returns)'
+  - 'PROOF: ssh bunker-mvp cat /etc/sysctl.d/99-crier-keys.conf prints kernel.keys.maxkeys=20000
+    and kernel.keys.maxbytes=8000000 -- FAILIF: persistence file missing or values
+    below 2000/800000 (a reboot would regress the gate to the 200 default)'
+  - 'PROOF: gh run view 47915958315 --repo crier-dev/crier --json conclusion,headSha
+    reports conclusion success and headSha starting 451ea4aa, and gh run view 47917270165
+    --repo crier-dev/crier --json conclusion,headSha reports conclusion success and
+    headSha starting 0c2c7e49 -- FAILIF: either run''s conclusion is not success or
+    its headSha is not the named candidate commit'
+  status: complete
+  created_at: '2026-12-07T21:05:02.988064+00:00'
+  completed_at: '2026-12-07T21:07:49.747250+00:00'

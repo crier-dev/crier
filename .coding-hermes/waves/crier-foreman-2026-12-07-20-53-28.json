@@ -1,0 +1,26 @@
+{
+  "tick_id": "crier-foreman-2026-12-07-20-53-28",
+  "block": "RELEASE-036",
+  "wave_size": 0,
+  "wave_budget": 12,
+  "slots": 5,
+  "workers": [],
+  "mode": "foreman-direct live-host infra remediation + CI verification (no worker dispatched)",
+  "sizing": "nproc=16 loadavg=10.17 -> slots=max(1,min(6,16-11))=5; WAVE_BUDGET=12 ceiling unused. The DRIVE block carried exactly 1 ready row (RELEASE-036) and its remaining work is live-host infra (bunker-mvp kernel.keys sysctl persistence + CI success verification), not worker-scale repo code; the only other ready row board-wide (INT-010) is a [loop:P1] process row that is never dispatched as worker work. Serial/foreman-direct fallback per lane prompt section 4.",
+  "rows": [
+    {
+      "id": "RELEASE-036",
+      "status_before": "pending",
+      "action": "foreman-direct remediation + gitreins judge + board close",
+      "worktree": "none (live-host work on bunker-mvp via ssh; no repo diff owed)",
+      "branch": "main"
+    }
+  ],
+  "base_sha": "0c2c7e49cfb86850f0035dc57b6cef31a92c9bf3",
+  "evidence": {
+    "runtime_fix_verified": "kernel.keys.maxkeys=20000 maxbytes=8000000 live on bunker-mvp (uptime since 2026-10-02, no reboot)",
+    "ops_refutation_corrected": "crier-ops event 1796171847318585603 measured /proc/sys/user/max_user_keys (absent on 6.8) not kernel.keys.maxkeys; fresh probe disproves the 'fix absent' claim",
+    "fresh_green_runs": ["47915958315 @451ea4aa", "47917270165 @0c2c7e49"],
+    "keyring_pool": "247 rings / 240 expired _ses under uid 1466 = 1.2% of the 20000 cap"
+  }
+}
