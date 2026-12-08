@@ -1,0 +1,9 @@
+{
+  "tick": "crier-foreman-2026-12-08-05-38-44",
+  "composed": false,
+  "wave_size": 0,
+  "budget": 12,
+  "slots": 6,
+  "reason": "no mutually-independent ready worker rows exist board-wide: RELEASE-038 owner-gated (redeploy+restart), INT-010 coordinator contract folded into the same restart, OPS-CRIER-005 AC-prescribed zero-worker tripwire cadence. Wave dispatch mandatory only when 2+ independent ready rows exist; zero exist.",
+  "rows": []
+}

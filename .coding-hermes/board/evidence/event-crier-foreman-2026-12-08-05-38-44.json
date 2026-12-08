@@ -1,0 +1,19 @@
+{
+  "tick": "crier-foreman-2026-12-08-05-38-44",
+  "block": "OPS-CRIER-005",
+  "wave": "crier-foreman-2026-12-08-05-38-44",
+  "wave_size": 0,
+  "why": "zero-worker probe-and-note tick: all 3 pending rows board-wide lack a worker-dispatchable action - RELEASE-038 is the owner-gated redeploy+restart (SCHEDULER_OPERATOR_RESTART_APPROVED, crier-ops lane), INT-010 is a coordinator contract whose two remaining arms fold into that same restart, and OPS-CRIER-005's AC prescribes the zero-worker tripwire cadence below the 10000 alarm threshold. slots=6 (nproc 16, load 9.35) and WAVE_BUDGET=12 unused; nothing dispatchable to compose a wave from.",
+  "outcome": "OK - probe-and-note + owner-action turnkey verification: OPS-CRIER-005 expired _ses keyrings uid 1466 = 770/20000 (3.85%) at 2026-12-08T05:43Z, rc=0 literal AC probe; trend 740@05:19Z -> 770@05:43Z (~1.2/min this window); quota re-verified live (maxkeys=20000 maxbytes=8000000); below the 10000 alarm threshold; row stays pending; no keyrings touched (owner-gated). RELEASE-038 ADVANCE (turnkey): the unit ExecStart artifact /home/kara/crier/bin/crier --version reports exactly 'crier v0.7.0-9fe16e85' (mtime 2026-12-07 20:56, sha256 a5871a1e6ab2943b67b2f3da8216ba9fa687d1b1ef4aba7d30d1d8d8d59ac301); product delta 22d99fee..9fe16e85 re-confirmed as the single commit 2cff4204 (INT-CI-054 Seen-dedup fix); deployed bus unchanged 0.6.1-633-g22d99fee at 05:43Z; unit EnvironmentFile /home/kara/.hermes/secrets/crier-fleet.env carries NO CR_TRACING_*/CR_ARCHIVE_* keys (names-only grep, no secret values read). Owner action is now exactly: add the two flags + systemctl --user restart crier-fleet.service + curl /version expect commit 9fe16e85. INT-010: unchanged, same fold.",
+  "run_id": "none:no-judge-run-this-tick (no implementation, no synthetic lifecycle per foreman-crier doctrine)",
+  "manifest": ".coding-hermes/waves/crier-foreman-2026-12-08-05-38-44.json",
+  "ci": "green - gh run list crier-dev/crier limit 3 at 05:44Z: 2x success + 1x in_progress on main head 340f18f0; no unowned red; nothing to file",
+  "memory": "none:not-yet-written",
+  "sha_roles": {
+    "source_sha": "340f18f0aa9f0e6a6e42220ddb6c467020952fa8",
+    "commit": "none:bookkeeping commit carries this manifest + event + row notes"
+  },
+  "fabric": "memory-fabric: unscoped (fabric_status scoped=false at tick start, fail-closed); built-in memory used",
+  "ownership_gate": "PASS - crier-fleet.service pid 3199916 holds ZERO write fds under /home/kara/crier (stdout/stderr -> /home/kara/crier-fleet/logs/crier.log, one read-only cgroup fd); git porcelain clean at tick start. Named process: crier-fleet.service (user@1000.service), pid 3199916.",
+  "next_tick": "standing owner action unchanged and now fully turnkey: set CR_TRACING_ENABLED + CR_ARCHIVE_ENABLED in /home/kara/.hermes/secrets/crier-fleet.env + systemctl --user restart crier-fleet.service behind SCHEDULER_OPERATOR_RESTART_APPROVED (the ExecStart artifact already IS v0.7.0-9fe16e85 - verified this tick); then close INT-010 (gate-5 mint-your-own-run) and RELEASE-038 in the same fold; OPS-CRIER-005 cadence continues (770/20000 at 05:43Z, ~1.2-1.4/min, alarm at 10000)"
+}
