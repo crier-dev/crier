@@ -1,0 +1,12 @@
+tick: crier-foreman-2026-12-08-20-03-04
+fired_at: 2026-12-08T20:05:09Z
+--- AC probe (literal):
+1413
+probe_rc=0
+--- quota premise:
+kernel.keys.maxkeys = 20000
+kernel.keys.maxbytes = 8000000
+sysctl_rc=0
+kernel.keys.maxkeys=20000
+kernel.keys.maxbytes=8000000
+persist_rc=0

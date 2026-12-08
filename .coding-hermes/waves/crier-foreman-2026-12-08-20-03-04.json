@@ -1,0 +1,40 @@
+{
+  "tick": "crier-foreman-2026-12-08-20-03-04",
+  "wave": "crier-foreman-2026-12-08-20-03-04",
+  "status": "finished",
+  "created_at": "2026-12-08T20:03Z",
+  "finished_at": "2026-12-08T20:12Z",
+  "project": "crier",
+  "resumes_of": "crier-foreman-2026-12-08-19-44-00 (per its own next-action: OPS-CRIER-005 cadence probe + INT-010 owner-gate reprobe ONLY, do not re-run the 13-leg exercise)",
+  "slots": 4,
+  "slots_calc": "nproc=16, load1=11.02 at tick start, ceil=12, slots=max(1,min(6,16-12))=4; WAVE_BUDGET=12",
+  "wave_size": 0,
+  "mode": "zero-worker probe-and-note tick — OPS-CRIER-005 keyring tripwire cadence probe + INT-010 owner-gate reprobe (env names-only grep + service state per prior next-action); executed IN THE CANONICAL CHECKOUT",
+  "why_zero_workers": "block_drive census: rows=1043, pending=1, blocks_with_ready_work=1 — the board's ONLY pending row is OPS-CRIER-005 (P4 tripwire) whose acceptance mandates probe-and-note with no worker surface (GC owner-gated on shared bunker-mvp; alarm threshold 10000); INT-010's prior next-action names the remaining work as coordinator owner-gate reprobe, not worker dispatch; fewer than 2 independent ready rows exist so wave composition is impossible and serial dispatch has no implementation surface either; no synthetic GitReins lifecycle on probe rows per crier foreman-ops; slots=4 and WAVE_BUDGET=12 unused per the rows' own ACs and disclosed rather than fabricated",
+  "workers": [],
+  "rows": [
+    {
+      "row": "OPS-CRIER-005",
+      "block": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "outcome": "stays pending (below alarm threshold); CHECK note appended via boardctl update --note",
+      "ac_probe": "ssh -o BatchMode=yes -o ConnectTimeout=10 bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys => 1413 rc=0 at 2026-12-08T20:05:09Z; quota premise re-verified same fire (sysctl live kernel.keys.maxkeys=20000 maxbytes=8000000 rc=0; /etc/sysctl.d/99-crier-keys.conf readback matches rc=0); 1413/20000 = 7.1 pct, below the 10000 alarm threshold; trend 1411@19:48:18Z (tick 19-44-00) -> 1413@19:56Z (sibling crier-ops 19-56-25, ff cc937b23) -> 1413@20:05:09Z this fire — FLAT window ~+2/17min (~0.1/min near-zero); no keyrings touched (owner-gated); evidence .coding-hermes/board/evidence/crier-foreman-2026-12-08-20-03-04.txt sha256 64e342f31644a5ca06bffbe937d36a9304e2cba28749151cfe6ee3a7c8395338"
+    },
+    {
+      "row": "INT-010",
+      "block": "INT-018-R1",
+      "action": "owner-gate reprobe only (per prior tick next-action; no 13-leg re-run — bus /version commit unchanged this tick)",
+      "outcome": "owner gates STILL OPEN: names-only grep '^(CR_TRACING|CR_ARCHIVE)' on /home/kara/crier-fleet/crier-fleet.env = zero hits (env fold not yet done, crier-ops lane); crier-fleet.service ActiveState=inactive SubState=dead while the deployed bus process (pid 1447049, /home/kara/crier/bin/crier, parent 2450017, started 02:31:32Z) runs detached outside that unit — restart-approval target must be re-identified by the owner before the remaining AC arms can close; standing hygiene: bus fd probe re-run at tick start — strict /home/kara/crier/ write-fd census = ZERO hits (only l-wx fds to sibling /home/kara/crier-fleet/logs/crier.log, prefix-match artifact), tree clean"
+    }
+  ],
+  "ownership": "canonical checkout /home/kara/crier CLEAN: porcelain=0 at tick start; bus pid 1447049 exact-cwd census single hit with zero write fds under the checkout (2026-11-28 standing disposition, service named); parity at tick start 0 ahead / 1 behind -> ff to sibling crier-ops cc937b23 BEFORE any board write",
+  "gitreins": "none — probe-only row class (OPS-CRIER-005) plus coordinator owner-gate reprobe (INT-010): no implementation surface exists this tick; synthetic GitReins lifecycle forbidden on probe rows per crier foreman-ops; the mandate is unmet for this row class and disclosed rather than fabricated",
+  "ci": "gh run list crier-dev/crier --limit 3 at ~20:04Z (observed-only, pre-push): newest runs all on cc937b23 created 2026-12-08T20:01:49Z — 1 completed success, 2 in_progress (matrix legs), zero failures in the window; no CI task to file",
+  "memory_fabric": "unscoped (fabric_status scoped=false at tick start; disclosed once; no retries)",
+  "sha_roles": {
+    "source_sha": "cc937b23 (sibling crier-ops 19-56-25, ff-merged pre-write)",
+    "evidence_commit": "none:staged with this bookkeeping commit (blob sha256 64e342f31644a5ca06bffbe937d36a9304e2cba28749151cfe6ee3a7c8395338)",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + OPS-CRIER-005 CHECK note + evidence file"
+  },
+  "next_action": "resume OPS-CRIER-005 probe-and-note cadence next tick (alarm arm: count >= 10000 -> file alarm row + surface the GC-or-reduce owner decision); INT-010 next tick = reprobe ONLY the owner gates (names-only env grep + unit state) — surface to the owner that crier-fleet.service is inactive/dead while the bus runs detached (pid 1447049), so the owner-approved restart arm needs a re-identified target; standing hygiene: repeat the bus fd probe (cheap)"
+}
