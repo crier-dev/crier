@@ -1,0 +1,53 @@
+{
+  "tick_id": "crier-foreman-2026-12-08-02-52-54",
+  "created_at": "2026-12-08T02:58:21Z",
+  "project": "crier",
+  "base_head": "3c6db4624bd3963da6e2e021ffd6f5dd2f020bc2",
+  "wave_budget": 12,
+  "slots_calc": "nproc=16, loadavg(1min)=5.39, ceil=6 -> slots=max(1,min(6,16-6))=6",
+  "blocks": ["INT-018-R1 (INT-010 inside)", "OPS-CRIER-005", "RELEASE-038"],
+  "primary_block": "INT-018-R1 (resume-first target per last tick's handoff: INT-010's named blocker is the folded owner config+restart; re-probed this tick, still outstanding)",
+  "rows": [
+    {
+      "id": "INT-010",
+      "action": "blocker-reprobe",
+      "block": "INT-018-R1",
+      "probe": "deployed-bus /version + systemctl --user show crier-fleet.service + grep of the unit's EnvironmentFile (/home/kara/.hermes/secrets/crier-fleet.env, count-only) for CR_TRACING_ENABLED and CR_ARCHIVE_ENABLED",
+      "findings": "deployed bus UNCHANGED: version 0.6.1-633-g22d99fee modified=false, MainPID=3199916 (identical to last tick), ActiveState=active NRestarts=0 started 2026-12-07T05:13:31-05; crier-fleet.env carries NEITHER CR_TRACING_ENABLED (grep count 0) NOR CR_ARCHIVE_ENABLED (grep count 0); unit override conf itself documents 'restarts are owner-gated' (OPS-CRIER-001)",
+      "outcome": "named blocker (deployed-service env config + restart, owner/ops action folded into RELEASE-038) definitively NOT landed; row stays pending; the mint-your-own-run close fires only after the config+restart lands",
+      "row_note_appended": false,
+      "row_note_reason": "row note from last tick already names exactly this state; re-probe facts carried in the audit event to avoid note churn"
+    },
+    {
+      "id": "RELEASE-038",
+      "action": "probe-and-note",
+      "block": "RELEASE-038",
+      "probe": "curl /version + systemctl --user show",
+      "deployed_version": "0.6.1-633-g22d99fee (unchanged, still one product commit behind v0.7.0 / missing the INT-CI-054 RSS dedup fix 9fe16e85)",
+      "redeploy_artifact": "STANDING from last tick: bin/crier mtime 2026-12-07T20:56 reports 'crier v0.7.0-9fe16e85' (built, awaiting the restart)",
+      "owner_gate": "SCHEDULER_OPERATOR_RESTART_APPROVED restart of the live user service crier-fleet.service (ops lane), now also carrying INT-010's config arms (CR_TRACING_ENABLED + CR_ARCHIVE_ENABLED in crier-fleet.env)",
+      "outcome": "PROBE facts carried in the audit event; row stays pending awaiting owner approval (no note churn: owner note updated last tick)"
+    },
+    {
+      "id": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "block": "OPS-CRIER-005",
+      "probe": "ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys",
+      "count_2026-12-08T02:57Z": 547,
+      "quota": "kernel.keys.maxkeys=20000 kernel.keys.maxbytes=8000000 re-verified live via sysctl this tick",
+      "ratio": "2.7%",
+      "alarm_threshold": 10000,
+      "below_alarm": true,
+      "trend": "240@21:01Z -> 279@21:26Z -> 294@21:54Z -> 309@22:10Z -> 324@22:23Z -> 339@22:52Z -> 354@23:26Z -> 369@23:50Z -> 384@00:12Z -> 448@01:47Z -> 487@02:25Z -> 517@02:49Z -> 547@02:57Z (~1.2/min steady)",
+      "outcome": "CHECK note appended to the row; row stays pending per its own AC (closes only via the >10000 alarm path)"
+    }
+  ],
+  "workers": [],
+  "wave_size": 0,
+  "why_zero_workers": "No worker-scale code row exists board-wide: the only three pending rows are INT-010 (coordinator contract row, blocker = owner config+restart on the deployed bus, re-probed outstanding this tick), OPS-CRIER-005 (probe-only tripwire monitor by its own AC) and RELEASE-038 (owner-gated live-service restart, the v0.7.0 artifact already built). foreman-crier doctrine forbids dispatching a coding worker or synthesizing a GitReins task when the only unmet clause is an external owner action; no lifecycle was created (zero product diff, GR-231 would refuse a non-terminal row anyway).",
+  "ci_health": "gh run list crier-dev/crier 2026-12-08T02:58Z limit 3 (all on main at head 3c6db462, created 02:51:45Z): 2x conclusion=success, 1x in_progress; no failure to file",
+  "sha_roles": {
+    "source_sha": "3c6db4624bd3963da6e2e021ffd6f5dd2f020bc2",
+    "commit": "none:probe-only tick (board row note + this manifest + audit event carry the tick; zero product files)"
+  }
+}
