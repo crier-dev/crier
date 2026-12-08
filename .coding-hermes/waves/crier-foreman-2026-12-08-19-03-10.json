@@ -1,0 +1,41 @@
+{
+  "tick": "crier-foreman-2026-12-08-19-03-10",
+  "wave": "crier-foreman-2026-12-08-19-03-10",
+  "status": "finished",
+  "created_at": "2026-12-08T19:04Z",
+  "finished_at": "2026-12-08T19:16Z",
+  "project": "crier",
+  "resumes_of": "crier-foreman-2026-12-08-18-52-27 (per its own next-action: OPS-CRIER-005 probe-and-note cadence + INT-010 owner-gate reprobe, do not redispatch)",
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=8.39 at tick start, ceil=9, slots=max(1,min(6,16-9))=6; WAVE_BUDGET=12",
+  "wave_size": 0,
+  "mode": "zero-worker probe-and-note wave — OPS-CRIER-005 bunker keyring tripwire cadence (the only DRIVE block board-wide; block_drive: rows=1043 pending=2, blocks_with_ready_work=1) plus INT-010 owner-gate reprobe; executed IN THE CANONICAL CHECKOUT",
+  "why_zero_workers": "the only ready row board-wide is OPS-CRIER-005, whose acceptance criteria mandate probe-and-note with no keyring deletion and owner-gate any GC action on the shared bunker-mvp host; the other pending row INT-010 is not ready (owner-gated: crier-ops env fold CR_TRACING/CR_ARCHIVE keys plus owner-approved bus restart — re-probed unchanged 10x today); all 7 blocked rows carry genuine owner-gates/owner rejections/cross-repo ownership (census re-verified this tick — none secretly actionable); slots=6 and WAVE_BUDGET=12 unused per the rows' own ACs; the serial worker/lifecycle mandate is unmet for this row class and disclosed rather than fabricated — no implementation surface exists and synthetic GitReins lifecycle is forbidden on probe rows per crier foreman-ops",
+  "workers": [],
+  "rows": [
+    {
+      "row": "OPS-CRIER-005",
+      "block": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "outcome": "stays pending (below alarm threshold); CHECK note appended via boardctl --note",
+      "ac_probe": "ssh -o BatchMode=yes -o ConnectTimeout=10 bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys => 1351 rc=0 at 2026-12-08T19:09:24Z; quota live kernel.keys.maxkeys=20000 maxbytes=8000000 AND /etc/sysctl.d/99-crier-keys.conf readback matches (rc=0); 1351/20000 = 6.8 pct, below the 10000 alarm threshold; trend 1244@16:34Z -> 1274@16:55:18Z -> 1291@17:55Z (sibling) -> 1306@18:46:45Z (sibling) -> 1321@18:53Z -> 1351@19:05:44Z (sibling crier-ops 18-57-37, adopted via ff 9bb0b5ce) -> 1351@19:09:24Z (this fire) — FLAT window ~0/min over 4min, first zero-growth window in the recorded trend (prior windows 0.2-2.4/min); no keyrings touched (owner-gated)"
+    },
+    {
+      "row": "INT-010",
+      "block": "INT-018-R1",
+      "action": "reprobe-note (owner-gated)",
+      "outcome": "stays pending (owner-gated); observation recorded in the tick audit event (no row note written — probe-only observation of another block, per the restrict-mutations-to-selected-block rule)",
+      "ac_probe": "deployed bus GET :8767/version => 0.7.0 commit 9fe16e85 modified=false build_time 2026-12-08T01:56:14Z (unchanged from all 2026-12-08 probes); /home/kara/.hermes/secrets/crier-fleet.env names-only grep -cE ^(CR_TRACING|CR_ARCHIVE) => 0 keys (env fold still outstanding); systemctl --user show crier-fleet.service => ActiveState=active MainPID=1447049 ExecMainStartTimestamp=Tue 2026-12-08 02:31:33 -05 (supervision intact; unit-retirement question closed at 18-52-27); both remaining arms (OTel-exported turn trace; DuckBrain cold-data offload live) owner-gated on the env fold plus owner-approved restart (crier-ops lane)"
+    }
+  ],
+  "ownership": "canonical checkout /home/kara/crier CLEAN and WORKED DIRECTLY this tick: porcelain=0 paths at tick start; REBASE_HEAD/MERGE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG/index.lock probes clean; exact-cwd census: bus pid 1447049 (/home/kara/crier/bin/crier -pidfile /home/kara/crier-fleet/crier.pid) fd probe shows write-mode fds ONLY to /home/kara/crier-fleet/logs/crier.log (stdout/stderr l-wx, sibling dir OUTSIDE the checkout) + a read-only cgroup fd (lr-x) — ZERO write-mode fds under /home/kara/crier (2026-11-28 standing disposition, service named; prefix-matched /home/kara/crier/ per the fd-probe rule); linked-worktree census BLANK (no active hermes/codex/claude process in any crier-wt tree); parity at tick start 0 ahead / 1 behind -> ff to sibling crier-ops 9bb0b5ce BEFORE board writes; MID-TICK ADOPTION: releng harvester committed THIS CHECKOUT's untracked evidence file into 042a4f72 (automation push, 'harvest stranded board rows from tick crier-releng-2026-12-08-18-59-21') between the boardctl note write and the bookkeeping commit — staged tasks.jsonl note survived (verified: staged diff still exactly 1 file/1 line vs the new HEAD; committed evidence blob sha256 045d0cda6fd6245b32610b5a6ab8f2848217f250f168698dd075a84176548473 == the sha cited in the CHECK note); bookkeeping commit parents 042a4f72",
+  "gitreins": "none — probe-only row class: no implementation surface exists, synthetic GitReins lifecycle forbidden on probe rows and owner-gated zero-worker reconciliations; worker/lifecycle mandate unmet for this row class and disclosed rather than fabricated (same posture as prior 9 ticks)",
+  "ci": "gh run list crier-dev/crier --limit 3 at 19:15Z (observed-only, pre-push): 3 runs on main created 2026-12-08T19:12:22Z (sibling releng harvest 042a4f72) — 1 success completed + 2 in_progress; zero conclusion=failure in the window; no CI task to file",
+  "memory_fabric": "unscoped",
+  "sha_roles": {
+    "source_sha": "042a4f72c0b85eb2a325bfa567da29c41653b514",
+    "evidence_commit": "042a4f72c0b85eb2a325bfa567da29c41653b514 (harvester automation committed the evidence file mid-tick; blob sha256 045d0cda6fd6245b32610b5a6ab8f2848217f250f168698dd075a84176548473)",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + OPS-CRIER-005 note append"
+  },
+  "next_action": "resume OPS-CRIER-005 probe-and-note cadence next tick (alarm arm: count >= 10000 -> file alarm row + surface the GC-or-reduce owner decision); INT-010 arms remain owner-gated on the crier-ops env fold (CR_TRACING_ENABLED/CR_ARCHIVE_ENABLED into /home/kara/.hermes/secrets/crier-fleet.env) plus an owner-approved bus restart — reprobe, do not redispatch; standing hygiene: repeat the bus fd probe (cheap)"
+}
