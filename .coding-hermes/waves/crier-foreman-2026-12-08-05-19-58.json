@@ -1,0 +1,46 @@
+{
+  "tick_id": "crier-foreman-2026-12-08-05-19-58",
+  "kind": "zero-worker probe-and-note tick (tripwire cadence + owner-gate reprobe)",
+  "base_head": "238a87ad86b85c642ea8f02b5d9ce12a33feb4c1",
+  "base_branch": "main",
+  "slots_calc": {
+    "nproc": 16,
+    "loadavg_1m": 10.71,
+    "formula": "max(1, min(6, nproc - ceil(loadavg)))",
+    "slots": 5,
+    "wave_budget": 12
+  },
+  "wave_size": 0,
+  "wave_size_justification": "Board census unchanged from 04-54-12: the same 3 pending rows board-wide (block_drive.py 1043 rows pending=3). RELEASE-038 is owner-gated: the ONLY unmet clause is a redeploy+restart of the live crier-fleet.service behind SCHEDULER_OPERATOR_RESTART_APPROVED (foreman-crier doctrine forbids worker dispatch for external owner actions). INT-010's two remaining acceptance arms are folded into the SAME owner config+restart - not dispatchable. OPS-CRIER-005's own AC prescribes zero-worker probe ticks below the 10000 alarm threshold (probe-and-note cadence, no synthetic lifecycle). 5 slots and WAVE_BUDGET=12 were available but zero dispatchable rows consumed them.",
+  "block": "OPS-CRIER-005",
+  "block_label_source": "block_drive.py DRIVE line, copied verbatim",
+  "resume_basis": "Last tick's audit event (crier-foreman-2026-12-08-04-54-12) named next_tick: OPS-CRIER-005 cadence continues + the standing owner action. Owner action reprobed outstanding this tick; cadence executed.",
+  "rows": [
+    {
+      "id": "OPS-CRIER-005",
+      "action": "probe-and-note (standing tripwire cadence)",
+      "outcome": "740/20000 expired _ses keyrings under uid 1466 at 2026-12-08T05:26Z (3.7% of persisted quota), rc=0 via the literal AC probe, below the 10000 alarm threshold; CHECK note appended to the row; trend carried: 665@04:37Z -> 710@04:57Z -> 740@05:26Z (~1.03/min this window, below the prior window's 2.25/min); quota premise re-verified same fire: kernel.keys.maxkeys=20000 / kernel.keys.maxbytes=8000000 live AND /etc/sysctl.d/99-crier-keys.conf readback matches (RELEASE-036 persistence intact). No keyrings deleted (owner-gated on shared bunker-mvp). This tick's 2 probe ssh sessions added fresh non-expired rings (disclosed, same pattern as prior fires)."
+    },
+    {
+      "id": "RELEASE-038",
+      "action": "owner-gate reprobe (verify-only lane)",
+      "outcome": "Deployed bus UNCHANGED: GET /version = 0.6.1-633-g22d99fee modified=false build_time 2026-12-07T10:13:13Z (05:26Z). Artifact v0.7.0-9fe16e85 standing ready. Redeploy + restart remains the ops/owner action; row stays pending."
+    },
+    {
+      "id": "INT-010",
+      "action": "owner-gate reprobe (same owner action as RELEASE-038; no independent probe run - folded)",
+      "outcome": "No change: the owner config+restart has not landed (deployed bus identical as config unchanged; gate-5 OTel-trace + DuckBrain-archive arms still unexercisable). Row stays pending; close = mint-your-own-run only after the config+restart lands."
+    }
+  ],
+  "workers": [],
+  "gitreins": {
+    "lifecycle": "none this tick: no implementation, no new acceptance probe; synthetic lifecycle for owner-gated or probe-cadence rows is forbidden theater per foreman-crier doctrine"
+  },
+  "ci_health": "gh run list crier-dev/crier limit 3 at 05:26Z: 3x conclusion=success (main head 238a87ad, the 04-54-12 bookkeeping chain); no unowned red to file.",
+  "sha_roles": {
+    "source_sha": "238a87ad86b85c642ea8f02b5d9ce12a33feb4c1",
+    "commit": "none:bookkeeping commit carries this manifest + the audit event + the OPS-CRIER-005 row note; no product diff this tick"
+  },
+  "fabric": "memory-fabric: unscoped (fail-closed quarantine on first probe; disclosure made once in the tick report, no retries)",
+  "next_tick": "Same standing owner action: ops deploys bin/crier v0.7.0-9fe16e85 + sets CR_TRACING_ENABLED + CR_ARCHIVE_ENABLED in crier-fleet.env + restarts crier-fleet.service behind SCHEDULER_OPERATOR_RESTART_APPROVED; then close INT-010 (gate-5 live re-exercise, mint-your-own-run) and RELEASE-038 in the same fold. OPS-CRIER-005 cadence continues (~1.03/min this window; ~160h to the 10000 alarm at this rate)."
+}
