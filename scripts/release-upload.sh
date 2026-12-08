@@ -379,6 +379,15 @@ else
   if [ -z "$SECTION" ]; then
     fail "${CHANGELOG} has no '## [${VERSION#v}]' section — write the changelog entry first (docs/releases.md §1), or pass --notes-file <path>"
   fi
+  SECTION_HEADING="${SECTION%%$'\n'*}"
+  SECTION_DATE=""
+  if [[ "$SECTION_HEADING" =~ ^##\ \[[^]]+\]\ -\ ([0-9]{4}-[0-9]{2}-[0-9]{2})($|[[:space:]]) ]]; then
+    SECTION_DATE="${BASH_REMATCH[1]}"
+  fi
+  CUT_DATE="$(date -u +%F || true)"
+  if [ "$SECTION_DATE" != "$CUT_DATE" ] || [ -z "$SECTION_DATE" ]; then
+    note "WARNING: ${VERSION} section date ${SECTION_DATE:-unknown} differs from UTC cut date ${CUT_DATE:-unknown} — a section prepared early must be re-dated before the cut (v0.7.0 section dated 2026-11-17, published 2026-12-08; RELEASE-039). Backdated or retro cuts are legitimate; this warning is non-fatal."
+  fi
   PREV="$(git tag --list 'v*' --sort=-v:refname | grep -vx "$VERSION" | head -1 || true)"
   NOTES_TMP="$(mktemp)"
   {

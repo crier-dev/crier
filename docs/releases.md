@@ -15,7 +15,11 @@ contain its own changelog entry. So, before tagging:
 
 1. Move everything under `## [Unreleased]` in `CHANGELOG.md` into a new heading
    for the version being cut, dated in `YYYY-MM-DD`:
-   `## [0.1.0-rc2] - 2026-09-21`.
+   `## [0.1.0-rc2] - 2026-09-21`. The section date is the RELEASE date: stamp
+   it at cut time, and re-date a section prepared early immediately before the
+   cut. `scripts/release-upload.sh` warns when the section date differs from
+   the UTC cut date; it does not block legitimate backdated cuts. The v0.7.0
+   section was prepared on 2026-11-17 but published on 2026-12-08 (RELEASE-039).
 2. Leave a fresh, empty `## [Unreleased]` heading at the top.
 3. Update the link references at the bottom of the file.
 4. **Update the README Quick Start pin to this version.** `README.md` names the

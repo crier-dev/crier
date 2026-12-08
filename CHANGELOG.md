@@ -13,7 +13,7 @@ procedure, the gate requirements and the publish step are in
 
 ## [Unreleased]
 
-## [0.7.0] - 2026-11-17
+## [0.7.0] - 2026-12-08
 
 Range: `v0.6.1`..`v0.7.0` — 7 `feat`, 47 `fix`, 5 `perf`; the rest are
 `chore`, `docs`, `board`, `foreman`, `test`, `dogfood`, `qa`, `audit`, `ops`,
