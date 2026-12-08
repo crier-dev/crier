@@ -1,0 +1,21 @@
+{
+  "tick_id": "crier-foreman-2026-12-08-00-36-31",
+  "block": "INT-CI-054",
+  "mode": "serial wave_size=1 — block INT-CI-054 has exactly one ready row; no independent second row in the block (OPS-CRIER-005 is a different block and is probe-and-note monitoring, not worker work)",
+  "slots_calc": "nproc=16, load1=13.28, ceil=14, slots=max(1,min(6,16-14))=2; ready rows in chosen block=1 -> wave_size=1",
+  "wave_budget": 12,
+  "base": "origin/main",
+  "base_sha": "4cf9de122953e7e319dfdf30a985c187ac730802",
+  "workers": [
+    {
+      "task": "INT-CI-054",
+      "title": "Coverage CI failure: RSS dedup restart test delivered five messages",
+      "worktree": "/home/kara/worktrees/crier-INT-CI-054",
+      "branch": "wt/INT-CI-054",
+      "brief": "/tmp/brief-INT-CI-054-crier-foreman-2026-12-08-00-36-31.md",
+      "model": "glm-5.3-flash",
+      "provider": "ollama-cloud",
+      "gitreins": "task INT-CI-054 created + started (in_progress) in canonical checkout before dispatch"
+    }
+  ]
+}

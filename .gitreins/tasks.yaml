@@ -5206,3 +5206,16 @@ tasks:
   status: complete
   created_at: '2026-12-07T21:05:02.988064+00:00'
   completed_at: '2026-12-07T21:07:49.747250+00:00'
+- id: INT-CI-054
+  title: 'Coverage CI failure: RSS dedup restart test delivered five messages'
+  criteria:
+  - 'FAILIF: the ingest unit tests redeliver seen guids after a changed feed (CI runs
+    47948749571 and 47953129524, rss_test.go:89). PROOF: go test ./internal/ingest/
+    -count=1 exits 0 from the repository root.'
+  - 'FAILIF: go build ./... or go vet ./... exits non-zero on the merged tree. PROOF:
+    go build ./... and go vet ./... exit 0 from the repository root.'
+  - 'FAILIF: the unit suite regresses anywhere. PROOF: go test ./... -count=1 exits
+    0 from the repository root.'
+  status: complete
+  created_at: '2026-12-08T01:13:17.017047+00:00'
+  completed_at: '2026-12-08T01:25:51.945119+00:00'
