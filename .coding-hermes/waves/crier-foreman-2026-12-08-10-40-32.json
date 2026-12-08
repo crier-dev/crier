@@ -1,0 +1,38 @@
+{
+  "tick": "crier-foreman-2026-12-08-10-40-32",
+  "wave": "crier-foreman-2026-12-08-10-40-32",
+  "status": "finished",
+  "created_at": "2026-12-08T10:52Z",
+  "finished_at": "2026-12-08T10:52Z",
+  "project": "crier",
+  "resumes_of": "crier-foreman-2026-12-08-09-36-04 (per its own next-action: OPS-CRIER-005 cadence remains the only DRIVE block until the count crosses 10000 or the crier-ops env fold lands)",
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=6.30, ceil=7, slots=max(1,min(6,16-7))=6; WAVE_BUDGET=12",
+  "wave_size": 0,
+  "mode": "zero-worker probe-and-note wave — OPS-CRIER-005 bunker keyring tripwire cadence (the only DRIVE block); executed from continuation worktree /home/kara/crier-wt-tick-104032 (branch crier-wt-tick-104032) because the canonical checkout is write-held",
+  "why_zero_workers": "the only ready row board-wide is OPS-CRIER-005, whose acceptance criteria mandate probe-and-note with no keyring deletion and explicitly forbid worker work on this row; INT-010 is not ready (owner-gated: crier-ops env fold CR_TRACING_ENABLED/CR_TRACING_EXPORTER/CR_ARCHIVE_ENABLED + owner-approved restart); slots=6 and WAVE_BUDGET=12 unused per the row's own AC",
+  "workers": [],
+  "rows": [
+    {
+      "row": "OPS-CRIER-005",
+      "block": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "outcome": "stays pending (below alarm threshold)",
+      "ac_probe": "ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys => 1037 rc=0 at 2026-12-08T10:52Z; quota live kernel.keys.maxkeys=20000 maxbytes=8000000 AND /etc/sysctl.d/99-crier-keys.conf readback matches; 1037/20000 = 5.2 pct, below the 10000 alarm threshold; trend 977@09:42Z -> 1019@09:55Z -> 1037@10:52Z (~0.32/min this window, slowest recorded); no keyrings touched (owner-gated)"
+    },
+    {
+      "row": "INT-010",
+      "block": "INT-018-R1",
+      "action": "reprobe-note",
+      "outcome": "stays pending (owner-gated)",
+      "ac_probe": "deployed bus /version => 0.7.0 commit 9fe16e85 modified=false build_time 2026-12-08T01:56:14Z (RELEASE-038 redeploy arm now LANDED — binary updated from 0.6.1-633-g22d99fee); /home/kara/.hermes/secrets/crier-fleet.env names-only grep ^(CR_TRACING|CR_ARCHIVE) => 0 keys; both remaining acceptance arms (OTel-exported trace of a turn; DuckBrain cold-data offload proven live) stay owner-gated on the env fold plus a second owner-approved restart (crier-ops lane)"
+    }
+  ],
+  "ownership": "canonical checkout /home/kara/crier WRITE-HELD this tick: stale REBASE_HEAD d39fdf6185e7a5f546f214dbf265411faf32fc89 (mtime 2026-12-08 04:46:36 -0500; reflog rebase (finish) 5f098bea 04:48:42 then ordinary commits 110dff59/9159a1e0; all rebase op dirs absent; porcelain clean; no live writer) — 4th consecutive tick on this marker; blocked receipt built+validated=YES at /home/kara/.hermes/cache/scratch/crier-104032-receipt/crier-foreman-2026-12-08-10-40-32-blocked-receipt.json (unpromoted: builder markers field cannot encode bare REBASE_HEAD; standalone probe vs receipt mismatch disclosed; owner disposition pending in unblock_menu); ORIG_HEAD same content/mtime = stale-benign historical pointer; crier-fleet.service pid 1447049 (cwd canonical) zero write fds under checkout — builder fd probe complete=true fd_hits=0 (2026-11-28 standing disposition, service named); all selection/dispatch-plane/board/manifest work done from continuation worktree /home/kara/crier-wt-tick-104032 branch crier-wt-tick-104032 seeded at published 9159a1e0; published tip verified via read-only ls-remote (origin/main = 9159a1e0 = local HEAD, no fetch needed)",
+  "ci": "gh run list crier-dev/crier --limit 3 at headSha 9159a1e01ae589160ce7b1d126be430084350548 (created 09:59:10Z): 3x success — green, no CI task to file (observed-only under marker hold)",
+  "memory_fabric": "unscoped",
+  "sha_roles": {
+    "source_sha": "9159a1e01ae589160ce7b1d126be430084350548",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + OPS-CRIER-005 note append"
+  }
+}
