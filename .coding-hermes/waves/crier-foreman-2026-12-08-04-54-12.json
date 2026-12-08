@@ -1,0 +1,46 @@
+{
+  "tick_id": "crier-foreman-2026-12-08-04-54-12",
+  "kind": "zero-worker probe-and-note tick (tripwire cadence + owner-gate reprobe)",
+  "base_head": "882fa58d1ff869060c0bfd794974739f5ff38397",
+  "base_branch": "main",
+  "slots_calc": {
+    "nproc": 16,
+    "loadavg_1m": 4.58,
+    "formula": "max(1, min(6, nproc - ceil(loadavg)))",
+    "slots": 6,
+    "wave_budget": 12
+  },
+  "wave_size": 0,
+  "wave_size_justification": "Board census: exactly 3 pending rows board-wide. RELEASE-039's one ready row (RELEASE-038) is owner-gated: the ONLY unmet clause is a redeploy+restart of the live crier-fleet.service behind SCHEDULER_OPERATOR_RESTART_APPROVED (artifact v0.7.0-9fe16e85 standing built; foreman-crier doctrine forbids worker dispatch for external owner actions and forbids live-service restarts from this lane). INT-018-R1 block's pending row (INT-010, coordinator contract) has its two remaining acceptance arms folded into the SAME owner restart (CR_TRACING_ENABLED/CR_ARCHIVE_ENABLED in crier-fleet.env) - not dispatchable. OPS-CRIER-005 is the standing probe-and-note tripwire row whose own AC prescribes zero-worker probe ticks below the 10000 alarm threshold. 6 slots and WAVE_BUDGET=12 were available but no dispatchable row consumed them; every candidate row is owner-gated or probe-cadence, which is the valid zero-worker case.",
+  "block": "OPS-CRIER-005",
+  "block_label_source": "block_drive.py DRIVE line, copied verbatim",
+  "resume_basis": "Last tick's closeover event (crier-foreman-2026-12-08-04-44-13) named next_tick: 'single owner action above; then OPS-CRIER-005 cadence and INT-018-R1 block resume'. The owner action is outstanding (reprobed this tick); OPS-CRIER-005 cadence executed.",
+  "rows": [
+    {
+      "id": "OPS-CRIER-005",
+      "action": "probe-and-note (standing tripwire cadence)",
+      "outcome": "710/20000 expired _ses keyrings under uid 1466 at 2026-12-08T04:57Z (3.55% of persisted quota), rc=0 via the literal AC probe, below the 10000 alarm threshold; CHECK note appended to the row; trend carried: 665@04:37Z -> 710@04:57Z (~2.25/min this window, above the prior ~1.14/min); quota premise re-verified same fire: kernel.keys.maxkeys=20000 / kernel.keys.maxbytes=8000000 live AND /etc/sysctl.d/99-crier-keys.conf readback matches (RELEASE-036 persistence intact). No keyrings deleted (owner-gated on shared bunker-mvp)."
+    },
+    {
+      "id": "RELEASE-038",
+      "action": "owner-gate reprobe (verify-only lane)",
+      "outcome": "Deployed bus UNCHANGED: GET /version = 0.6.1-633-g22d99fee modified=false build_time 2026-12-07T10:13:13Z (04:56Z). Artifact v0.7.0-9fe16e85 standing ready (bin/crier built 12-07T20:56). Redeploy + restart remains the ops/owner action; row stays pending."
+    },
+    {
+      "id": "INT-010",
+      "action": "owner-gate reprobe (same owner action as RELEASE-038)",
+      "outcome": "No change: the owner config+restart has not landed (deployed bus identical to the 04:44-13 tick's reprobe; gate-5 OTel-trace + DuckBrain-archive arms still unexercisable). Row stays pending; close = mint-your-own-run only after the config+restart lands."
+    }
+  ],
+  "workers": [],
+  "gitreins": {
+    "lifecycle": "none this tick: no implementation, no new acceptance probe; synthetic lifecycle for owner-gated or probe-cadence rows is forbidden theater per foreman-crier doctrine"
+  },
+  "ci_health": "gh run list crier-dev/crier limit 3 at 04:55Z: 2x conclusion=success + 1x in_progress at head 882fa58d (main, the RELEASE-039 closeover); no unowned red to file.",
+  "sha_roles": {
+    "source_sha": "882fa58d1ff869060c0bfd794974739f5ff38397",
+    "commit": "none:bookkeeping commit carries this manifest + the audit event + the OPS-CRIER-005 row note; no product diff this tick"
+  },
+  "fabric": "memory-fabric: not probed at start (api_server surface; built-in memory used; disclosure per mandate if refused on first call)",
+  "next_tick": "Same standing owner action: ops deploys bin/crier v0.7.0-9fe16e85 + sets CR_TRACING_ENABLED + CR_ARCHIVE_ENABLED in crier-fleet.env + restarts crier-fleet.service behind SCHEDULER_OPERATOR_RESTART_APPROVED; then close INT-010 (gate-5 live re-exercise, mint-your-own-run) and RELEASE-038 in the same fold. OPS-CRIER-005 cadence continues (~2.25/min this window; ~70h to the 10000 alarm at this rate)."
+}

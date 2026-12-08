@@ -1,0 +1,18 @@
+{
+  "tick": "crier-foreman-2026-12-08-04-54-12",
+  "block": "OPS-CRIER-005",
+  "wave": "crier-foreman-2026-12-08-04-54-12",
+  "wave_size": 0,
+  "why": "zero-worker probe-and-note tick: every pending row board-wide is owner-gated (RELEASE-038 redeploy+restart behind SCHEDULER_OPERATOR_RESTART_APPROVED, artifact v0.7.0-9fe16e85 standing built; INT-010's two arms folded into the same config+restart) or the OPS-CRIER-005 tripwire cadence whose AC prescribes zero-worker probe ticks below the 10000 alarm threshold. slots=6 and WAVE_BUDGET=12 unused; no dispatchable row.",
+  "outcome": "OK - probe-and-note: OPS-CRIER-005 expired _ses keyrings uid 1466 = 710/20000 (3.55%) at 2026-12-08T04:57Z, rc=0 literal AC probe; trend 665@04:37Z -> 710@04:57Z (~2.25/min this window); quota re-verified live (maxkeys=20000 maxbytes=8000000) AND /etc/sysctl.d/99-crier-keys.conf matches; below 10000 alarm threshold, row stays pending, CHECK note appended. RELEASE-038 reprobe: deployed bus UNCHANGED 0.6.1-633-g22d99fee modified=false at 04:56Z - owner action outstanding. INT-010: no change, same owner gate. No keyrings deleted (owner-gated on shared bunker-mvp).",
+  "run_id": "none:no-judge-run-this-tick (no implementation, no synthetic lifecycle per foreman-crier doctrine)",
+  "manifest": ".coding-hermes/waves/crier-foreman-2026-12-08-04-54-12.json",
+  "ci": "green - gh run list crier-dev/crier limit 3 at 04:55Z: 2x success + 1x in_progress at head 882fa58d; no unowned red",
+  "memory": "none:not-yet-written",
+  "sha_roles": {
+    "source_sha": "882fa58d1ff869060c0bfd794974739f5ff38397",
+    "commit": "none:bookkeeping commit carries this manifest + event + row note"
+  },
+  "fabric": "memory-fabric: not probed (api_server surface, built-in memory used)",
+  "next_tick": "standing owner action: ops deploys bin/crier v0.7.0-9fe16e85 + sets CR_TRACING_ENABLED + CR_ARCHIVE_ENABLED in crier-fleet.env + restarts crier-fleet.service behind SCHEDULER_OPERATOR_RESTART_APPROVED; then close INT-010 (gate-5 live re-exercise, mint-your-own-run) and RELEASE-038 in the same fold; OPS-CRIER-005 cadence continues"
+}
