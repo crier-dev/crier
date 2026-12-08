@@ -1,0 +1,38 @@
+{
+  "tick": "crier-foreman-2026-12-08-14-10-08",
+  "wave": "crier-foreman-2026-12-08-14-10-08",
+  "status": "finished",
+  "created_at": "2026-12-08T14:14Z",
+  "finished_at": "2026-12-08T14:16Z",
+  "project": "crier",
+  "resumes_of": "crier-foreman-2026-12-08-11-56-45 (per its own next-action: OPS-CRIER-005 cadence remains the only DRIVE block until the expired count crosses 10000 or the crier-ops env fold lands)",
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=6.36 at tick start, ceil=7, slots=max(1,min(6,16-7))=6; WAVE_BUDGET=12",
+  "wave_size": 0,
+  "mode": "zero-worker probe-and-note wave — OPS-CRIER-005 bunker keyring tripwire cadence (the only DRIVE block board-wide) plus INT-010 owner-gate reprobe; executed IN THE CANONICAL CHECKOUT (porcelain clean, no operation markers, service zero-write-fds under the checkout)",
+  "why_zero_workers": "the only ready row board-wide is OPS-CRIER-005, whose acceptance criteria mandate probe-and-note with no keyring deletion and owner-gate any GC action; INT-010 is not ready (owner-gated: crier-ops env fold CR_TRACING/CR_ARCHIVE keys plus owner-approved restart — re-probed unchanged 6x today); slots=6 and WAVE_BUDGET=12 unused per the rows' own ACs; the serial worker/lifecycle mandate is unmet for this row class and disclosed rather than fabricated — no implementation surface exists and synthetic GitReins lifecycle is forbidden on probe rows per crier foreman-ops",
+  "workers": [],
+  "rows": [
+    {
+      "row": "OPS-CRIER-005",
+      "block": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "outcome": "stays pending (below alarm threshold); CHECK note appended via boardctl --note",
+      "ac_probe": "ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys => 1154 rc=0 at 2026-12-08T14:15Z; quota live kernel.keys.maxkeys=20000 maxbytes=8000000 AND /etc/sysctl.d/99-crier-keys.conf readback matches; 1154/20000 = 5.8 pct, below the 10000 alarm threshold; trend 1124@12:08Z -> 1139@13:53Z (sibling crier-ops 13-48-15, adopted via ff 5c15aa12) -> 1154@14:15Z (~0.68/min this window); no keyrings touched (owner-gated)"
+    },
+    {
+      "row": "INT-010",
+      "block": "INT-018-R1",
+      "action": "reprobe-note",
+      "outcome": "stays pending (owner-gated); PROBE note appended via boardctl --note",
+      "ac_probe": "deployed bus /version => 0.7.0 commit 9fe16e85 modified=false build_time 2026-12-08T01:56:14Z, crier-fleet.service active (unchanged from 12:08Z); /home/kara/.hermes/secrets/crier-fleet.env names-only grep ^(CR_TRACING|CR_ARCHIVE) => 0 keys; both remaining acceptance arms (OTel-exported trace of a turn; DuckBrain cold-data offload proven live) stay owner-gated on the env fold plus an owner-approved restart (crier-ops lane)"
+    }
+  ],
+  "ownership": "canonical checkout /home/kara/crier CLEAN and WORKED DIRECTLY this tick: porcelain=0 paths, REBASE_HEAD/MERGE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG all absent, index.lock absent; exact-cwd census: crier-fleet.service pid 1447049 (/home/kara/crier/bin/crier -pidfile /home/kara/crier-fleet/crier.pid) holds write fds ONLY to /home/kara/crier-fleet/logs/crier.log (stdout/stderr, OUTSIDE the checkout) + a read-only cgroup fd — ZERO write-mode fds under /home/kara/crier, same disposition as the 2026-11-28 standing measurement; dispatcher pid 1794480 cwd /home/kara/crier-fleet (outside checkout); one transient wrapper pid (own probe shell) excluded. Sibling bookkeeping 5c15aa12 (crier-ops 13-48-15) adopted via git merge --ff-only before board writes; parity after fetch pre-write: 0 ahead / 0 behind at 5c15aa12",
+  "ci": "gh run list crier-dev/crier --limit 3: 3x success status=completed on main (created 2026-12-08T13:56:27Z, the sibling bookkeeping commit 5c15aa12) — green, no CI task to file",
+  "memory_fabric": "unscoped",
+  "sha_roles": {
+    "source_sha": "5c15aa1267e30118e0e44b690953d76b69db6fd8",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + OPS-CRIER-005/INT-010 note appends"
+  }
+}
