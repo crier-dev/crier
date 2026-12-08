@@ -1,0 +1,10 @@
+{
+  "tick": "crier-foreman-2026-12-08-03-20-04",
+  "block": "RELEASE-039",
+  "base": "a8036fe8",
+  "slots": 6,
+  "wave_budget": 12,
+  "wave_size": 1,
+  "reason": "RELEASE-038 requires owner-authorized deployment and restart; RELEASE-039 is the only independently dispatchable row in this block.",
+  "workers": [{"task": "RELEASE-039", "worktree": "/home/kara/worktrees/crier-RELEASE-039", "branch": "wt/RELEASE-039", "brief": "/home/kara/.hermes/cache/scratch/crier-foreman-2026-12-08-03-20-04/brief-RELEASE-039.txt", "model": "glm-5.3-flash", "provider": "ollama-cloud"}]
+}
