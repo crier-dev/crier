@@ -1,0 +1,38 @@
+{
+  "tick": "crier-foreman-2026-12-08-11-56-45",
+  "wave": "crier-foreman-2026-12-08-11-56-45",
+  "status": "finished",
+  "created_at": "2026-12-08T12:08Z",
+  "finished_at": "2026-12-08T12:08Z",
+  "project": "crier",
+  "resumes_of": "crier-foreman-2026-12-08-11-22-41 (per its own next-action: re-run block_drive; OPS-CRIER-005 cadence remains the only DRIVE block until the expired count crosses 10000 or the crier-ops env fold lands)",
+  "slots": 1,
+  "slots_calc": "nproc=16, load1=27.13, ceil=28, slots=max(1,min(6,16-28))=1 — box LOADED, serial floor; WAVE_BUDGET=12",
+  "wave_size": 0,
+  "mode": "zero-worker probe-and-note wave — OPS-CRIER-005 bunker keyring tripwire cadence (the only DRIVE block) plus INT-010 owner-gate reprobe; executed IN THE CANONICAL CHECKOUT (porcelain clean, no operation markers, service zero-write-fds)",
+  "why_zero_workers": "the only ready row board-wide is OPS-CRIER-005, whose acceptance criteria mandate probe-and-note with no keyring deletion and owner-gate any GC action; INT-010 is not ready (owner-gated: crier-ops env fold CR_TRACING/CR_ARCHIVE keys plus owner-approved restart); slots=1 (loaded box) and WAVE_BUDGET=12 unused per the rows' own ACs; the serial worker/lifecycle mandate is unmet for this row class and disclosed rather than fabricated — no implementation surface exists and synthetic GitReins lifecycle is forbidden on probe rows per crier foreman-ops",
+  "workers": [],
+  "rows": [
+    {
+      "row": "OPS-CRIER-005",
+      "block": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "outcome": "stays pending (below alarm threshold); CHECK note appended via boardctl --note",
+      "ac_probe": "ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys => 1124 rc=0 at 2026-12-08T12:08Z; quota live kernel.keys.maxkeys=20000 maxbytes=8000000 AND /etc/sysctl.d/99-crier-keys.conf readback matches; 1124/20000 = 5.6 pct, below the 10000 alarm threshold; trend 1080@11:36Z -> 1124@12:08Z (~1.4/min this window); no keyrings touched (owner-gated)"
+    },
+    {
+      "row": "INT-010",
+      "block": "INT-018-R1",
+      "action": "reprobe-note",
+      "outcome": "stays pending (owner-gated); PROBE note appended via boardctl --note",
+      "ac_probe": "deployed bus /version => 0.7.0 commit 9fe16e85 modified=false build_time 2026-12-08T01:56:14Z (unchanged from 11:36Z reprobe); /home/kara/.hermes/secrets/crier-fleet.env names-only grep ^(CR_TRACING|CR_ARCHIVE) => 0 keys; both remaining acceptance arms (OTel-exported trace of a turn; DuckBrain cold-data offload proven live) stay owner-gated on the env fold plus an owner-approved restart (crier-ops lane)"
+    }
+  ],
+  "ownership": "canonical checkout /home/kara/crier CLEAN and WORKED DIRECTLY this tick: canonical-owner-census.sh rc_porcelain=0 (empty porcelain), no REBASE_HEAD/MERGE_HEAD/CHERRY_PICK_HEAD, no op dirs, no index.lock; ORIG_HEAD present content 2caccc00f68f7cb621e36cad2e387549f45e272c mtime 2026-12-08 06:41:13 -0500 (matches reflog reset: moving to origin/main 06:37 then ff pushes) — stale-benign historical pointer, no hold, retained untouched; exact-cwd census found exactly one process: crier-fleet.service pid 1447049 (/home/kara/crier/bin/crier -pidfile /home/kara/crier-fleet/crier.pid, cgroup user@1000.service/app.slice/crier-fleet.service, etimes ~16245) and service-write-fd-probe.sh on that pid returned SUMMARY complete=true write_count=11 write_under_root=0 tracked_writes=0 errors=0 — all 11 write fds external (8 sockets/epoll/eventfd + /home/kara/crier-fleet/logs/crier.log which is OUTSIDE /home/kara/crier) — 2026-11-28 standing disposition, service named in receipt; parity both directions after fetch: 0 ahead / 0 behind at 5e817b3a",
+  "ci": "gh run list crier-dev/crier --limit 3: 3x success status=completed on main (runs created 2026-12-08T11:50:54Z, the prior tick reconcile commit 5e817b3a) — green, no CI task to file",
+  "memory_fabric": "unscoped",
+  "sha_roles": {
+    "source_sha": "5e817b3aff2a6530ad6a34efb98a91a799282b79",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + OPS-CRIER-005/INT-010 note appends"
+  }
+}
