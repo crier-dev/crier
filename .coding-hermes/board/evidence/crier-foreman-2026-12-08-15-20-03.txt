@@ -1,0 +1,57 @@
+# crier-foreman tick 2026-12-08-15-20-03 — probe evidence (OPS-CRIER-005 + INT-010 reprobe)
+
+Tick: crier-foreman-2026-12-08-15-20-03
+Lane: crier-foreman
+Block: OPS-CRIER-005 (DRIVE, resume per prior tick next-action) + INT-010 owner-gate reprobe (INT-018-R1 family)
+Mode: zero-worker probe-and-note (wave_size=0, slots=6, WAVE_BUDGET=12 unused per the rows' own ACs)
+
+## OPS-CRIER-005 — bunker-mvp uid-1466 expired _ses keyring count
+
+Probe clock (UTC, captured alongside the count probe): 2026-12-08T15:25:16Z
+Command: ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys
+Result: 1169 (rc=0)
+Threshold math: 1169/20000 = 5.8% of the persisted kernel.keys.maxkeys cap; alarm threshold 10000 (50%) — BELOW ALARM.
+
+Quota premise re-verified in the same fire:
+  ssh bunker-mvp sysctl kernel.keys.maxkeys kernel.keys.maxbytes =>
+    kernel.keys.maxkeys = 20000
+    kernel.keys.maxbytes = 8000000
+  ssh bunker-mvp cat /etc/sysctl.d/99-crier-keys.conf =>
+    kernel.keys.maxkeys=20000
+    kernel.keys.maxbytes=8000000
+  (live sysctl and persistence readback agree — RELEASE-036 persistence intact)
+
+Trend series (carried forward from prior audit events):
+  1080@11:36Z -> 1124@12:08Z -> 1139@13:53Z (sibling crier-ops 13-48-15, adopted via ff 5c15aa12)
+    -> 1154@14:15Z -> 1169@15:25Z
+  This window: +15 over ~70.3 min ~= 0.21/min — slowest window observed today (prior window 0.68/min).
+
+Disposition: below the 10000 alarm threshold -> CHECK note appended to the row via boardctl --note,
+row STAYS PENDING per its acceptance criteria; NO keyrings deleted (owner-gated on shared bunker-mvp).
+Alarm arm: count >= 10000 -> file alarm + surface owner decision.
+
+## INT-010 — owner-gate reprobe (INT-018-R1 family)
+
+  curl -s http://localhost:8767/version =>
+    {"version":"0.7.0","commit":"9fe16e85","build_time":"2026-12-08T01:56:14Z","modified":false}
+    (unchanged from the 14:15Z reprobe)
+  systemctl --user is-active crier-fleet.service => active
+  grep -cE '^(CR_TRACING|CR_ARCHIVE)' /home/kara/.hermes/secrets/crier-fleet.env => 0
+    (names-only grep; values never read)
+
+Disposition: both remaining acceptance arms (observe a turn in an OTel-exported trace; DuckBrain
+cold-data offload proven live) stay owner-gated on the crier-ops env fold (CR_TRACING_ENABLED /
+CR_ARCHIVE_ENABLED into the fleet env) plus an owner-approved crier-fleet.service restart.
+Row STAYS PENDING; reprobe only, no redispatch.
+
+## Ownership + CI context (read-only observation)
+
+- Canonical checkout /home/kara/crier: porcelain=0 dirty paths; operation markers
+  REBASE_HEAD/MERGE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG absent.
+- Exact-cwd census: crier-fleet.service pid 1447049 (cwd /home/kara/crier) holds write fds ONLY to
+  /home/kara/crier-fleet/logs/crier.log (stdout/stderr, OUTSIDE the checkout) + a read-only cgroup fd
+  — zero write-mode fds under /home/kara/crier (2026-11-28 standing disposition, service named).
+  Dispatcher pid 1794480 cwd /home/kara/crier-fleet (outside checkout).
+- CI: gh run list crier-dev/crier --limit 3 => 3x success status=completed on main,
+  created 2026-12-08T14:18:51Z (prior tick bookkeeping commit d3914b29) — green, no CI task to file.
+- memory-fabric: unscoped (fabric_status scoped=false; built-in memory used; no fabric retries).
