@@ -1,0 +1,43 @@
+{
+  "tick_id": "crier-foreman-2026-12-08-02-19-46",
+  "created_at": "2026-12-08T02:25:03Z",
+  "project": "crier",
+  "base_head": "1f0848fcffb6421b77d2b2a70c6df34fd8281d87",
+  "wave_budget": 12,
+  "slots_calc": "nproc=16, loadavg(1min)=8.98, ceil=9 -> slots=max(1,min(12,16-9))=7",
+  "blocks": ["OPS-CRIER-005", "RELEASE-038"],
+  "rows": [
+    {
+      "id": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "block": "OPS-CRIER-005",
+      "probe": "ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys",
+      "count_2026-12-08T02:25Z": 487,
+      "quota": 20000,
+      "ratio": "2.4%",
+      "alarm_threshold": 10000,
+      "below_alarm": true,
+      "outcome": "CHECK note appended to row; row stays pending per its own AC"
+    },
+    {
+      "id": "RELEASE-038",
+      "action": "probe-and-note",
+      "block": "RELEASE-038",
+      "probe": "curl -s http://127.0.0.1:8767/version + systemctl --user show crier-fleet.service",
+      "deployed_version": "0.6.1-633-g22d99fee",
+      "deployed_behind": "v0.7.0 by product delta 9fe16e85 (INT-CI-054 RSS dedup fix)",
+      "owner_gate": "SCHEDULER_OPERATOR_RESTART_APPROVED (redeploy + live user-service restart belongs to crier-ops lane)",
+      "outcome": "PROBE note appended (OWNER-GATED); row stays pending awaiting owner approval + ops redeploy"
+    }
+  ],
+  "workers": [],
+  "wave_size": 0,
+  "why_zero_workers": "Every ready row is probe-only/owner-gated, not code work: OPS-CRIER-005's acceptance is a tripwire probe (row stays pending below the 10000 alarm per its own AC, keyring deletion owner-gated); RELEASE-038's only unmet clause is a live-service redeploy/restart (owner-gated, ops lane). foreman-crier doctrine forbids dispatching a coding worker or synthesizing a GitReins task when the only unmet clause is an external owner action.",
+  "ci_health": "gh run list crier-dev/crier 2026-12-08T02:09Z x3 runs: all conclusion=success on main (SHA 1f0848fc bookkeeping commit)",
+  "sha_roles": {
+    "source_sha": "1f0848fcffb6421b77d2b2a70c6df34fd8281d87",
+    "commit": "none:probe-only",
+    "evidence_commit": "none:probe-only — bookkeeping carrier SHA is bound in the DuckBrain handoff and tick report at publication time"
+  },
+  "manifest_rule_note": "No graded work exists this tick (zero-worker); the bookkeeping carrier SHA is disclosed in the tick handoff/report rather than a placeholder here."
+}
