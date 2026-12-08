@@ -1,0 +1,57 @@
+# crier keyring tripwire evidence — tick crier-foreman-2026-12-08-16-49-08
+
+UTC clock at probe: 2026-12-08T16:55:18Z (date -u captured alongside the count probe)
+
+== Count probe (literal AC arm, single fixed token form) ==
+$ ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys
+1274
+rc=0
+
+Result: 1274 expired _ses keyrings under uid 1466 on bunker-mvp at 2026-12-08T16:55Z.
+
+== Trend (carried forward) ==
+1169@15:25:16Z -> 1214@16:10Z (sibling crier-ops 16-10-23) -> 1244@16:29:43Z (sibling crier-ops
+16-25-43) -> 1244@16:34Z (prior foreman tick 16-29-31) -> 1274@16:55:18Z (this tick)
+Delta this window: +30 over ~21 min ~= 1.43/min (mid-range of today's 0.21-1.9/min spread).
+1274/20000 = 6.37 percent of the persisted quota — below the 10000 alarm threshold.
+
+== Quota premise (re-verified same fire) ==
+$ ssh bunker-mvp sysctl kernel.keys.maxkeys kernel.keys.maxbytes
+kernel.keys.maxkeys = 20000
+kernel.keys.maxbytes = 8000000
+$ ssh bunker-mvp cat /etc/sysctl.d/99-crier-keys.conf
+kernel.keys.maxkeys=20000
+kernel.keys.maxbytes=8000000
+Live values match the persistence file (RELEASE-036 persistence intact).
+
+== Decision ==
+1274 < 10000 alarm threshold -> row OPS-CRIER-005 stays pending per AC; one CHECK line appended
+as a note; NO keyrings deleted (owner-gated on the shared bunker-mvp host). This fire's 2 probe
+ssh sessions may add fresh non-expired rings (disclosed, same pattern as prior fires).
+
+== CI health (observed-only, post-receipt) ==
+$ gh run list --repo crier-dev/crier --limit 3 --json status,conclusion,displayTitle,headBranch,createdAt
+3 runs, all conclusion=success on main (headBranch=main, created 2026-12-08T16:36:00-01Z,
+head SHA was not returned by this query). Recent runs green; exact-head CI unverified.
+
+== Ownership receipt (summary) ==
+Canonical root /home/kara/crier branch main HEAD e12465e9; porcelain CLEAN; no operation markers
+(ORIG_HEAD stale-benign historical pointer, content matches the 11:20Z ff-merge in reflog);
+index.lock absent; parity HEAD...origin/main = 0/0.
+Exact-cwd owners, both probe-complete (service-write-fd-probe.sh, tracked_writes=0):
+- pid 1447049 crier-fleet.service: /home/kara/crier/bin/crier -pidfile /home/kara/crier-fleet/crier.pid,
+  cgroup .../crier-fleet.service; 11 write fds, ALL external (log /home/kara/crier-fleet/logs/crier.log
+  + sockets) — zero write fds under the checkout. Clean tree + zero write fds -> proceed per
+  ownership-gate ruling 2026-11-28.
+- pid 508255 hermes_kernel_runner.py (hermes-gateway.service cgroup), cwd inherited /home/kara/crier;
+  2 write fds = stdout/stderr pipes only, nothing under the checkout. Not an owner.
+
+== Memory fabric ==
+fabric_status at tick start (post-receipt): scoped=false (unscoped, fail-closed quarantine).
+Built-in memory used; no fabric mount/write attempted.
+
+== Wave sizing ==
+Block OPS-CRIER-005 has one ready row. A probe was run directly, but the current tick explicitly
+requires a worker and GitReins lifecycle: neither was performed. The tick is incomplete. INT-010's
+owner gate was reported by a previous tick; it was not independently re-probed in this tick.
+The linked-worktree ownership census was also not completed before the board write.
