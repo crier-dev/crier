@@ -1,0 +1,31 @@
+{
+  "tick_id": "crier-foreman-2026-12-08-00-07-15",
+  "project": "crier",
+  "workdir": "/home/kara/crier",
+  "base_head": "7d73082ab498aea54ee82ec936a96dabaa00909b",
+  "block": "OPS-CRIER-005",
+  "wave_size": 0,
+  "wave_budget": 12,
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=5.79, ceil=6, slots=max(1,min(6,16-6))=6",
+  "mode": "foreman-direct live-host tripwire probe; zero-worker manifest (block's single ready row OPS-CRIER-005 is probe-and-note monitoring, not worker-scale repo code; the only other pending row board-wide INT-010 is a [loop:] process row blocked behind a phantom depends_on edge to nonexistent INT-007/008/009 rows, never dispatched; slots=6 but no worker-scale row exists to fill them)",
+  "workers": [],
+  "rows": [
+    {
+      "id": "OPS-CRIER-005",
+      "status_before": "pending",
+      "status_after": "pending",
+      "action": "probe-and-note",
+      "probe": "ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys",
+      "result": "384 expired rings at 2026-12-08T00:12Z; below the 10000 alarm threshold (1.9 percent of the persisted 20000 quota); quota re-verified live (sysctl kernel.keys.maxkeys=20000 kernel.keys.maxbytes=8000000) AND /etc/sysctl.d/99-crier-keys.conf readback matches (RELEASE-036 persistence intact); one-line check note appended; row intentionally stays pending per its AC"
+    }
+  ],
+  "sha_roles": {
+    "source_sha": "7d73082ab498aea54ee82ec936a96dabaa00909b",
+    "commit": "none:probe-only tick, no product commit"
+  },
+  "resumed_from": "no in-flight wave; last foreman tick crier-foreman-2026-12-07-23-45-12 ran the same tripwire check (369 expired); block continues as probe-and-note monitoring",
+  "ci_health": "pre-event: run 47948749571 Coverage (Go 1.26.11) failed TestRSSPollConditionalDedupRestartAndTrustMark on board-only 7d73082a while Build & Test was green on the same SHA - recurrence of the INT-CI-027 coverage-flake class, recorded on that owner row; INT-CI-053 bunker-e2e 402 class remains blocked (owner-gated)",
+  "ownership": "clean porcelain at tick start (0 paths); crier service pid 3199916 exact-cwd /home/kara/crier holds zero write fds under the checkout, fd probe complete, cwd census complete; parity 0/0 both directions after fetch at 7d73082a",
+  "session": "f8ad3c45-b4da-4552-8f9d-a6dec25b0e04"
+}
