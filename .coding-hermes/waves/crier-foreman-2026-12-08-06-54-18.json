@@ -1,0 +1,14 @@
+{
+  "tick": "crier-foreman-2026-12-08-06-54-18",
+  "block": "OPS-CRIER-005",
+  "resumed_from_tick": "crier-foreman-2026-12-08-06-33-55",
+  "slots": 6,
+  "slots_why": "max(1, min(6, nproc 16 - ceil(loadavg 8.20))) = 6; WAVE_BUDGET=12 (unused)",
+  "wave_size": 0,
+  "why_zero_workers": "zero-worker probe-and-note tick: both ready rows board-wide lack a worker-dispatchable action - OPS-CRIER-005's AC prescribes the zero-worker tripwire cadence below the 10000 alarm threshold; RELEASE-038's only unmet clause is the owner-gated redeploy+restart (SCHEDULER_OPERATOR_RESTART_APPROVED, crier-ops lane; foreman-crier doctrine forbids dispatching a worker for an external owner action)",
+  "workers": [],
+  "probes": {
+    "ops_crier_005": "845 expired _ses keyrings uid 1466 at 2026-12-08T06:57Z (rc=0 literal AC probe); 4.2% of 20000 quota; alarm threshold 10000",
+    "release_038": "deployed bus 0.6.1-633-g22d99fee modified=false; ExecStart artifact v0.7.0-9fe16e85; env file lacks CR_TRACING_*/CR_ARCHIVE_* keys"
+  }
+}
