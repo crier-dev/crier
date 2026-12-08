@@ -1,0 +1,9 @@
+{
+  "tick": "crier-foreman-2026-12-08-06-04-58",
+  "composed": false,
+  "wave_size": 0,
+  "budget": 12,
+  "slots": 5,
+  "reason": "no mutually-independent ready worker rows exist board-wide: RELEASE-038 owner-gated (redeploy+restart behind SCHEDULER_OPERATOR_RESTART_APPROVED; ExecStart artifact /home/kara/crier/bin/crier already reports crier v0.7.0-9fe16e85), INT-010 coordinator contract folded into that same restart (needs CR_TRACING_ENABLED+CR_ARCHIVE_ENABLED in crier-fleet.env), OPS-CRIER-005 AC-prescribed zero-worker tripwire cadence below the 10000 alarm threshold (785/20000 at 2026-12-08T06:10Z). Wave dispatch mandatory only when 2+ independent ready rows exist; zero exist.",
+  "rows": []
+}
