@@ -1,0 +1,28 @@
+tick: crier-foreman-2026-12-08-19-03-10
+row: OPS-CRIER-005 (bunker-mvp keyring tripwire) + INT-010 owner-gate reprobe
+UTC clock at count probe: 2026-12-08T19:09:24Z
+
+[OPS-CRIER-005 AC probe]
+cmd: ssh -o BatchMode=yes -o ConnectTimeout=10 bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys
+output: 1351
+rc: 0
+
+[quota premise, same fire]
+ssh bunker-mvp sysctl kernel.keys.maxkeys kernel.keys.maxbytes => kernel.keys.maxkeys = 20000 / kernel.keys.maxbytes = 8000000 (rc=0)
+ssh bunker-mvp cat /etc/sysctl.d/99-crier-keys.conf => kernel.keys.maxkeys=20000 / kernel.keys.maxbytes=8000000 (readback matches, RELEASE-036 persistence intact)
+
+[ratio + alarm arm]
+1351/20000 = 6.8 percent — below the 10000 alarm threshold (exceeds arm not armed); row stays pending per AC
+
+[trend — carried forward, sibling counts cited as predecessors]
+1244@16:34Z (tick 16-29-31) -> 1274@16:55:18Z (tick 16-49-08) -> 1291@17:55Z (sibling crier-ops 17-51-41) -> 1306@18:46:45Z (sibling crier-ops 18-41-26) -> 1321@18:53Z (tick 18-52-27) -> 1351@19:09:24Z (this fire)
+window rate: (1351-1321)/16min ~= 1.9/min (bursty driver mix, same class as prior windows)
+
+[action]
+No keyrings deleted — cleanup is owner-gated on the shared bunker-mvp host per the row AC. This fire ran 3 probe ssh sessions; they may add fresh non-expired rings (disclosed, same pattern as prior fires).
+
+[INT-010 reprobe, same fire]
+deployed bus GET :8767/version => {"version":"0.7.0","commit":"9fe16e85","build_time":"2026-12-08T01:56:14Z","modified":false} (unchanged from all 2026-12-08 probes)
+/home/kara/.hermes/secrets/crier-fleet.env names-only grep -cE ^(CR_TRACING|CR_ARCHIVE) => 0 keys (env fold still outstanding)
+systemctl --user show crier-fleet.service -p MainPID -p ActiveState -p ExecMainStartTimestamp => ActiveState=active MainPID=1447049 ExecMainStartTimestamp=Tue 2026-12-08 02:31:33 -05 (supervision intact; unit-retirement question closed at 18-52-27)
+Both remaining INT-010 arms (OTel-exported turn trace; DuckBrain cold-data offload live) remain owner-gated on the env fold plus owner-approved bus restart (crier-ops lane).
