@@ -15,7 +15,7 @@ procedure, the gate requirements and the publish step are in
 
 ## [0.7.0] - 2026-11-17
 
-Range: `v0.6.1`..`v0.7.0` — 7 `feat`, 45 `fix`, 5 `perf`; the rest are
+Range: `v0.6.1`..`v0.7.0` — 7 `feat`, 47 `fix`, 5 `perf`; the rest are
 `chore`, `docs`, `board`, `foreman`, `test`, `dogfood`, `qa`, `audit`, `ops`,
 `ci` and release bookkeeping. No total commit count is stated on purpose: it
 changes with every commit pushed after this section is written, so re-derive
@@ -79,6 +79,10 @@ change in the range is one of the fixes or measurements below.
   round-trip cell; run `47507044994` passed all seven cells at `17777a54`.
 - **Echo sink dependency** (`ef850aa3`). Replaces the undeclared `requests`
   dependency with Python's standard-library `urllib`.
+- **RSS dedup state across saves and restarts** (`2cff4204`, INT-CI-054).
+  `SaveFeedState` no longer prunes the Seen dedup set against the host wall
+  clock — pruning is owned by the poller's logical clock — so dedup state
+  survives saves, reloads and restarts instead of being wiped on every save.
 - **Mesh frame reader attach (QA-CRIER-57, `42f193ca`, `615169b9`).** The frame
   reader is attached BEFORE the listener accepts immediate writes, so a client
   that writes on connect cannot have its first frame dropped; the rework
