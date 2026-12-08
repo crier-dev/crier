@@ -1,0 +1,61 @@
+# crier foreman tick crier-foreman-2026-11-03-20-47-54-nudge1 - OPS-CRIER-005 probe evidence
+# probe transcript below; all values measured, no secrets (counts and public CI metadata only)
+
+===== t0-utc =====
+2026-12-08T22:47:15Z
+rc=0
+
+===== keyring-count-ac-probe =====
+1413
+rc=0
+
+===== t1-utc =====
+2026-12-08T22:47:18Z
+rc=0
+
+===== quota-live-sysctl =====
+kernel.keys.maxkeys = 20000
+kernel.keys.maxbytes = 8000000
+rc=0
+
+===== quota-persisted-readback =====
+kernel.keys.maxkeys=20000
+kernel.keys.maxbytes=8000000
+rc=0
+
+===== int010-env-grep-hermes-secrets =====
+0
+rc=1
+
+===== int010-env-grep-crier-fleet-dir =====
+grep: /home/kara/crier-fleet/crier-fleet.env: No such file or directory
+rc=2
+
+===== crier-fleet-unit-state =====
+ActiveState=active
+MainPID=1447049
+ExecMainStartTimestamp=Tue 2026-12-08 02:31:33 -05
+rc=0
+
+===== ci-run-list =====
+[{"conclusion":"success","createdAt":"2026-12-08T22:13:25Z","displayTitle":"chore(releng): record crier readiness carry fire 22-08-38 NO CUT (v0.…","headBranch":"main","status":"completed"},{"conclusion":"success","createdAt":"2026-12-08T22:13:25Z","displayTitle":"chore(releng): record crier readiness carry fire 22-08-38 NO CUT (v0.…","headBranch":"main","status":"completed"},{"conclusion":"success","createdAt":"2026-12-08T22:13:24Z","displayTitle":"chore(releng): record crier readiness carry fire 22-08-38 NO CUT (v0.…","headBranch":"main","status":"completed"}]
+rc=0
+
+===== nproc =====
+16
+rc=0
+
+===== loadavg =====
+6.43 6.15 5.50 7/3231 965443
+rc=0
+
+===== remotes =====
+gitlab	git@gitlab.readydedis.com:totalwindup/crier.git (fetch)
+gitlab	git@gitlab.readydedis.com:totalwindup/crier.git (push)
+origin	git@github.com:crier-dev/crier.git (fetch)
+origin	git@github.com:crier-dev/crier.git (push)
+rc=0
+
+===== duckbrain-disk-tickid-grep =====
+2 hits (paths generalized to ~/.duckbrain/namespaces/crier/...): .keys/keys.json + event/2026-11/current.jsonl - base-tick 11-03 delivery record; no nudge1 handles
+rc=0
