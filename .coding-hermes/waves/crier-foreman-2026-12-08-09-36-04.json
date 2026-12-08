@@ -1,0 +1,38 @@
+{
+  "tick": "crier-foreman-2026-12-08-09-36-04",
+  "wave": "crier-foreman-2026-12-08-09-36-04",
+  "status": "finished",
+  "created_at": "2026-12-08T09:42Z",
+  "finished_at": "2026-12-08T09:42Z",
+  "project": "crier",
+  "resumes_of": "crier-foreman-2026-12-08-09-12-25 (per its own next-action: re-run block_drive, expect OPS-CRIER-005 cadence as the only DRIVE block)",
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=6.07, ceil=7, slots=max(1,min(6,16-7))=6; WAVE_BUDGET=12",
+  "wave_size": 0,
+  "mode": "zero-worker probe-and-note wave — OPS-CRIER-005 bunker keyring tripwire cadence (the only DRIVE block)",
+  "why_zero_workers": "the only ready row board-wide is OPS-CRIER-005, whose acceptance criteria mandate probe-and-note with no keyring deletion and explicitly forbid worker work on this row; INT-010 is not ready (owner-gated: crier-ops env fold CR_TRACING_ENABLED/CR_TRACING_EXPORTER/CR_ARCHIVE_ENABLED + owner-approved restart); slots=6 and WAVE_BUDGET=12 unused per the row's own AC",
+  "workers": [],
+  "rows": [
+    {
+      "row": "OPS-CRIER-005",
+      "block": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "outcome": "stays pending (below alarm threshold)",
+      "ac_probe": "ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys => 977 rc=0 at 2026-12-08T09:42Z; quota live kernel.keys.maxkeys=20000 maxbytes=8000000 AND /etc/sysctl.d/99-crier-keys.conf readback matches; 977/20000 = 4.9 pct, below the 10000 alarm threshold; trend 933@09:25Z -> 977@09:42Z (~2.6/min this window); no keyrings touched (owner-gated)"
+    },
+    {
+      "row": "INT-010",
+      "block": "INT-018-R1",
+      "action": "reprobe-note",
+      "outcome": "stays pending (owner-gated)",
+      "ac_probe": "deployed bus /version => 0.7.0 commit 9fe16e85 modified=false; /home/kara/.hermes/secrets/crier-fleet.env names-only grep -cE '^(CR_TRACING|CR_ARCHIVE)' => 0 keys; both remaining acceptance arms (OTel-exported trace of a turn; DuckBrain cold-data offload proven live) stay owner-gated on the env fold plus a second owner-approved restart (crier-ops lane)"
+    }
+  ],
+  "ownership": "receipt cleared this tick: canonical-owner-census clean legs (root=/home/kara/crier branch main HEAD ae947c1b, porcelain rc=0 empty, no REBASE_HEAD/MERGE_HEAD/CHERRY_PICK_HEAD, no op dirs, index lock absent; ORIG_HEAD present = stale-benign historical pointer, reflog rebase finished 04:32 local, retained untouched); crier-fleet.service pid 1447049 write-fd probe complete=true write_count=11 write_under_root=0 tracked_writes=0 (only external target /home/kara/crier-fleet/logs/crier.log — 2026-11-28 standing disposition, service named per clause 7); parity HEAD...origin/main = 0/0 after fetch",
+  "ci": "gh run list crier-dev/crier --limit 3 at headSha ae947c1b (created 09:33:22Z): 2 success + 1 in_progress, zero failures — green, no CI task to file",
+  "memory_fabric": "unscoped",
+  "sha_roles": {
+    "source_sha": "ae947c1bbeda2c40ad470fc6fceea05b8bc8a98d",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + OPS-CRIER-005 note append"
+  }
+}
