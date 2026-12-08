@@ -1,0 +1,30 @@
+{
+  "tick_id": "crier-foreman-2026-12-08-16-29-31",
+  "lane": "crier-foreman",
+  "block": "OPS-CRIER-005",
+  "wave_id": "crier-foreman-2026-12-08-16-29-31",
+  "wave_size": 0,
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=5.89 at tick start, ceil=6 -> min(6, 16-6)=6",
+  "wave_budget": 12,
+  "why_zero_workers": "board-wide census (block_drive.py --top 10): rows=1043 pending=2 blocks_with_ready_work=1; the ONLY ready row is OPS-CRIER-005, whose own acceptance criteria mandate a probe-and-note cadence (record count+date, append note, alarm only at >=10000, keyring deletion owner-gated on shared bunker-mvp) — no implementation surface exists for a worker; INT-018-R1 blocked on the INT-010 owner-gated env fold. Wave path requires >=2 mutually independent ready rows; zero-worker probe wave is the honest posture (disclosed, not fabricated), same as prior 6 ticks.",
+  "rows": [
+    {
+      "row": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "result": "1244/20000 expired _ses keyrings under uid 1466 at 2026-12-08T16:34Z (6.2 pct, rc=0; trend 1169@15:25Z -> 1214@16:10Z sibling crier-ops -> 1244@16:34Z, ~1.9/min); quota premise re-verified same fire (sysctl kernel.keys.maxkeys=20000 maxbytes=8000000 live AND /etc/sysctl.d/99-crier-keys.conf matches); below 10000 alarm; CHECK note appended via boardctl; row stays pending"
+    },
+    {
+      "row": "INT-010",
+      "action": "owner-gate reprobe",
+      "result": "deployed bus /version 0.7.0 commit 9fe16e85 modified=false build_time 2026-12-08T01:56:14Z (unchanged); crier-fleet.service systemd unit NOT FOUND but bus process pid 1447049 still listening :8767 (unit definition removed, process lives on); crier-fleet.env names-only grep ^(CR_TRACING|CR_ARCHIVE)=0 keys; both arms stay owner-gated (env fold + restart, crier-ops lane); PROBE note appended"
+    }
+  ],
+  "ownership": "porcelain=0; op markers REBASE_HEAD/MERGE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG/index.lock all absent; exact-cwd census: bus pid 1447049 + root crier pid 1650337 hold ZERO write-mode fds under /home/kara/crier (fd probe, service named, 2026-11-28 standing disposition); sibling crier-ops worker observed mid-commit in its OWN worktree crier-wt-ops-20261208-162543 (outside canonical checkout); parity ff-merged 327a535b -> 7ed605b6 BEFORE board writes",
+  "ci": "gh run list crier-dev/crier --limit 3 at 16:33Z: 3x in_progress/queued on main for sibling bookkeeping commit 7ed605b6 ('record crier keyring tripwire'); zero conclusion=failure in window; no CI task to file",
+  "gitreins": "none — probe-only row class: no implementation surface, synthetic GitReins lifecycle forbidden on probe rows (same posture as prior 6 ticks, disclosed)",
+  "sha_roles": {
+    "source_sha": "7ed605b6 (post-ff-merge base)",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + OPS-CRIER-005/INT-010 note appends"
+  }
+}
