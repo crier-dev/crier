@@ -1,0 +1,23 @@
+crier foreman tick crier-foreman-2026-12-08-23-09-28 — OPS-CRIER-005 cadence fire evidence
+
+UTC clock open : 2026-12-08T23:24:52Z
+command        : ssh -o BatchMode=yes -o ConnectTimeout=10 bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys
+output         : 1413  (rc=0)
+UTC clock close: 2026-12-08T23:25:06Z
+
+count = 1413 expired entries visible to uid 1466 (grep -c expd filters the expiry
+marker only; not independently confirmed exclusively _ses rings — standing disclosure).
+ratio = 1413/20000 = 7.1 pct of kernel.keys.maxkeys, below the 10000 alarm threshold.
+No keyrings touched (owner-gated).
+
+trend:
+  1413 @ 21:57:41Z (tick 21-52-39 handoff)
+  1413 @ 22:47:15Z (nudge1 refire, harvested into 72fbd8b1)
+  1413 @ 23:24:52Z (this fire) — FLAT ~0/min across ~87 min
+
+quota premise: kernel.keys.maxkeys=20000 / maxbytes=8000000, persistence file
+/etc/sysctl.d/99-crier-keys.conf readback matches — re-verified same day by the
+nudge1 fire (22:47Z), according to its manifest; not rechecked in this tick.
+
+disposition: CHECK note staged only; no audit event appended. Mandatory worker
+dispatch and GitReins lifecycle were not performed. Tick incomplete.
