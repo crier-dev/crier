@@ -1,0 +1,54 @@
+{
+  "tick_id": "crier-foreman-2026-12-08-03-06-34",
+  "kind": "zero-worker probe + verification-close tick",
+  "base_head": "897e7628564b9eed48e84c6445e32dd00ab21a3e",
+  "base_branch": "main",
+  "slots_calc": {
+    "nproc": 16,
+    "loadavg_1m": 7.76,
+    "formula": "max(1, min(6, nproc - ceil(loadavg)))",
+    "slots": 6,
+    "wave_budget": 12
+  },
+  "wave_size": 0,
+  "wave_size_justification": "No implementation-ready row exists on the board. Every pending/blocked row is (a) owner-gated on the same external ops action (RELEASE-038 redeploy + restart behind SCHEDULER_OPERATOR_RESTART_APPROVED, with INT-010's two config arms folded into the same restart), (b) a standing probe-and-note tripwire cadence (OPS-CRIER-005, foreman-crier doctrine: zero-worker probe tick IS the correct wave for this row), or (c) a verification-only close unlocked by an already-landed change (README-017, whose blocker died when RELEASE-037 cut v0.7.0). Worker dispatch is forbidden for owner-gated externals per the foreman-crier skill; a synthetic lifecycle would be theater. WAVE_BUDGET=12 and 6 computed slots were available but no dispatchable row consumed them.",
+  "block": "RELEASE-038",
+  "block_label_source": "block_drive.py DRIVE line, copied verbatim",
+  "rows": [
+    {
+      "id": "README-017",
+      "action": "verification-only close (worker-free)",
+      "outcome": "CLOSED complete: blocker premise (no v0.7.0 tag) died with RELEASE-037. Live re-verified 2026-12-08T03:12Z: tag v0.7.0 present; make release-pin-check VERSION=v0.7.0 = PASS (3 pinned occurrences across the 3 pin sites); pinned assets SHA256SUMS/crier_linux_amd64/install.sh all HTTP 200 after redirect (were 404 on 2026-11-22). Evidence runs: judge fee6d9b9 (minted first, tier1-only disclosed, commit=897e7628) then task-complete re-grade b0a8bfde (same graded commit, both verdicts agree, passed=true). commit_hash bound = 897e7628 (graded HEAD; deliverable is the immutable tag/release, completion-debt WARN expected and disclosed). worker_status=done."
+    },
+    {
+      "id": "OPS-CRIER-005",
+      "action": "probe-and-note (standing tripwire cadence)",
+      "outcome": "562/20000 expired _ses keyrings under uid 1466 at 2026-12-08T03:07Z (2.8% of persisted quota), rc=0, below the 10000 alarm threshold; CHECK note appended to the row; trend carried: 547@02:57Z -> 562@03:07Z (~1.5/min steady)."
+    },
+    {
+      "id": "RELEASE-038",
+      "action": "owner-gate reprobe (verify-only lane)",
+      "outcome": "Deployed bus UNCHANGED: GET /version = 0.6.1-633-g22d99fee modified=false build_time 2026-12-07T10:13:13Z; service active, MainPID 3199916 (fd probe this tick: write_under_root=0, tracked_writes=0, complete=true). Artifact v0.7.0-9fe16e85 standing ready (bin/crier built 12-07T20:56). Redeploy + restart remains the ops/owner action; row stays pending."
+    },
+    {
+      "id": "INT-010",
+      "action": "owner-gate reprobe (same owner action as RELEASE-038)",
+      "outcome": "No change since the 02:52:54 tick reprobe: the owner config+restart has not landed (deployed bus identical, same MainPID, gate-5 OTel-trace + DuckBrain-archive arms still unexercisable). Row stays pending; close = mint-your-own-run only after the config+restart lands."
+    }
+  ],
+  "workers": [],
+  "gitreins": {
+    "lifecycle": "created+started+judged+completed for README-017 only (genuinely new acceptance probe unlocked by the cut; no synthetic lifecycle for owner-gated rows)",
+    "judge_run": "fee6d9b9",
+    "complete_run": "b0a8bfde",
+    "pass_class": "tier1-only (tier-2 skipped; disclosed on the row)",
+    "graded_commit": "897e7628564b9eed48e84c6445e32dd00ab21a3e"
+  },
+  "ci_health": "gh run list crier-dev/crier limit 3 at 03:06Z: 2x conclusion=success + 1x in_progress at head 3c6db462 (main); no unowned red to file. Release-tag CI 47965029509 6/6 success (RELEASE-037 evidence).",
+  "sha_roles": {
+    "source_sha": "897e7628564b9eed48e84c6445e32dd00ab21a3e",
+    "commit": "none:bookkeeping commit carries this manifest + the audit event + board rows + tasks.yaml; implementation evidence is the graded tip 897e7628 already bound on the closed row"
+  },
+  "fabric": "memory-fabric: unscoped (scoped=false at tick start; built-in memory used)",
+  "next_tick": "Resume the standing owner action: ops deploys bin/crier v0.7.0-9fe16e85 + sets CR_TRACING_ENABLED + CR_ARCHIVE_ENABLED in crier-fleet.env + restarts crier-fleet.service behind SCHEDULER_OPERATOR_RESTART_APPROVED; then close INT-010 (gate-5 live re-exercise, mint-your-own-run) and RELEASE-038 in the same fold. OPS-CRIER-005 cadence continues (~1.5/min; ~4.6 days to the 10000 alarm at this rate)."
+}
