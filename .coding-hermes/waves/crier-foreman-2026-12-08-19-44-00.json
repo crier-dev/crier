@@ -1,0 +1,41 @@
+{
+  "tick": "crier-foreman-2026-12-08-19-44-00",
+  "wave": "crier-foreman-2026-12-08-19-44-00",
+  "status": "finished",
+  "created_at": "2026-12-08T19:46Z",
+  "finished_at": "2026-12-08T20:01Z",
+  "project": "crier",
+  "resumes_of": "crier-foreman-2026-12-08-19-03-10 (per its own next-action: OPS-CRIER-005 cadence probe + INT-010 owner-gate reprobe, do not redispatch)",
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=7.72 at tick start, ceil=8, slots=max(1,min(6,16-8))=6; WAVE_BUDGET=12",
+  "wave_size": 0,
+  "mode": "zero-worker verification+probe tick — INT-010 gate-5 real-flow re-exercise against the deployed bus (the coordinator-owned residual the row's own blocked_reason names, executed per crier foreman-ops verification-only path) + OPS-CRIER-005 keyring tripwire cadence probe; executed IN THE CANONICAL CHECKOUT",
+  "why_zero_workers": "the DRIVE block OPS-CRIER-005 has exactly one ready row and its acceptance mandates probe-and-note with no worker surface (GC owner-gated on shared bunker-mvp; alarm threshold 10000); the P1 block INT-018-R1's single pending row INT-010 is actionable ONLY as coordinator verification work — its blocked_reason (CLEARED 2026-12-05) names the residual 'the gate-5 real-flow re-exercise against the deployed bus, owned by the crier-foreman coordinator (not a worker dispatch)'; board_drive ranked it WAIT because the ranker reads any non-null blocked_reason as blocked, but the reason text names cleared dependencies (INT-007/008/009 complete) and coordinator-owned verification — reconciled from row content per foreman-ops; no implementation surface exists this tick, so no worker dispatch and no synthetic GitReins lifecycle (forbidden on verification-only reconciliations per crier foreman-ops); slots=6 and WAVE_BUDGET=12 unused per the rows' own ACs and disclosed rather than fabricated",
+  "workers": [],
+  "rows": [
+    {
+      "row": "OPS-CRIER-005",
+      "block": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "outcome": "stays pending (below alarm threshold); CHECK note appended via boardctl --note",
+      "ac_probe": "ssh -o BatchMode=yes -o ConnectTimeout=10 bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys => 1411 rc=0 at 2026-12-08T19:48:18Z; quota live kernel.keys.maxkeys=20000 maxbytes=8000000 (rc=0); 1411/20000 = 7.1 pct, below the 10000 alarm threshold; trend ...1351@19:09:24Z (flat window) -> 1411@19:48:18Z this fire — growth RESUMED ~1.5/min over ~39min; no keyrings touched (owner-gated); evidence sha256 2f76ac9034cf80c4e1baeb3e0550dc63b308fa142f4df6efeeb6222fa73006a5"
+    },
+    {
+      "row": "INT-010",
+      "block": "INT-018-R1",
+      "action": "coordinator verification (gate-5 real-flow re-exercise) + row update",
+      "outcome": "gate-5 arm COMPLETE — 13/13 legs exit 0 against deployed bus :8767; row set status=blocked with blocked_reason narrowed to the true remaining owner gates (env fold CR_TRACING_ENABLED/CR_ARCHIVE_ENABLED into crier-fleet.env + owner-approved restart, crier-ops lane); full note + evidence binding written via boardctl update",
+      "ac_probe": "GET :8767/version => 0.7.0 commit 9fe16e85 modified=false build_time 2026-12-08T01:56:14Z; route census /relay/topics + /mesh/peers + /fed/peers 200, /.well-known/agent.json 404 (a2a flag-off posture), /dagger/tasks 404 (no CR_DAGGER_URL); signed relay WS round trip (subscribe-then-publish gate5.gate5-1796759566, envelope topic+event match); signed inbox round trip deliver(a->b) -> retrieve 1 msg payload match -> ack -> stats queue_depth 0; wrong-key squatter on a REGISTERED agent_id with a fresh key -> HTTP 401 signature verification failed; cleanup both throwaway agents unregistered -> GET /agents/<id> 404, footprint zero; LESSON: relay WS subscribe topics are dot-convention — slash topics (%2F path) refuse the WS upgrade 404 (attempt 1 failed, dot retry passed); evidence .coding-hermes/board/evidence/crier-foreman-2026-12-08-19-44-00.txt sha256 2f76ac9034cf80c4e1baeb3e0550dc63b308fa142f4df6efeeb6222fa73006a5"
+    }
+  ],
+  "ownership": "canonical checkout /home/kara/crier CLEAN and WORKED DIRECTLY this tick: porcelain=0 at tick start; operation markers REBASE_HEAD/MERGE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG absent; exact-cwd census single hit bus pid 1447049 (/home/kara/crier/bin/crier, :8767) with strict-prefix write-fd probe l-wx + /home/kara/crier/ = ZERO hits (writes only to /home/kara/crier-fleet/logs/crier.log l-wx, sibling dir outside checkout, + read-only cgroup fd) — 2026-11-28 standing disposition, service named; linked-worktree census blank; parity at tick start 0 ahead / 1 behind -> ff to sibling crier-ops 40fb5bdc82c8193b6172b201b1a553a6936caa24 BEFORE any board write",
+  "gitreins": "none — verification-only reconciliation plus probe-only row class: no implementation surface exists this tick; synthetic GitReins lifecycle forbidden on verification-only reconciliations and probe rows per crier foreman-ops; the mandate is unmet for this row class and disclosed rather than fabricated",
+  "ci": "gh run list crier-dev/crier --limit 3 at ~19:53Z (observed-only, pre-push): 3 runs all conclusion=success on main created 2026-12-08T19:35:17Z (sibling 40fb5bdc) — zero failures in the window; no CI task to file",
+  "memory_fabric": "unscoped (fabric_status scoped=false at tick start; disclosed once; no retries)",
+  "sha_roles": {
+    "source_sha": "40fb5bdc82c8193b6172b201b1a553a6936caa24",
+    "evidence_commit": "none:staged with this bookkeeping commit (blob sha256 2f76ac9034cf80c4e1baeb3e0550dc63b308fa142f4df6efeeb6222fa73006a5)",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + OPS-CRIER-005 CHECK note + INT-010 gate-5 row update + evidence file"
+  },
+  "next_action": "resume OPS-CRIER-005 probe-and-note cadence next tick (alarm arm: count >= 10000 -> file alarm row + surface the GC-or-reduce owner decision); INT-010 next tick = reprobe ONLY the owner gates (env-file names-only grep ^(CR_TRACING|CR_ARCHIVE) and crier-fleet.service state) — do NOT re-run the 13-leg exercise unless the bus /version commit changes; when the owner folds the env keys and approves the restart (crier-ops lane), the two remaining AC arms become exercisable and the row can close; standing hygiene: repeat the bus fd probe (cheap)"
+}

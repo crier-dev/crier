@@ -1,0 +1,78 @@
+# crier-foreman tick 2026-12-08-19-44-00 — evidence artifact
+
+Tick: crier-foreman-2026-12-08-19-44-00 (lane crier-foreman)
+Tree state: /home/kara/crier clean (porcelain=0), HEAD at tick start 40fb5bdc82c8193b6172b201b1a553a6936caa24
+  (ff-merged from origin/main before any board write; origin = github crier-dev/crier)
+Ownership receipt: porcelain=0; operation markers REBASE_HEAD/MERGE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG
+  absent; exact-cwd census single hit = bus pid 1447049 (/home/kara/crier/bin/crier, listening :8767),
+  strict-prefix write-fd probe `l-wx ... /home/kara/crier/` = ZERO hits (service writes only to
+  /home/kara/crier-fleet/logs/crier.log, sibling dir outside the checkout) — 2026-11-28 standing
+  disposition, service named; linked-worktree census blank.
+
+## OPS-CRIER-005 keyring tripwire probe
+
+Probe (rc=0): ssh -o BatchMode=yes -o ConnectTimeout=10 bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys
+=> 1411 expired-entry matches at 2026-12-08T19:48:18Z
+Quota re-verified live same fire: kernel.keys.maxkeys = 20000, kernel.keys.maxbytes = 8000000
+Ratio: 1411/20000 = 7.1% — BELOW the 10000 alarm threshold -> CHECK note appended, row stays pending,
+no keyrings touched (GC owner-gated on shared bunker-mvp).
+
+Trend (carried forward from prior events, incl. sibling lanes):
+1244@16:34Z -> 1274@16:55:18Z -> 1291@17:55Z (sibling) -> 1306@18:46:45Z (sibling)
+-> 1321@18:53Z -> 1351@19:05:44Z (sibling crier-ops 18-57-37, ff 9bb0b5ce)
+-> 1351@19:09:24Z (19-03-10 tick; FLAT ~0/min window)
+-> 1411@19:48:18Z (this fire)  — growth RESUMED, ~60 keys over ~39 min ≈ 1.5/min.
+Alarm arm unchanged: count >= 10000 -> file alarm row + surface GC-or-reduce owner decision.
+
+## INT-010 gate-5 real-flow re-exercise against the deployed bus (coordinator-owned residual)
+
+Deployed identity: GET http://127.0.0.1:8767/version ->
+  {"version":"0.7.0","commit":"9fe16e85","build_time":"2026-12-08T01:56:14Z","modified":false}
+Service: crier-fleet.service (user unit) active, MainPID 1447049, started 2026-12-08T02:31:33 -05.
+Method: repo's own signer, clients/python/crier_client.py, loaded via
+  importlib.util.spec_from_file_location (staged script
+  ~/.hermes/cache/scratch/gate5-exercise-20261208T1952.py; transcript copied below = durable copy).
+  CR_AUTH_TOKEN read at runtime from /home/kara/.hermes/secrets/crier-fleet.env (names-only grep:
+  CR_LOG_FORMAT, CR_PIDFILE, CR_AUTH_TOKEN, CR_DATABASE_URL — no CR_TRACING/CR_ARCHIVE/CR_A2A/
+  CR_DAGGER/CR_FED keys; env fold still outstanding).
+
+Attempt 1 (19:52:33Z): WS subscribe topic "gate5/<label>" -> HTTP 404 "the relay refused the
+WebSocket upgrade" — slash topics %2F-encode in the subscribe path and the router does not match
+them. LESSON: relay WS subscribe topics follow the bus dot convention (live topics:
+sched.tick.>, fed.query.<host>); use dots. Finally-block cleanup still ran (both agents
+unregistered, GET /agents/<id> -> 404) — cleanup discipline held through the exception.
+
+Attempt 2 (19:52:46Z) — FULL TRANSCRIPT, 13 legs, 0 failed, exit 0:
+
+PASS: GET /version -> 200 {"version":"0.7.0","commit":"9fe16e85","build_time":"2026-12-08T01:56:14Z","modified":false}
+PASS: GET /relay/topics -> 200 {"topics":[{"name":"sched.tick.>","subscribers":1},{"name":"fed.query.karaHermes-mde-7840hs","subscribers":1}]}
+PASS: GET /mesh/peers -> 200 {"count":0,"peers":[]}
+PASS: GET /fed/peers -> 200 {"peers":[{"name":"localhost:8767","url":"http://localhost:8767","agents":[{"id":"uhlp","capabilities":[]},{"id":"ring-runner","capabilities":[]},{"id":"inferen..." (lists local relay alone; no CR_FED_RECORDS_FILE/CR_FED_LINKS configured — mounts per design)}
+PASS: GET /.well-known/agent.json -> 404 (a2a flag-off posture, CR_A2A_ENABLED absent)
+PASS: GET /dagger/tasks -> 404 (dagger unmounted, no CR_DAGGER_URL)
+PASS: registered gate5-1796759566-a + gate5-1796759566-b (SigningKey.from_bytes(urandom(32)) each; register carries the derived public half)
+PASS: WS subscribe+publish gate5.gate5-1796759566 -> topic='gate5.gate5-1796759566' event={'probe': 'gate5-relay', 'label': 'gate5-1796759566'} (subscribe opened BEFORE publish — race-free; envelope topic+event match)
+PASS: deliver a->b (signed, sender==agent_id), retrieve got 1 msg, payload_match=True
+PASS: ack done; stats={"queue_depth": 0, "leased_count": 0, "oldest_age_ms": 0, "oldest_unacked": null, "contract_ttl_secs": 86400, "stale": false, "unacked_count": 0}
+PASS: squatter signed retrieve (fresh key claiming REGISTERED agent_id gate5-1796759566-a) -> HTTP 401 {"error":"signature verification failed"}
+PASS: GET /agents/gate5-1796759566-a after unregister -> 404
+PASS: GET /agents/gate5-1796759566-b after unregister -> 404
+SUMMARY 13 legs, 0 failed (exit 0)
+
+Footprint: zero — both throwaway agents deleted and removal verified; one unique dot-convention
+topic used transiently on the shared bus, no retained state.
+
+## CI health (scheduler mandate, observed-only, pre-push)
+
+gh run list --repo crier-dev/crier --limit 3 at ~19:53Z: 3 runs, all conclusion=success,
+createdAt 2026-12-08T19:35:17Z, headBranch main, title "chore(ops): record crier keyring tripwire"
+(sibling commit 40fb5bdc). Zero failures in the window — no CI task to file.
+
+## INT-010 residual after this tick
+
+Gate-5 real-flow verification: COMPLETE (this artifact). AC end-state arms still unprovable on the
+deployed bus and OWNER-GATED: (1) OTel-exported turn trace and (2) DuckBrain cold-data offload live
+— both require CR_TRACING_ENABLED/CR_ARCHIVE_ENABLED folded into
+/home/kara/.hermes/secrets/crier-fleet.env (currently 0 such keys) plus an owner-approved
+crier-fleet.service restart (crier-ops lane). Implementation (INT-007/008/009 complete), deploy
+(0.7.0 @ 9fe16e85), and real-flow verification are done; only the owner env/restart action remains.
