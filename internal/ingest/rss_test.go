@@ -113,6 +113,32 @@ func TestRSSPollConditionalDedupRestartAndTrustMark(t *testing.T) {
 		t.Fatalf("restart duplicated messages: %d", len(cap.messages))
 	}
 }
+func TestRSSSaveFeedStatePreservesSeenAcrossClockSkew(t *testing.T) {
+	store, err := OpenStore(filepath.Join(t.TempDir(), "rss.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = store.Close() }()
+	// Seen entries are recorded under the poller's logical clock, which may
+	// sit well behind the host wall clock. A save must never prune them
+	// against the wall clock — pruning is the poller's job (rss.go).
+	past := time.Date(2026, 11, 8, 0, 0, 0, 0, time.UTC)
+	in := FeedState{
+		FeedID: "skew",
+		ETag:   "v2",
+		Seen:   map[string]time.Time{"guid-a": past, "guid-b": past},
+	}
+	if err := store.SaveFeedState(t.Context(), in); err != nil {
+		t.Fatal(err)
+	}
+	out, err := store.LoadFeedState(t.Context(), "skew")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.ETag != "v2" || len(out.Seen) != 2 {
+		t.Fatalf("save pruned seen entries against wall clock: %#v", out)
+	}
+}
 func TestRSSFailureBackoffAndReset(t *testing.T) {
 	store, err := OpenStore(filepath.Join(t.TempDir(), "state.sqlite"))
 	if err != nil {

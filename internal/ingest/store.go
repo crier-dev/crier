@@ -106,7 +106,11 @@ func (s *Store) LoadFeedState(ctx context.Context, id string) (FeedState, error)
 }
 
 func (s *Store) SaveFeedState(ctx context.Context, state FeedState) error {
-	pruneSeen(state.Seen, time.Now().UTC())
+	// Seen pruning is owned by the poller, which prunes against its own
+	// logical clock (p.now) before every save. Pruning here against the
+	// host wall clock silently dropped Seen entries recorded under any
+	// other clock boundary (clock skew or a fixed test clock), losing
+	// dedup state across saves and restarts.
 	raw, err := json.Marshal(state)
 	if err != nil {
 		return err
