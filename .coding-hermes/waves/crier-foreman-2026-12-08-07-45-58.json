@@ -1,0 +1,42 @@
+{
+  "tick": "crier-foreman-2026-12-08-07-45-58",
+  "wave": "crier-foreman-2026-12-08-07-45-58",
+  "status": "in-flight",
+  "created_at": "2026-12-08T07:52:00Z",
+  "finished_at": null,
+  "project": "crier",
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=7.57, ceil=8, slots=max(1,min(6,16-8))=6; WAVE_BUDGET=12",
+  "wave_size": 0,
+  "mode": "zero-worker verification/probe tick — no worker-dispatchable code row board-wide",
+  "why_zero_workers": "all 3 ready rows lack a worker-dispatchable action: RELEASE-038 is verification-only (every AC arm already satisfied live — close from releng/ops receipts, per releng 07:37Z call-out leaving it pending for the owning lane to close); OPS-CRIER-005 AC prescribes the zero-worker tripwire cadence below the 10000 alarm threshold and forbids keyring deletion from this lane; INT-010 is a [loop:P1] coordinator contract row whose two remaining arms are owner-gated (env fold + restart). Foreman dispatch doctrine clauses cited: clause 21 (owner-gated rows gate only their own row, park with named owner), clause 20 (work-order — releng receipts name the close), crier-ops zero-worker probe-and-note doctrine. slots=6 and WAVE_BUDGET=12 unused; no dispatchable row to compose a wave from.",
+  "workers": [],
+  "rows": [
+    {
+      "row": "RELEASE-038",
+      "block": "RELEASE-039",
+      "action": "verification-only-close",
+      "ac_probe": "curl -s http://127.0.0.1:8767/version => {version 0.7.0, commit 9fe16e85, build_time 2026-12-08T01:56:14Z, modified false}; systemctl --user show crier-fleet.service => MainPID=1447049 NRestarts=0 ActiveEnterTimestamp 02:31:33",
+      "lifecycle": "gitreins task create+start+judge before boardctl close (TR-251 order)"
+    },
+    {
+      "row": "OPS-CRIER-005",
+      "block": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "ac_probe": "ssh bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys => 903 (rc=0); quota 20000/8000000 live + persistence readback match; below 10000 alarm, row stays pending"
+    },
+    {
+      "row": "INT-010",
+      "block": "INT-018-R1",
+      "action": "reprobe-note",
+      "ac_probe": "deployed /version = 0.7.0/9fe16e85; env names-only grep CR_TRACING|CR_ARCHIVE count=0 => both arms still owner-gated, row stays pending"
+    }
+  ],
+  "ownership": "receipt cleared: porcelain clean 0 paths; crier-fleet.service pid 1447049 (unit crier-fleet.service, cgroup user@1000 app.slice) exact-cwd /home/kara/crier holds 0 write fds under checkout (write_count=11, write_under_root=0, tracked_writes=0, fd_probe_complete=true, all targets external: crier-fleet/logs/crier.log + sockets); REBASE_HEAD=d80816c1 stale (no rebase-merge/rebase-apply/sequencer dirs, reflog rebase finish 02:04:22, content not an ancestor = superseded by rewrite, 4 later commits) retained in place per crier-ops no-silent-adoption rule, disposition noted; ORIG_HEAD stale-benign historical",
+  "ci": "green — gh run list crier-dev/crier limit 3 at tick start: 2x success + 1x in_progress (crier-ops 07-23-45 head), no failure",
+  "memory_fabric": "unscoped",
+  "sha_roles": {
+    "source_sha": "5e99c7030cf95f1e2c2d82fac669b977a90c70a5",
+    "commit": "none:bookkeeping commit carries this manifest + event + row closes"
+  }
+}

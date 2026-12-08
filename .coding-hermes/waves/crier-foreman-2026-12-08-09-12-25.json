@@ -1,0 +1,47 @@
+{
+  "tick": "crier-foreman-2026-12-08-09-12-25",
+  "wave": "crier-foreman-2026-12-08-09-12-25",
+  "status": "finished",
+  "created_at": "2026-12-08T14:27:00Z",
+  "finished_at": "2026-12-08T14:27:00Z",
+  "project": "crier",
+  "resumes_of": "crier-foreman-2026-12-08-07-45-58 (crashed mid-closeout: manifest staged, gitreins task RELEASE-038 in_progress, harvester SCHED-GAP-17041 landed its stranded board rows at 08:03Z)",
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=4.79, ceil=5, slots=max(1,min(6,16-5))=6; WAVE_BUDGET=12",
+  "wave_size": 0,
+  "mode": "zero-worker close wave — RELEASE-039 block completion (verification-only close of its last pending row RELEASE-038) + standing probe cadence",
+  "why_zero_workers": "boardctl ready --json total_ready=3 and every ready row lacks a worker-dispatchable action: RELEASE-038 verification-only (all AC arms live-proven; close = mint evidence run + boardctl close per the ops standing recipe), OPS-CRIER-005 probe-and-note cadence (its own AC forbids worker work), INT-010 owner-gated (env fold + restart). No code row exists board-wide to compose a wave from; slots=6 and WAVE_BUDGET=12 unused.",
+  "workers": [],
+  "rows": [
+    {
+      "row": "RELEASE-038",
+      "block": "RELEASE-039",
+      "action": "verification-only-close",
+      "outcome": "closed complete/done",
+      "commit_hash": "600c0d4bc4f16c6dc8dbaa004cd8a421a7ec27ec",
+      "judge": "run c4066f89 (judge --skip-tier2, tier1-only DEGRADED PASS, graded 600c0d4b) + run 4029c93a (task complete re-grade, same graded commit, passed=true) — both disclosed tier1-only per DF-CRIER-506",
+      "ac_probe": "curl /version => 0.7.0/9fe16e85 modified=false; systemctl --user show crier-fleet.service => active MainPID=1447049 NRestarts=0; provenance quoted in close summary"
+    },
+    {
+      "row": "OPS-CRIER-005",
+      "block": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "outcome": "stays pending (below alarm)",
+      "ac_probe": "ssh bunker-mvp setpriv uid1466 grep -c expd /proc/keys => 933 rc=0; quota 20000/8000000 live + /etc/sysctl.d/99-crier-keys.conf readback match; 4.7 pct, below 10000 alarm"
+    },
+    {
+      "row": "INT-010",
+      "block": "INT-018-R1",
+      "action": "reprobe-note",
+      "outcome": "stays pending (owner-gated)",
+      "ac_probe": "deployed /version = 0.7.0/9fe16e85; crier-fleet.env names-only grep CR_TRACING|CR_ARCHIVE = 0 keys => both arms owner-gated (env fold + restart)"
+    }
+  ],
+  "ownership": "receipt cleared this tick: canonical-owner-census clean legs (root/branch/HEAD 600c0d4b, REBASE_HEAD=d80816c1 classified STALE per clause 8 — no op dirs, reflog rebase-finish 02:04:22, 5 later commits; ORIG_HEAD stale-benign historical, retained); crier-fleet.service pid 1447049 fd probe complete=true write_count=11 write_under_root=0 tracked_writes=0 (all targets external); inherited dirty paths attributed to crashed tick 07-45-58 and finished, not adopted blindly: staged manifest committed + tasks.yaml RELEASE-038 lifecycle completed",
+  "ci": "green — gh run list crier-dev/crier 3/3 completed success at headSha 600c0d4bc4f16c6dc8dbaa004cd8a421a7ec27ec (created 08:55:35Z)",
+  "memory_fabric": "unscoped",
+  "sha_roles": {
+    "source_sha": "600c0d4bc4f16c6dc8dbaa004cd8a421a7ec27ec",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + row closes"
+  }
+}
