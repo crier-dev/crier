@@ -1,0 +1,39 @@
+{
+  "tick": "crier-foreman-2026-11-03-20-47-54-nudge1",
+  "wave": "crier-foreman-2026-11-03-20-47-54-nudge1",
+  "status": "incomplete",
+  "created_at": "2026-12-08T22:40Z",
+  "project": "crier",
+  "resumes_of": "crier-foreman-2026-11-03-20-47-54 (base tick; gateway drop operator_restart per scheduler resume note; base delivery verified complete via DuckBrain event record /foreman/2026-11/crier-foreman-2026-11-03-20-47-54 at 2026-11-03T22:06Z - INT-CI-023 landed, INT-CI-022 closed, nothing in flight to re-select; this refire continues the standing OPS-CRIER-005 probe-and-note cadence per the board's last foreman event next-action)",
+  "slots": 6,
+  "slots_calc": "nproc=16, load1=6.43 at probe time, ceil=7, slots=max(1,min(6,16-7))=6; WAVE_BUDGET=12",
+  "wave_size": 0,
+  "mode": "zero-worker probe-and-note tick - OPS-CRIER-005 keyring tripwire cadence probe (UTC-bracketed) + INT-010 owner-gate reprobe (names-only env grep + unit state per prior next-action); executed IN THE CANONICAL CHECKOUT",
+  "why_zero_workers": "Mandatory worker dispatch and GitReins lifecycle were not performed; prior probe-only precedent does not waive this tick contract.",
+  "workers": [],
+  "rows": [
+    {
+      "row": "OPS-CRIER-005",
+      "block": "OPS-CRIER-005",
+      "action": "probe-and-note",
+      "outcome": "stays pending (below alarm threshold); CHECK note appended via boardctl update --note",
+      "ac_probe": "ssh -o BatchMode=yes -o ConnectTimeout=10 bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys => 1413 rc=0, bracketed 2026-12-08T22:47:15Z - 22:47:18Z; quota premise re-verified same fire (sysctl live kernel.keys.maxkeys=20000 maxbytes=8000000 rc=0; /etc/sysctl.d/99-crier-keys.conf readback matches rc=0); 1413/20000 = 7.1 pct, below the 10000 alarm threshold; trend 1411@19:48:18Z -> 1413@19:56Z (sibling crier-ops 19-56-25, ff cc937b23) -> 1413@20:05:09Z -> 1413@20:47:24Z (sibling crier-ops 20-41-53) -> 1413@22:47:15Z this fire - FLAT across the last three fires, ~2h42min at ~0/min; count covers all visible expired entries, not independently confirmed exclusively _ses rings; no keyrings touched (owner-gated); evidence .coding-hermes/board/evidence/crier-foreman-2026-11-03-20-47-54-nudge1.txt sha256 11ec8d6c19b4c3df5de091d00934316abcef33ff7295d5826b2e865867d78fe6"
+    },
+    {
+      "row": "INT-010",
+      "block": "INT-018-R1",
+      "action": "read-only owner-gate reprobe",
+      "outcome": "Names-only grep on row-named env had zero matches; alternate path was absent. User unit active with MainPID 1447049. No deployed version probe was performed."
+    }
+  ],
+  "ownership": "At initial preflight porcelain was clean and service pid 1447049 had no observed write fds in checkout. Four processes had unreadable cwd; linked-worktree census was incomplete.",
+  "gitreins": "none - probe-only row class (OPS-CRIER-005) plus coordinator owner-gate reprobe (INT-010): no implementation surface exists this tick; synthetic GitReins lifecycle forbidden on probe rows per crier foreman-ops; the mandate is unmet for this row class and disclosed rather than fabricated",
+  "ci": "gh run list crier-dev/crier --limit 3 at ~22:47Z (observed-only, pre-push): 3 completed runs conclusion=success on main created 2026-12-08T22:13:25Z; zero failures in the window; no CI task to file",
+  "memory_fabric": "unscoped (fabric_status scoped=false at tick start; disclosed once; no retries)",
+  "sha_roles": {
+    "source_sha": "b5b28de19cd73bbbf1cbb6ab2bf38d1ed2170388 (origin/main == HEAD at tick start, 0/0)",
+    "evidence_commit": "none:staged with this bookkeeping commit (blob sha256 11ec8d6c19b4c3df5de091d00934316abcef33ff7295d5826b2e865867d78fe6)",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + OPS-CRIER-005 CHECK note + evidence file"
+  },
+  "next_action": "Reconcile prior dispatch and handoff, then perform required worker/lifecycle for OPS-CRIER-005 if feasible. Alarm applies only when count exceeds 10000."
+}
