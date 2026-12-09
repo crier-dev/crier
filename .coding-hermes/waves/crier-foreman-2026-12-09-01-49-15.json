@@ -1,0 +1,48 @@
+{
+  "tick": "crier-foreman-2026-12-09-01-49-15",
+  "lane": "crier-foreman",
+  "project": "crier",
+  "result": "FAILED (mandate-structural: worker dispatch + GitReins lifecycle legs unmet on the sole ready row class; monitor probe executed and advanced; lifecycle residue reconciled per owning tick's published disposition)",
+  "block": "OPS-CRIER-005",
+  "block_selection": "block_drive.py DRIVE, sole block, pending=1 ready=1; RESUME per prior tick next_action (reconcile lifecycle and continue monitor)",
+  "selection_base": "0c0eca76fae795501fa0e66b76b8ad41816e533c",
+  "remote_parity": "0 ahead / 2 behind at fetch -> ff-merged sibling ops CHECK bookkeeping (d9b7432c, 0c0eca76) BEFORE board writes; parity target for this tick's closeout commit: origin/main",
+  "wave_budget": 12,
+  "slots": 6,
+  "wave_size": 0,
+  "workers_planned": [],
+  "workers_started": [],
+  "why_zero_workers": "Sole ready row OPS-CRIER-005 is a recurring keyring-tripwire monitor whose AC prescribes one CHECK note per fire below the 10000 alarm threshold and forbids completion; probe rows are never worker work (00-44-29 reconciliation precedent); the 8 blocked rows are all owner-gated, cross-repo, or harness-owned (INT-005 owner ruling, INT-010/RSS/BOARDCTL-HOOK/DF-497-R2/DF-506/QA-073/INT-CI-053 owner gates) so no second independent row exists and no wave is composable. Mandated worker dispatch leg additionally unmet operationally: lane admission probe (bare hermes -z morph-kimik31@morph from neutral cwd) rc=124 silent 90s, matching prior tick's session.create refusal + silent 48s one-shot — transport dead two ticks running. Mandated GitReins lifecycle leg unmet structurally: the prior tick's in_progress task on this row can never legitimately complete (GR-231 refuses completion on a pending recurring row, proven live 01-23-37); reconciled instead of re-created or falsely completed.",
+  "probe": {
+    "row": "OPS-CRIER-005",
+    "count": 1413,
+    "rc": 0,
+    "bracket": "2026-12-09T01:59:07Z to 2026-12-09T01:59:07Z (sub-second single fire)",
+    "pct_of_quota": 7.1,
+    "quota_live": "kernel.keys.maxkeys=20000 kernel.keys.maxbytes=8000000",
+    "persistence_readback": "/etc/sysctl.d/99-crier-keys.conf matches live sysctl (RELEASE-036 intact)",
+    "trend": "1413@2026-12-08T19:48:18Z -> 1413@20:47Z -> 1413@22:47Z -> 1413@23:24Z -> 1413@00:56Z -> 1413@01:27Z (sibling 01-23-37 fire) -> 1413@01:59:07Z this fire; FLAT ~0/min ~6.2h",
+    "alarm_arm": "not triggered (1413 < 10000); CHECK note appended, row stays pending, no keyrings deleted (GC owner-gated on shared bunker-mvp)",
+    "evidence": ".coding-hermes/board/evidence/crier-foreman-2026-12-09-01-49-15.txt sha256 a8012a7b319a2fe58affe61e807bc2e0292a84ff4da0eab9a953ff68d5b9954b"
+  },
+  "observations": [
+    {
+      "row": "INT-010",
+      "kind": "read-only owner-gate reprobe, no row mutation",
+      "result": "env fold still open: names-only grep ^(CR_TRACING|CR_ARCHIVE) on /home/kara/.hermes/secrets/crier-fleet.env = 0 keys; /home/kara/crier-fleet/crier-fleet.env ABSENT (corrects the 20-03-04 event's env path); crier-fleet.service user-scope active MainPID=1447049 started 2026-12-08T02:31:33 -05 (supervision intact); bus listening *:8767; both remaining arms stay owner-gated on env fold + owner-approved restart (crier-ops lane)"
+    }
+  ],
+  "reconciliation": {
+    "artifact": ".gitreins/tasks.yaml (in_progress gitreins task OPS-CRIER-005 'Monitor expired keyrings on bunker-mvp', created 2026-12-09T01:29:09.645005+00:00 by tick crier-foreman-2026-12-09-01-23-37)",
+    "owner_disposition": "published by owning tick (board event 1796714813647000019 + DuckBrain handoff bfa64b48): 'reconcile without falsely closing row. Next: reconcile lifecycle and continue monitor'",
+    "action": "git checkout -- .gitreins/tasks.yaml (restored to HEAD blob 1b83d254); porcelain 0 lines after; task NOT re-created, NOT artificially completed (GR-231 refusal structural: recurring row never terminal below threshold)",
+    "precedent": "00-44-29 tick reconciliation of the crashed 14-34-41 worktree's uncompletable lifecycle"
+  },
+  "handoff_census": "DuckBrain prefix GET /handoff/crier/foreman/ = 50 records indexed; most recent: 00-44-29 (06bfae6d + upsert 93a90854), 01-23-37 (bfa64b48, FAILED tick handoff, disposition honored this tick)",
+  "ownership": "root gate main @ c07ce6da -> ff-merged 0c0eca76 before board writes; markers REBASE/MERGE/CHERRY_PICK/BISECT absent, ORIG_HEAD stale-benign, index.lock absent; porcelain after reconcile: 0 lines; fd census: bus pid 1447049 + transient pid 2982133 (exited) zero write-mode fds under checkout; worktree-root census: no live processes in any registered worktree",
+  "sha_roles": {
+    "source_sha": "0c0eca76fae795501fa0e66b76b8ad41816e533c",
+    "commit": "none:bookkeeping commit carries this manifest + audit event + OPS-CRIER-005 CHECK note + evidence file"
+  },
+  "next_action": "resume OPS-CRIER-005 probe-and-note cadence next tick (alarm arm: count >= 10000 -> file alarm row + surface the GC-or-reduce owner decision); INT-010 = owner-gate reprobe only (env names-only grep + service state), no 13-leg re-run unless bus /version commit changes; do NOT re-create a gitreins task on the recurring row (structurally uncompletable — GR-231); worker dispatch stays unmeetable for this row class until an implementation row becomes ready; standing hygiene: repeat the bus fd probe (cheap)"
+}

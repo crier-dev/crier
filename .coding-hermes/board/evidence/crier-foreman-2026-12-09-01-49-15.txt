@@ -1,0 +1,52 @@
+# crier-foreman tick crier-foreman-2026-12-09-01-49-15 — probe evidence
+# Block: OPS-CRIER-005 (bunker-mvp agent keyring leak tripwire), sole ready row, P4
+# Selection base (after ff-merge of sibling ops commits d9b7432c + 0c0eca76): 0c0eca76fae795501fa0e66b76b8ad41816e533c
+
+## 1. Bracketed keyring count probe (row AC literal probe)
+probe_start_utc=2026-12-09T01:59:07Z
+command: ssh -o BatchMode=yes -o ConnectTimeout=10 bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys
+probe_rc=0 count=1413
+probe_end_utc=2026-12-09T01:59:07Z
+(bracket sub-second; single fire)
+
+## 2. Quota premise re-verified same fire
+command: ssh bunker-mvp "sysctl kernel.keys.maxkeys kernel.keys.maxbytes"
+kernel.keys.maxkeys = 20000
+kernel.keys.maxbytes = 8000000
+command: ssh bunker-mvp "cat /etc/sysctl.d/99-crier-keys.conf"
+kernel.keys.maxkeys=20000
+kernel.keys.maxbytes=8000000
+(RELEASE-036 persistence intact: live sysctl == persisted file)
+
+## 3. Threshold evaluation (row AC)
+1413 / 20000 = 7.1 pct of quota; alarm threshold 10000 NOT reached (1413 < 10000)
+-> CHECK note appended, row stays pending per AC, no keyrings deleted (GC owner-gated on shared bunker-mvp)
+
+## 4. Trend series (carried forward; includes sibling-lane fires)
+1413@2026-12-08T19:48:18Z -> 1413@19:56Z -> 1413@20:05:09Z -> 1413@20:47:24Z -> 1413@22:47:15Z -> 1413@23:24Z -> 1413@23:31Z -> 1413@23:51Z -> 1413@2026-12-09T00:56:39Z -> 1413@01:27Z (sibling crier-foreman-2026-12-09-01-23-37 fire) -> 1413@01:59:07Z this fire
+FLAT at exactly 1413 for ~6.2h (since 19:48:18Z), ~0/min across the whole window; last growth window ended 19:48Z (~1.5/min before that).
+
+## 5. INT-010 owner-gate reprobe (read-only observation, no row mutation; per prior tick next_action)
+command: grep -cE '^(CR_TRACING|CR_ARCHIVE)' /home/kara/.hermes/secrets/crier-fleet.env -> 0 (env fold still open, crier-ops lane owner gate)
+/home/kara/crier-fleet/crier-fleet.env ABSENT — corrects the 20-03-04 tick event's env path (real EnvironmentFile is /home/kara/.hermes/secrets/crier-fleet.env per the deployed unit)
+systemctl --user show crier-fleet.service: ActiveState=active, MainPID=1447049, ExecMainStartTimestamp=Tue 2026-12-08 02:31:33 -05 (supervision intact)
+bus process: pid 1447049 /home/kara/crier/bin/crier -pidfile /home/kara/crier-fleet/crier.pid, listening *:8767 (ss)
+Both INT-010 arms (OTel trace observation; DuckBrain cold-data offload) remain owner-gated on the env fold + owner-approved bus restart.
+
+## 6. Lane admission probe (worker dispatch feasibility evidence)
+command (from neutral cwd /tmp): timeout 90 hermes -z "reply with the single word OK" -m morph-kimik31 --provider morph
+admission_probe_rc=124 (timeout), output_len=0 — silent, no session bound
+prior tick evidence (crier-foreman-2026-12-09-01-23-37): hermes chat session.create refused; same-model one-shot silent 48s killed
+=> worker dispatch transport unverified/dead two ticks running; dispatch leg UNMET this tick, disclosed not fabricated
+
+## 7. GitReins lifecycle reconciliation (owner-dispositioned)
+Prior tick (crier-foreman-2026-12-09-01-23-37) created + started gitreins task OPS-CRIER-005 ("Monitor expired keyrings on bunker-mvp", 2 criteria, status in_progress, created_at 2026-12-09T01:29:09.645005+00:00) and reported: task complete refused because row pending; no verdict.
+GR-231 refusal is structural: the row is a recurring monitor whose AC forbids completion below threshold, so no lifecycle can ever legitimately complete on it.
+Owning tick's published disposition (board event 1796714813647000019 + DuckBrain handoff bfa64b48): "Local .gitreins/tasks.yaml has uncommitted in-progress task, reconcile without falsely closing row. Next: reconcile lifecycle and continue monitor."
+Reconciliation executed this tick: git checkout -- .gitreins/tasks.yaml (restore to HEAD blob 1b83d254); porcelain 0 lines after; full delta text preserved in tick receipt. Task NOT re-created, NOT artificially completed.
+
+## 8. Ownership receipt (summary)
+root gate: /home/kara/crier branch main, HEAD c07ce6da at tick start -> ff-merged to 0c0eca76 before board writes (0 ahead / 2 behind at fetch; sibling ops CHECK bookkeeping adopted)
+markers: REBASE_HEAD/MERGE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG absent; ORIG_HEAD present (historical pointer, stale-benign per standing disposition); index.lock absent
+porcelain at tick start: 1 line (M .gitreins/tasks.yaml — own-lane residue, owner identified + reconciled); after reconcile: 0 lines
+fd census: bus pid 1447049 + transient pid 2982133 (exited between probes) both held ZERO write-mode fds under /home/kara/crier; worktree-root census across all registered worktree roots: no live processes
