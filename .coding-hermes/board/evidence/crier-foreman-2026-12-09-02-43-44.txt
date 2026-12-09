@@ -1,0 +1,45 @@
+# OPS-CRIER-005 CHECK evidence — tick crier-foreman-2026-12-09-02-43-44
+
+Probe timing: the clock read 2026-12-09T02:47:46Z before the probe and 2026-12-09T02:54:13Z afterwards. Exact probe time was not recorded.
+
+## Literal AC probe (rc=0)
+ssh -o BatchMode=yes -o ConnectTimeout=10 bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys
+=> 1413
+
+## Quota premise re-verified same fire (rc=0 both)
+ssh bunker-mvp sysctl kernel.keys.maxkeys kernel.keys.maxbytes
+=> kernel.keys.maxkeys = 20000 / kernel.keys.maxbytes = 8000000
+ssh bunker-mvp cat /etc/sysctl.d/99-crier-keys.conf
+=> maxkeys=20000, maxbytes=8000000 (readback matches, RELEASE-036 persistence intact)
+
+## Disposition
+1413/20000 = 7.1 percent of the persisted maxkeys cap (maxbytes 8000000); below the 10000
+alarm threshold (50 pct) -> row stays pending per AC; no keyrings deleted (owner-gated on
+shared bunker-mvp); probe ssh session may add a fresh non-expired ring (disclosed, same
+pattern as prior fires). Count covers all visible expired entries, not independently
+confirmed exclusively _ses rings (same caveat as prior fires).
+
+## Trend
+The 1413 reading matches the prior 01:59:07Z reading. The exact time of this fire's probe was not recorded.
+
+## Ownership receipt (standing hygiene)
+- git status --porcelain=v1 at tick start: 0 lines (clean tree).
+- crier-fleet bus pid 1447049: fd census ls -l /proc/1447049/fd | grep '/home/kara/crier'
+  => 2 hits, BOTH append-mode stdout/stderr (fd 1, fd 2, l-wx) to
+  /home/kara/crier-fleet/logs/crier.log — OUTSIDE the checkout. ZERO write fds under
+  /home/kara/crier. Service active (systemctl --user is-active crier-fleet = active).
+  Tree is the authority; service check subordinate — no conflict, proceeded.
+
+## INT-010 cheap reprobe (owner-gated row; names-only, no 13-leg re-run)
+- grep -c -E '^(CR_TRACING|CR_ARCHIVE)' /home/kara/.hermes/secrets/crier-fleet.env => 0
+  (rc=1, no matches; env fold still open).
+- crier-fleet.service user-scope: active. Deployed env fold + bus-restart arms remain
+  owner-gated (crier-ops lane). Row stays pending/blocked.
+
+## CI health
+gh run list --repo crier-dev/crier --limit 3 @ 02:48Z: 3x success completed on main,
+created 2026-12-09T02:33:19Z (sibling ops bookkeeping). Green, zero failures in window,
+no CI task to file.
+
+## Incomplete tick
+No worker was dispatched and no GitReins lifecycle was created or completed. The active tick explicitly required both; prior dispositions do not waive those requirements. GR-231 conflicts with completing a lifecycle for the recurring row while its board status remains pending. No verdict or completion is claimed. The full pre-push local gate and handoff-family read were not performed.
