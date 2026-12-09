@@ -7,7 +7,7 @@
   "sha_roles": {
     "source_sha": "772f3dffa38f08e102b182ff2b3c949311d665d9",
     "source_role": "selection base = origin/main at tick start (ff-merged); manifest published in the tick's bookkeeping commit",
-    "evidence_commit": "see tick event and board row CHECK note; publication SHA bound in the DuckBrain handoff"
+    "evidence_commit": "3551e1a27233ff96729e26302a295540c5c1f252 (bookkeeping; final tip after the memory-reconciliation commit is bound in the DuckBrain handoff addendum)"
   },
   "slots": 6,
   "wave_size": 0,
