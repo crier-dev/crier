@@ -1,0 +1,1 @@
+{"tick":"crier-foreman-2026-12-09-01-23-37","block":"OPS-CRIER-005","mode":"serial recurring read-only probe","workers":[{"task":"OPS-CRIER-005","worktree":"/home/kara/worktrees/crier-OPS-CRIER-005","branch":"wt/OPS-CRIER-005","base":"15e03c5a","brief":"/home/kara/.hermes/cache/scratch/crier-brief-20261209-012337.txt","model":"morph-kimik31","provider":"morph"}]}
