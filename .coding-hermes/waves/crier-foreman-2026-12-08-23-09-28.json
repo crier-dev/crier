@@ -1,0 +1,17 @@
+{
+  "tick": "crier-foreman-2026-12-08-23-09-28",
+  "wave": "crier-foreman-2026-12-08-23-09-28",
+  "status": "incomplete",
+  "project": "crier",
+  "block": "OPS-CRIER-005",
+  "wave_size": 0,
+  "workers": [],
+  "worker_dispatch": "not attempted; explicit worker requirement unmet",
+  "gitreins": "not created or completed; prior handoff reports an existing in-progress same-row lifecycle whose one-shot criterion does not cover the recurring monitor; ownership and lifecycle need reconciliation before duplicate dispatch",
+  "probe": "1413 expd matches visible to uid 1466, rc=0, bracketed 2026-12-08T23:24:52Z to 23:25:06Z; matches are not independently verified to be exclusively session keyrings",
+  "board": "CHECK note staged only; audit event not appended; this manifest and evidence staged only and not published",
+  "prior_manifest": "Earlier staged nudge1 manifest was committed and pushed as 29e4c4329edc7dca2ed36bebb769439a631cc64c; its originating session's death was not established, so do not treat this commit as proof of a completed prior tick",
+  "ownership": "Service PID 1447049 had no write descriptors under the checkout in the completed fd probe. Linked-worktree census was not completed; earlier clearance and crashed-session attribution were not established.",
+  "memory_fabric": "unscoped",
+  "next_action": "Reconcile the prior handoff and existing same-row worktree and lifecycle with the owning session; correct or disposition the staged board note and evidence. Do not publish this incomplete manifest as a completed tick."
+}

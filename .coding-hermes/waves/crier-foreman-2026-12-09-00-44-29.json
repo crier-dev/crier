@@ -1,0 +1,42 @@
+{
+  "tick": "crier-foreman-2026-12-09-00-44-29",
+  "wave": "crier-foreman-2026-12-09-00-44-29",
+  "status": "complete",
+  "project": "crier",
+  "block": "OPS-CRIER-005",
+  "sha_roles": {
+    "source_sha": "772f3dffa38f08e102b182ff2b3c949311d665d9",
+    "source_role": "selection base = origin/main at tick start (ff-merged); manifest published in the tick's bookkeeping commit",
+    "evidence_commit": "see tick event and board row CHECK note; publication SHA bound in the DuckBrain handoff"
+  },
+  "slots": 6,
+  "wave_size": 0,
+  "wave_size_clause": "sole ready row on the board is OPS-CRIER-005, a recurring probe-and-note monitor whose AC prescribes one CHECK note per fire below the 10000 alarm threshold and forbids completion; foreman routing clause: process/probe rows are never worker work; workers=[] matches prior fires' probe-and-note cadence. No dispatchable code row exists.",
+  "workers": [],
+  "probe": {
+    "command": "ssh -o BatchMode=yes -o ConnectTimeout=10 bunker-mvp setpriv --reuid 1466 --regid 1466 --clear-groups grep -c expd /proc/keys",
+    "rc": 0,
+    "count": 1413,
+    "bracket": "2026-12-09T00:56:39Z to 2026-12-09T00:56:39Z",
+    "quota_recheck": "live sysctl kernel.keys.maxkeys=20000 maxbytes=8000000; /etc/sysctl.d/99-crier-keys.conf readback matches (RELEASE-036 persistence intact)",
+    "threshold": "1413/20000 = 7.1 percent, below 10000 alarm threshold; row stays pending per AC",
+    "evidence": "~/.hermes/cache/scratch/crier-foreman-2026-12-09-00-44-29/probe-0044.txt"
+  },
+  "reconciliation": {
+    "inherited_worktree": "/home/kara/worktrees/crier-OPS-CRIER-005-20261208-143441",
+    "origin": "crashed tick crier-foreman-2026-12-08-14-34-41 (worker dispatch failed on gateway session.create; gitreins task started, completion refused by GR-231 on non-terminal recurring row)",
+    "attribution": "no live process held the worktree (canonical + worktree censuses 2026-12-09T00:5xZ found only crier-fleet.service pid 1447049); writer session dead ~10h",
+    "delta_verification": "tasks.jsonl delta = CHECK 1169@2026-12-08T14:41Z note, already published in canonical board (6 occurrences); .gitreins/tasks.yaml delta = one-shot in_progress OPS-CRIER-005 task, worktree-local only (absent from canonical tasks.yaml), uncompletable by GR-231 because the recurring row never turns terminal",
+    "disposition": "both files restored to HEAD (porcelain clean), worktree reaped via worktree.sh reap crier, reap proven by explicit dir existence check (dir gone); branch wt/OPS-CRIER-005-20261208-143441 was zero-commit and is left as evidence",
+    "barrier_cleared": "the 4-tick ownership barrier cited by handoffs 20-50-24 through 22-16-34 and staged manifest 23-09-28 is resolved"
+  },
+  "ownership_receipt": {
+    "service": "crier-fleet.service (user slice), pid 1447049, cwd /home/kara/crier",
+    "fd_probe": "service-write-fd-probe.sh: complete=true, write_count=10, write_under_root=0, tracked_writes=0 (only sockets/epoll/eventfd + stdout/err to /home/kara/crier-fleet/logs/crier.log) - matches standing 2026-11-28 disposition",
+    "markers": "no REBASE_HEAD/MERGE_HEAD/CHERRY_PICK_HEAD; ORIG_HEAD historical pointer (content ce119a69, followed by later commits) - stale-benign, untouched",
+    "porcelain_at_start": "single staged path .coding-hermes/waves/crier-foreman-2026-12-08-23-09-28.json (crashed predecessor tick's manifest, attributed, published as evidence in this tick's bookkeeping commit)"
+  },
+  "residue_published": ".coding-hermes/waves/crier-foreman-2026-12-08-23-09-28.json (prior tick's self-declared-incomplete manifest; its probe line 1413@23:24:52Z already published in the 23:31 CHECK)",
+  "memory_fabric": "unscoped",
+  "next_action": "Next fire: same probe-and-note cadence on OPS-CRIER-005 (sole ready row until an owner files new work); alarm arm only above 10000 expired rings."
+}
