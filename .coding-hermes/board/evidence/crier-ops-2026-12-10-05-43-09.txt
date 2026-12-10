@@ -1,0 +1,66 @@
+TICK: crier-ops-2026-12-10-05-43-09
+ROW: INT-CI-053 (status=blocked, priority=P1, owner-gated: DeepSeek wallet)
+CAPTURED_AT_UTC: 2026-12-10T05:49:47Z
+BOARD_TIP: 57d137ad
+DEFER_BOUNDARY: 2026-12-08 (date-only UTC => 2026-12-08T00:00:00Z); lapsed by 2 days as of capture
+
+== PROBE 1: scheduled bunker-e2e probe runs (newest first) ==
+CMD: gh run list --workflow bunker-e2e.yml --event schedule --limit 4 --json databaseId,headSha,conclusion,createdAt
+48410234148	2026-12-09T21:32:12Z	failure	f1f0091f
+48136200764	2026-12-08T18:56:42Z	failure	4ef173f0
+47907121851	2026-12-07T20:04:46Z	failure	3ea99e79
+47669756334	2026-12-06T15:54:24Z	failure	65ff0e8f
+EXIT=0
+
+== PROBE 2: run 48410234148 job outcomes ==
+CMD: gh run view 48410234148 --json jobs --jq '.jobs[]|[.databaseId,.name,.conclusion]|@tsv'
+148683494137	Agent-ecosystem battery (compose stack)	failure
+148683494901	Bunker config-matrix E2E	success
+148683496992	Build & publish image (ghcr)	skipped
+EXIT=0
+CMD: gh run view --job 148683494137 --log > /tmp/run-48410234148.log
+EXIT=0 LOG_BYTES=107552
+-- arm result lines (anchored: ' FAIL  ' arm results and the battery tally) --
+2026-12-09T21:34:17.7314432Z FAIL  round-trip pi-agent via crier prompt 1 (harness did not succeed; FAILED: pi-agent: exit code 1; stderr: Error: 402: {"message":"Insufficient Balance (request_id: 3ac68f3a-6465-4bb3-86bd-41f0df264e8f)","type":"insufficient_balance_error","param":null,"code":"insufficient_balance_error"}\n    at piPrompt (file:///srv/consumer.mjs:258:29)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///srv/consumer.mjs:330:26\n; stdout: (empty))
+2026-12-09T21:34:21.1898815Z FAIL  round-trip pi-agent via crier prompt 2 (harness did not succeed; FAILED: pi-agent: exit code 1; stderr: Error: 402: {"message":"Insufficient Balance (request_id: f22e6b80-0121-44ac-9273-91e13d900e9d)","type":"insufficient_balance_error","param":null,"code":"insufficient_balance_error"}\n    at piPrompt (file:///srv/consumer.mjs:258:29)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///srv/consumer.mjs:330:26\n; stdout: (empty))
+2026-12-09T21:34:26.5221372Z FAIL  round-trip opencode via crier prompt 1 (harness did not succeed; FAILED: opencode: exit code 1; stderr: [0m\n> build · deepseek-flash\n[0m\n[91m[1mError: [0mInsufficient Balance (request_id: 1a1f3275-05d4-45c2-a168-1d2131682e1d)\n; stdout: (empty))
+2026-12-09T21:34:31.2607171Z FAIL  round-trip opencode via crier prompt 2 (harness did not succeed; FAILED: opencode: exit code 1; stderr: [0m\n> build · deepseek-flash\n[0m\n[91m[1mError: [0mInsufficient Balance (request_id: 12ae1451-7eda-4fdf-9e52-1d8e488a07e9)\n; stdout: (empty))
+2026-12-09T21:34:36.5416486Z == battery done: 7 pass / 2 fail / 4 skip (evidence /evidence/ecosystem.jsonl)
+GREP_EXIT=0
+-- occurrence counts (grep -o, not line counts) --
+insufficient_balance_error_occurrences=4
+insufficient_balance_phrase_occurrences=4
+http_402_occurrences=2
+http_401_occurrences=0
+arm_PASS_lines=7
+
+== PROBE 2: run 48136200764 job outcomes ==
+CMD: gh run view 48136200764 --json jobs --jq '.jobs[]|[.databaseId,.name,.conclusion]|@tsv'
+147725239754	Agent-ecosystem battery (compose stack)	failure
+147725240826	Bunker config-matrix E2E	success
+147725242794	Build & publish image (ghcr)	skipped
+EXIT=0
+CMD: gh run view --job 147725239754 --log > /tmp/run-48136200764.log
+EXIT=0 LOG_BYTES=185925
+-- arm result lines (anchored: ' FAIL  ' arm results and the battery tally) --
+2026-12-08T18:59:10.4597842Z FAIL  round-trip pi-agent via crier prompt 1 (harness did not succeed; FAILED: pi-agent: exit code 1; stderr: Error: 402: {"message":"Insufficient Balance (request_id: 154cc4f8-3f74-4bf4-9d10-8bf23e9ef45f)","type":"insufficient_balance_error","param":null,"code":"insufficient_balance_error"}\n    at piPrompt (file:///srv/consumer.mjs:258:29)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///srv/consumer.mjs:330:26\n; stdout: (empty))
+2026-12-08T18:59:13.9018311Z FAIL  round-trip pi-agent via crier prompt 2 (harness did not succeed; FAILED: pi-agent: exit code 1; stderr: Error: 402: {"message":"Insufficient Balance (request_id: 6b390c54-dd74-4d45-8bb8-5dc93725e394)","type":"insufficient_balance_error","param":null,"code":"insufficient_balance_error"}\n    at piPrompt (file:///srv/consumer.mjs:258:29)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///srv/consumer.mjs:330:26\n; stdout: (empty))
+2026-12-08T18:59:19.2441592Z FAIL  round-trip opencode via crier prompt 1 (harness did not succeed; FAILED: opencode: exit code 1; stderr: [0m\n> build · deepseek-flash\n[0m\n[91m[1mError: [0mInsufficient Balance (request_id: ed2f347c-b7ad-4706-8a95-ed8f2af7fe30)\n; stdout: (empty))
+2026-12-08T18:59:23.9783437Z FAIL  round-trip opencode via crier prompt 2 (harness did not succeed; FAILED: opencode: exit code 1; stderr: [0m\n> build · deepseek-flash\n[0m\n[91m[1mError: [0mInsufficient Balance (request_id: 84447e75-d96c-44d7-8b99-ba098df313dc)\n; stdout: (empty))
+2026-12-08T18:59:29.0388022Z == battery done: 7 pass / 2 fail / 4 skip (evidence /evidence/ecosystem.jsonl)
+GREP_EXIT=0
+-- occurrence counts (grep -o, not line counts) --
+insufficient_balance_error_occurrences=4
+insufficient_balance_phrase_occurrences=4
+http_402_occurrences=2
+http_401_occurrences=0
+arm_PASS_lines=7
+
+== PROBE 3: classification ==
+402 insufficient_balance_error = credential authenticates, wallet unfunded. 0 x Error: 401 above => not a key revocation.
+All non-agent arms PASS (relay cells: health/sink/wrong-shape/async/guard) => the failure is confined to the two funded-provider agent lanes.
+Positive control: job logs are non-empty (sizes above); the anchored grep also matched the battery tally line, so the pattern is live on this log.
+
+== PROBE 4: this tick's own scope discipline ==
+restarts_performed=0 dispatch_performed=0 gitreins_tasks_created=0 keyrings_deleted=0 board_rows_annotated=1 (INT-CI-053)
+owner_action_unresolved: refill DEEPSEEK_API_KEY wallet OR authorize funded repoint of the compose agent lanes
