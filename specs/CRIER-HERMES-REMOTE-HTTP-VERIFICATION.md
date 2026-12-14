@@ -181,7 +181,7 @@ version, per-cell verdicts, gap list.
   bind `192.168.123.147:28810` (`auth_required:true` — real network
   transport), machine credential via `HERMES_DASHBOARD_SESSION_TOKEN` bearer,
   board discovered over HTTP: `default`. 38 kanban-plugin paths mounted.
-- Verdicts: **PASS 28 · GAP 7 · SKIP 1 · FAIL 0 — exit 0.**
+- Verdicts: **PASS 27 · GAP 7 · SKIP 1 · FAIL 0 — exit 0** (35 cells).
   - Crier C0a–C3: 9 PASS (bearer deny/accept, register/readback,
     deliver/retrieve with base64 payload decode, durable restart with
     `queue_depth=2` retained).
