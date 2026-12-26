@@ -160,6 +160,27 @@ func (h *Handler) verifyAgentSignature(w http.ResponseWriter, r *http.Request, t
 // the signature verifies against the leaf. Existing signing surfaces pass nil
 // and retain their contract.
 func (h *Handler) verifyAgentSignatureForKey(w http.ResponseWriter, r *http.Request, targetID string, requireBody bool, expectedKey ed25519.PublicKey) error {
+	return h.verifyAgentSignatureSnapshot(w, r, targetID, requireBody, expectedKey, nil)
+}
+
+// VerifiedAgent identifies the exact registry snapshot used for a body-bound proof.
+// It does not guarantee that the registration or any grant remains valid later.
+type VerifiedAgent struct {
+	ID        string
+	Namespace string
+	PublicKey []byte
+}
+
+// VerifyBodyBoundAgent requires a fresh signature over the exact request body,
+// independent of the deployment's optional signature setting. The caller must
+// bound the body before invoking it and must separately authorize the action.
+func (h *Handler) VerifyBodyBoundAgent(w http.ResponseWriter, r *http.Request) (VerifiedAgent, error) {
+	var result VerifiedAgent
+	err := h.verifyAgentSignatureSnapshot(w, r, r.Header.Get(HeaderAgentID), true, nil, &result)
+	return result, err
+}
+
+func (h *Handler) verifyAgentSignatureSnapshot(w http.ResponseWriter, r *http.Request, targetID string, requireBody bool, expectedKey ed25519.PublicKey, verified *VerifiedAgent) error {
 	callerID := r.Header.Get(HeaderAgentID)
 	tsRaw := r.Header.Get(HeaderAgentTS)
 	sigRaw := r.Header.Get(HeaderAgentSig)
@@ -307,6 +328,9 @@ func (h *Handler) verifyAgentSignatureForKey(w http.ResponseWriter, r *http.Requ
 			h.agentSigFail(w, http.StatusUnauthorized, "registered key does not match trust leaf"))
 	}
 
+	if verified != nil {
+		*verified = VerifiedAgent{ID: agent.ID, Namespace: agent.Namespace, PublicKey: append([]byte(nil), rawKey...)}
+	}
 	return nil
 }
 

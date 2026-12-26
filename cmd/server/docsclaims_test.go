@@ -694,6 +694,43 @@ func bootDocsClaimsServerWith(t *testing.T, extra map[string]string) (baseURL st
 	bootEnv["CR_FED_SELF_KEY_FILE"] = docsClaimsInstanceKey(t)
 	bootEnv["CR_FED_RECORDS_FILE"] = filepath.Join(t.TempDir(), "federation-peers.json")
 
+	// t_75ef9d6f: same rule for the opt-in kanban card bridge — the README
+	// documents POST /kanban/v2/cards, so the booted server must expose it
+	// for the ROUTE-KANBAN-CARD route claim and the scanned README path
+	// token (the route probe is a GET, which the bridge answers 405 — proof
+	// of registration, never of authorization or creation). The destination
+	// is an explicitly labeled TEST-ONLY crier-kanban-http/2 fixture stub
+	// answering ONLY the authenticated capability endpoint in this process;
+	// the policy carries ZERO grants, so no probe can create a card, and the
+	// ledger/audit sinks live in this test's own temp dir (never a real one).
+	kbDir := t.TempDir()
+	kbPolicy := filepath.Join(kbDir, "policy.json")
+	if err := os.WriteFile(kbPolicy, []byte(`{"version":"crier.kanban.policy.v1","revision":1,"grants":[]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	kbDest := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/plugins/kanban/bridge/v2/capabilities" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		if r.Header.Get("Authorization") != "Bearer docsclaims-test-only-destination-token" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"protocol":"crier-kanban-http/2","instance_id":"docsclaims-test-only-instance",` +
+			`"ledger_epoch":"epoch-docsclaims","retention_until":"2099-01-01T00:00:00Z",` +
+			`"scoped_auth":true,"atomic_intent_create":true,"retained_lookup":true,` +
+			`"profile_validation":true,"revocation_fence":true,"atomic_schedule":false}`))
+	}))
+	t.Cleanup(kbDest.Close)
+	bootEnv["CR_KANBAN_BRIDGE_ENABLED"] = "true"
+	bootEnv["CR_KANBAN_BRIDGE_POLICY_FILE"] = kbPolicy
+	bootEnv["CR_KANBAN_BRIDGE_DESTINATION_URL"] = kbDest.URL
+	bootEnv["CR_KANBAN_BRIDGE_DESTINATION_TOKEN"] = "docsclaims-test-only-destination-token"
+	bootEnv["CR_KANBAN_BRIDGE_LEDGER_PATH"] = filepath.Join(kbDir, "ledger.jsonl")
+	bootEnv["CR_KANBAN_BRIDGE_AUDIT_FILE"] = filepath.Join(kbDir, "audit.jsonl")
+
 	// A caller's explicit overlay wins over every derived default above: the
 	// gate-off server differs from the default server in exactly the knob it
 	// names, nothing else.

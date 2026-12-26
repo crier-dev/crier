@@ -15,6 +15,7 @@ func TestGatedRouteTableIsUniqueAndNamesKnownConfig(t *testing.T) {
 	known := map[string]bool{
 		"CR_DAGGER_URL": true, "CR_DETECT_ENABLED": true,
 		"CR_PERMISSIONS_ADMIN_TOKEN": true, "CR_A2A_ENABLED": true,
+		"CR_KANBAN_BRIDGE_ENABLED": true,
 	}
 	for _, route := range gatedRoutes {
 		if seen[route.Path] {

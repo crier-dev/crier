@@ -31,6 +31,7 @@ import (
 	"github.com/crier-dev/crier/internal/guard"
 	"github.com/crier-dev/crier/internal/hermesession"
 	"github.com/crier-dev/crier/internal/ingest"
+	"github.com/crier-dev/crier/internal/kanbanbridge"
 	"github.com/crier-dev/crier/internal/mesh"
 	"github.com/crier-dev/crier/internal/middleware"
 	"github.com/crier-dev/crier/internal/pidfile"
@@ -914,6 +915,28 @@ func runWithEnv(args []string, sigCh <-chan os.Signal, getenv config.Getenv) int
 		registryHandler.SetBoardctlBridge(bridge)
 	}
 
+	// Crier→Hermes kanban card bridge (specs/CRIER-HERMES-REMOTE-HTTP-V2.md):
+	// opt-in via CR_KANBAN_BRIDGE_ENABLED plus a validated administrator
+	// policy and a compliant crier-kanban-http/2 destination; disabled by
+	// default, and an invalid value or destination refuses the boot instead
+	// of arming a weaker bridge (stock destinations are refused).
+	var kanbanBridge *kanbanbridge.Bridge
+	if raw := strings.ToLower(getenv("CR_KANBAN_BRIDGE_ENABLED")); raw != "" {
+		switch raw {
+		case "true", "1", "yes":
+			bridge, kbErr := composeKanbanBridge(getenv, registryHandler, regStore)
+			if kbErr != nil {
+				slog.Error("kanban bridge startup failed", "error", kbErr)
+				return 1
+			}
+			kanbanBridge = bridge
+		case "false", "0", "no":
+		default:
+			slog.Error("invalid CR_KANBAN_BRIDGE_ENABLED", "value", raw)
+			return 1
+		}
+	}
+
 	whClient := webhook.NewClient(cfg.Webhook.Timeout, secret)
 	whDriver := webhook.NewDriver(whClient, webhook.NewMemoryQueue(), webhook.DriverConfig{
 		MaxRetries:       cfg.Webhook.MaxRetries,
@@ -1169,6 +1192,17 @@ func runWithEnv(args []string, sigCh <-chan os.Signal, getenv config.Getenv) int
 	// part of the public path list. Its writes go through the same session
 	// repository and the same inbox delivery path the routes above use.
 	r.HandleFunc("/ingress/messages", ingressHandler.ServeHTTP).Methods("POST")
+	// Crier→Hermes kanban card bridge (specs/CRIER-HERMES-REMOTE-HTTP-V2.md):
+	// ONE authenticated card-create ingress. Registered only while
+	// CR_KANBAN_BRIDGE_ENABLED is set — unset keeps the path on the router's
+	// 404 naming the gate, the same opt-in posture as the A2A and dagger
+	// surfaces. It inherits the bearer middleware like /ingress/messages; the
+	// bridge's own mandatory body-bound agent proof is independent of
+	// CR_REQUIRE_AGENT_SIG, and the destination is pinned to
+	// crier-kanban-http/2 at composition (stock refused).
+	if kanbanBridge != nil {
+		r.HandleFunc("/kanban/v2/cards", kanbanBridge.ServeHTTP).Methods("POST")
+	}
 	registerWebhookIngestRoutes(r, webhookIngest, cfg.AuthToken)
 	// Read cursors (CRIER-READS-1, specs/CRIER-READS.md §3.1): who has read
 	// what, and what is unread for a member. A cursor is per (session, member)

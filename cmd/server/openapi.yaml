@@ -57,6 +57,20 @@ tags:
       operator's CR_AUTH_TOKEN Bearer credential (middleware.Auth), and the
       kill-switch — the most powerful call on the bus — is the reason that
       rule exists.
+  - name: kanban-bridge
+    description: |
+      OPT-IN Crier→Hermes kanban card bridge (specs/CRIER-HERMES-REMOTE-HTTP-V2.md,
+      CR_KANBAN_BRIDGE_ENABLED): ONE authenticated card-create ingress. The
+      route exists only while the bridge is armed with a validated
+      administrator policy AND a compliant crier-kanban-http/2 destination —
+      a stock destination refuses the boot. The caller proves a registered
+      agent identity server-side with a fresh body-bound signature
+      (independent of CR_REQUIRE_AGENT_SIG); authorization is an exact
+      (agent, realm, board, tenant, assignee, mode, ceiling) grant; a
+      `created` reply follows a confirmed exact receipt-and-card readback
+      over the destination protocol only — a transport acknowledgment is
+      never treated as card creation — and dedup replays return the stored
+      reply while changed intent on the same key is a conflict.
 paths:
   /trust/anchors:
     post:
@@ -808,6 +822,133 @@ paths:
           description: INGRESS_BODY_TOO_LARGE (the body exceeds ingress.max_body_bytes, default 1 MiB) or INGRESS_PAYLOAD_TOO_LARGE (the payload exceeds 256 KiB).
         "500":
           description: INGRESS_STORE_ERROR — a backend append or delivery failed. Nothing is claimed delivered; a keyed retry resumes rather than duplicating.
+  /kanban/v2/cards:
+    post:
+      x-crier-gate: CR_KANBAN_BRIDGE_ENABLED
+      operationId: kanbanCreateCard
+      tags: [kanban-bridge]
+      summary: Create a card on an authorized Hermes kanban board (opt-in bridge, remote HTTP v2)
+      description: |-
+        The Crier→Hermes kanban card bridge (specs/CRIER-HERMES-REMOTE-HTTP-V2.md).
+        Opt-in: the path is UNREGISTERED until CR_KANBAN_BRIDGE_ENABLED is set
+        and a validated administrator policy exists over a compliant
+        crier-kanban-http/2 destination — unset, it answers the router's 404
+        naming the gate. A destination that does not answer the authenticated
+        capability endpoint with the binding capability set — including any
+        stock Hermes destination — refuses the boot; it is never adapted to.
+        Authorization is exact-match only, from an explicit administrator grant
+        of (verified agent, canonical source realm, board slug, tenant) to
+        assignees, modes and ceilings; zero grants deny everything and realms,
+        boards and tenants are never equated.
+
+        The caller proves a REGISTERED agent identity server-side with a fresh
+        body-bound signature: X-Agent-ID / X-Agent-Ts / X-Agent-Sig over
+        `METHOD\npath\nts\nsha256:<hex>` plus X-Agent-Body-SHA256 of the exact
+        body — mandatory here, independent of CR_REQUIRE_AGENT_SIG. The claimed
+        `sender` must be the verified key owner and `source_namespace` its
+        canonical registered realm (`default` is the empty realm's wire
+        spelling). A shared bearer token, an inbox row, or a relay topic is
+        never sufficient.
+
+        The request is one strict JSON object (≤ 32768 bytes, no duplicate or
+        unknown members, no coercion). `goal_max_turns` must be 1..20 and
+        within the grant ceiling when `goal` is true and JSON null otherwise;
+        the adapter transmits the grant ceiling as the destination's positive
+        budget when the wire carries null. Deduplication is durable and scoped
+        to (version, verified agent, realm, board, tenant, key): an identical
+        replay returns the SAME stored created reply; different content on the
+        same key is a conflict. An uncertain destination outcome is reported as
+        `unknown` and never retried automatically. A `created` reply follows a
+        confirmed exact receipt-and-card readback only — a destination POST
+        transport acknowledgment is never treated as card creation — and it
+        does not claim dispatch or completion.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, sender, source_namespace, destination, title, body, assignee, goal, goal_max_turns, key, correlation_id]
+              properties:
+                version:
+                  type: string
+                  enum: [crier.kanban.create.v2]
+                sender:
+                  type: string
+                  description: Must equal the verified X-Agent-ID.
+                source_namespace:
+                  type: string
+                  description: Must equal the verified agent's canonical registered realm; `default` is the empty realm's wire spelling.
+                destination:
+                  type: object
+                  required: [board, tenant]
+                  properties:
+                    board:
+                      type: string
+                    tenant:
+                      type: string
+                title:
+                  type: string
+                  maxLength: 200
+                body:
+                  type: string
+                  maxLength: 16384
+                assignee:
+                  type: string
+                goal:
+                  type: boolean
+                goal_max_turns:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 20
+                  description: Required 1..20 when goal is true; must be null when goal is false.
+                key:
+                  type: string
+                  pattern: '^[A-Za-z0-9._:-]{16,128}$'
+                correlation_id:
+                  type: string
+                  pattern: '^[A-Za-z0-9._:-]{16,128}$'
+      responses:
+        "201":
+          description: The card was created and confirmed by an authorized retained-receipt and exact invariant readback over crier-kanban-http/2 — or an identical replay returned the stored reply. `card_id` is the read-back card id; a transport acknowledgment alone never produces this reply.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, correlation_id, key, status, destination, card_id]
+                properties:
+                  version:
+                    type: string
+                    enum: [crier.kanban.create.reply.v2]
+                  correlation_id:
+                    type: string
+                  key:
+                    type: string
+                  status:
+                    type: string
+                    enum: [created]
+                  destination:
+                    type: object
+                    properties:
+                      board:
+                        type: string
+                      tenant:
+                        type: string
+                  card_id:
+                    type: string
+        "400":
+          description: KANBAN_INVALID_REQUEST (size, encoding, duplicate or unknown member, field grammar) or KANBAN_UNSUPPORTED_VERSION (a v1-versioned body is refused, never mapped).
+        "401":
+          description: KANBAN_UNAUTHENTICATED — no valid body-bound proof, sender does not name the verified key owner, or the registry snapshot changed under the reservation.
+        "403":
+          description: KANBAN_NOT_AUTHORIZED — no administrator grant matches the exact (agent, realm, board, tenant) tuple, or the assignee/mode/ceiling is not allowed.
+        "409":
+          description: KANBAN_KEY_CONFLICT (same key, different validated content) or KANBAN_IN_PROGRESS (an identical request is already mid-flight).
+        "429":
+          description: KANBAN_RATE_LIMITED — the grant's rate or outstanding-work quota is exhausted.
+        "503":
+          description: KANBAN_UNAVAILABLE (destination unavailable, quarantine, provably zero-side-effect destination refusal) or KANBAN_UNKNOWN_OUTCOME (the attempt could not be classified; do not retry).
   /relay/publish:
     post:
       operationId: relayPublish

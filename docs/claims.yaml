@@ -479,8 +479,8 @@ claims:
     # paths (the OPT-IN runtime gate is real, but they are declared operations
     # in the document all the same, exactly as the dagger and detection routes
     # are), so the count is 73.
-    quote: "73 paths"
-    expect: 73
+    quote: "74 paths"
+    expect: 74
     xfail: null
   - id: COUNT-OPENAPI-OPERATIONS
     kind: count
@@ -533,8 +533,8 @@ claims:
     # INT-A2A-002/003 then declared the two opt-in A2A operations —
     # a2aAgentCard (GET /.well-known/agent-card.json) and a2aJSONRPC
     # (POST /a2a) — so the count is 92.
-    quote: "92 operations"
-    expect: 92
+    quote: "93 operations"
+    expect: 93
     xfail: null
   - id: COUNT-MCP-TOOLS
     kind: count
@@ -612,8 +612,8 @@ claims:
     # always lived in daggerctl.go, and the 2 A2A paths when CR_A2A_ENABLED).
     # HARNESS-CRIER-001 added GET /harness/consumer-census, so the measured
     # main.go registration count is now 54.
-    quote: "54 core router paths"
-    expect: 54
+    quote: "55 core router paths"
+    expect: 55
     xfail: null
   - id: COUNT-COVERAGE-THRESHOLD
     kind: count
@@ -1416,6 +1416,13 @@ claims:
     doc: README.md
     quote: "GET /.well-known/agent-card.json?agent_id=<id>"
     expect: "/.well-known/agent-card.json"
+    xfail: null
+
+  - id: ROUTE-KANBAN-CARD
+    kind: route
+    doc: README.md
+    quote: "`POST /kanban/v2/cards`"
+    expect: "/kanban/v2/cards"
     xfail: null
 
   # --- CR-FEAT-030 — detection & containment (OPT-IN) -------------------------

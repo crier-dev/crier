@@ -32,6 +32,7 @@ var gatedRoutes = []gatedRoute{
 	{Path: "/alerts", Gate: "CR_DETECT_ENABLED"},
 	{Path: "/canaries", Gate: "CR_DETECT_ENABLED"},
 	{Path: "/agents/{id}/kill-switch", Gate: "CR_DETECT_ENABLED"},
+	{Path: "/kanban/v2/cards", Gate: "CR_KANBAN_BRIDGE_ENABLED"},
 	{Path: "/principals", Gate: "CR_PERMISSIONS_ADMIN_TOKEN"},
 	{Path: "/bindings", Gate: "CR_PERMISSIONS_ADMIN_TOKEN"},
 	{Path: "/grants", Gate: "CR_PERMISSIONS_ADMIN_TOKEN"},
